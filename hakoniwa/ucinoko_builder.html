@@ -1,0 +1,3735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>うちの子観察箱 - キャラクター設定＆例文作成サポートツール</title>
+    <style>
+        :root {
+            --bg-color: #f9f6f0;
+            --box-bg: #ffffff;
+            --text-color: #3e3a35;
+            --accent-color: #b56c60;
+            --accent-hover: #9c5c52;
+            --border-color: #e3dbcb;
+            --sub-text: #7d7365;
+            --soft-bg: #f4efe4;
+            --guide-bg: #fcfaf5;
+            --guide-border: #d9cbb3;
+            --good-color: #2e7d32;
+            --good-bg: #e8f5e9;
+            --warn-color: #9c5c52;
+            --warn-bg: #fbe9e7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Yu Mincho", "MS Mincho", "Hiragino Mincho Pro", serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.65;
+        }
+
+        /* ヘッダー */
+        .app-header {
+            background-color: var(--box-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 8px rgba(62, 58, 53, 0.04);
+        }
+
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .header-badge {
+            font-size: 0.74rem;
+            background-color: var(--soft-bg);
+            color: var(--sub-text);
+            border: 1px solid var(--border-color);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: normal;
+        }
+
+        .header-badge.spoiler {
+            background-color: var(--warn-bg);
+            color: var(--warn-color);
+            border-color: #e0b4ad;
+            font-weight: bold;
+        }
+
+        .header-sub {
+            font-size: 0.8rem;
+            color: var(--sub-text);
+        }
+
+        .header-spoiler-note {
+            font-size: 0.77rem;
+            color: var(--warn-color);
+            background-color: var(--warn-bg);
+            border: 1px solid #e6c6c0;
+            border-radius: 6px;
+            padding: 4px 10px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        code {
+            background-color: var(--soft-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88em;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* メインレイアウト（2カラム） */
+        .main-layout {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px 24px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* ステップナビゲーション */
+        .step-nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 16px;
+        }
+
+        .step-tab-btn {
+            flex: 1;
+            min-width: 110px;
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: var(--sub-text);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .step-tab-btn:hover {
+            background-color: var(--soft-bg);
+            color: var(--text-color);
+        }
+
+        .step-tab-btn.active {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        /* セクションカード */
+        .card {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 2px 6px rgba(62, 58, 53, 0.03);
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            margin: 0 0 12px;
+            font-size: 1.05rem;
+            color: var(--accent-color);
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-panel {
+            display: none;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        /* LLM書き方ガイドボックス */
+        .llm-guide-box {
+            background-color: var(--guide-bg);
+            border: 1px solid var(--guide-border);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+        }
+
+        .llm-guide-header {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .llm-guide-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        .llm-guide-body.collapsed {
+            display: none;
+        }
+
+        .guide-compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .guide-example-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.81rem;
+            line-height: 1.5;
+        }
+
+        .guide-example-card.good {
+            border-color: #a5d6a7;
+            background-color: #f8fcf8;
+        }
+
+        .guide-example-card.weak {
+            border-color: #e0c8c3;
+            background-color: #fdf9f8;
+        }
+
+        .guide-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 1px 7px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+        }
+
+        .guide-tag.good {
+            background-color: var(--good-bg);
+            color: var(--good-color);
+        }
+
+        .guide-tag.weak {
+            background-color: var(--warn-bg);
+            color: var(--warn-color);
+        }
+
+        /* 既存JSON進行日時保護ロックバナー（案A） */
+        .imported-date-lock-banner {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background-color: #fff8e7;
+            border: 1px solid #e6c27a;
+            border-radius: 8px;
+            padding: 10px 13px;
+            margin-bottom: 12px;
+            font-size: 0.81rem;
+            color: #8a5a00;
+            line-height: 1.5;
+        }
+
+        .imported-date-lock-banner.active {
+            display: flex;
+        }
+
+        .imported-date-lock-title {
+            font-weight: bold;
+        }
+
+        /* スケジュール・休憩の矛盾警告枠 */
+        .schedule-warn-box {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background-color: #fff8e7;
+            border: 1px solid #e6c27a;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-top: 10px;
+            font-size: 0.79rem;
+            color: #8a5a00;
+            line-height: 1.5;
+        }
+
+        .schedule-warn-box.active {
+            display: flex;
+        }
+
+        /* 派生キャラ書き出し切り替え枠 */
+        .export-new-char-box {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background-color: #fff8e7;
+            border: 1px solid #e6c27a;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 0.77rem;
+            color: #8a5a00;
+            line-height: 1.5;
+        }
+
+        .export-new-char-box.active {
+            display: flex;
+        }
+
+        .name-changed-alert {
+            display: none;
+            font-weight: bold;
+            color: var(--warn-color);
+        }
+
+        .name-changed-alert.active {
+            display: block;
+        }
+
+        /* フォーム要素 */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px;
+            min-width: 0;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            font-size: 0.83rem;
+            font-weight: bold;
+            color: var(--sub-text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: 0.92rem;
+            padding: 8px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background-color: #fdfcf9;
+            color: var(--text-color);
+            width: 100%;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        input[type="text"]:disabled,
+        select:disabled {
+            background-color: var(--soft-bg);
+            color: var(--sub-text);
+            cursor: not-allowed;
+        }
+
+        input[type="file"] {
+            font-size: 0.8rem;
+            max-width: 100%;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #ffffff;
+        }
+
+        textarea {
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .helper-note {
+            font-size: 0.78rem;
+            color: var(--sub-text);
+            line-height: 1.45;
+        }
+
+        /* ボタン類 */
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--soft-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.83rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-color);
+            background-color: #eee7d8;
+        }
+
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 0.76rem;
+            border-radius: 6px;
+        }
+
+        /* チップ・チェックボックス */
+        .chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .day-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 5px;
+            padding: 5px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background-color: #fdfcf9;
+            font-size: 0.83rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            width: fit-content;
+        }
+
+        .form-group label.day-chip,
+        .form-group label.meal-check-label {
+            justify-content: flex-start;
+            width: fit-content;
+            color: var(--text-color);
+            font-weight: normal;
+        }
+
+        .meal-check-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            cursor: pointer;
+            user-select: none;
+            padding: 3px 2px;
+            width: fit-content;
+        }
+
+        .meal-check-label input[type="checkbox"],
+        .day-chip input[type="checkbox"] {
+            margin: 0;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .day-chip:hover {
+            border-color: var(--accent-color);
+            background-color: var(--soft-bg);
+        }
+
+        .preset-pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .preset-pill {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-pill:hover {
+            border-color: var(--accent-color);
+            background-color: var(--soft-bg);
+        }
+
+        .preset-pill.active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* 画像登録＋小さなプレビューUI */
+        .img-upload-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            min-width: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .face-mini-preview {
+            width: 68px;
+            height: 68px;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            border: 3px solid var(--border-color);
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 1.8rem;
+            user-select: none;
+        }
+
+        .face-mini-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .room-mini-preview {
+            width: 96px;
+            height: 72px;
+            max-width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 7px;
+            border: 2px solid var(--border-color);
+            background: linear-gradient(to bottom, #f4efdf 65%, #e3dbcb 65%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            color: var(--sub-text);
+            text-align: center;
+            user-select: none;
+        }
+
+        .room-mini-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .img-upload-controls {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .img-upload-label {
+            font-size: 0.81rem;
+            font-weight: bold;
+            color: var(--sub-text);
+            line-height: 1.35;
+        }
+
+        .img-status-text {
+            font-size: 0.74rem;
+            color: var(--sub-text);
+        }
+
+        .img-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .advanced-time-bg-box {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .advanced-time-bg-box.active {
+            display: flex;
+        }
+
+        .time-bg-mini-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            align-items: center;
+            text-align: center;
+            min-width: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .time-bg-mini-card .room-mini-preview {
+            width: 100%;
+            max-width: 120px;
+            height: auto;
+        }
+
+        /* 穴埋めアシスト欄 */
+        .assist-grid {
+            background-color: var(--bg-color);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .assist-grid-title {
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* セリフ例文シチュエーション別カード */
+        .speech-cat-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .speech-cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .speech-cat-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .speech-kw-badge {
+            font-size: 0.73rem;
+            color: var(--sub-text);
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-weight: normal;
+        }
+
+        .speech-sample-hint {
+            font-size: 0.78rem;
+            color: var(--sub-text);
+            background-color: #ffffff;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* 友人リスト行 */
+        .friend-row {
+            display: grid;
+            grid-template-columns: 170px 1fr auto;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .friend-del-btn {
+            background-color: var(--soft-bg);
+            border: 1px solid var(--border-color);
+            color: var(--sub-text);
+            border-radius: 6px;
+            padding: 7px 10px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .friend-del-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* 右サイドパネル（診断・プレビュー・書き出し） */
+        .side-panel {
+            position: sticky;
+            top: 82px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .coverage-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .cov-item {
+            font-size: 0.78rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .cov-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cov-detail {
+            font-size: 0.72rem;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .cov-item.ok {
+            background-color: var(--good-bg);
+            border-color: #a5d6a7;
+            color: var(--good-color);
+        }
+
+        .cov-item.ok .cov-item-top {
+            font-weight: bold;
+        }
+
+        .cov-item.warn {
+            background-color: #fff8e7;
+            border-color: #e6c27a;
+            color: #8a5a00;
+        }
+
+        .cov-item.warn .cov-item-top {
+            font-weight: bold;
+        }
+
+        .fav-preview-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .fav-tag {
+            font-size: 0.77rem;
+            background-color: var(--soft-bg);
+            border: 1px solid var(--border-color);
+            padding: 3px 9px;
+            border-radius: 12px;
+        }
+
+        .prompt-preview-box {
+            background-color: #2c2925;
+            color: #f4efe4;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            line-height: 1.55;
+            padding: 12px;
+            border-radius: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .preserved-status-box {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 0.77rem;
+            color: var(--text-color);
+            line-height: 1.55;
+        }
+
+        .export-warning-note {
+            background-color: var(--warn-bg);
+            border: 1px solid #e6c6c0;
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.76rem;
+            color: var(--warn-color);
+            line-height: 1.5;
+        }
+
+        .step-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        /* フッタークレジット */
+        .app-footer {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 18px 24px 32px;
+            border-top: 1px dashed var(--border-color);
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--sub-text);
+            line-height: 1.65;
+        }
+
+        .app-footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .app-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* トースト通知 */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            max-width: min(420px, calc(100vw - 32px));
+            background-color: var(--text-color);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        @media (max-width: 920px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-layout {
+                padding: 12px 12px 36px;
+            }
+            .form-grid-2,
+            .form-grid-3,
+            .form-grid-4,
+            .guide-compare-grid {
+                grid-template-columns: 1fr;
+            }
+            .friend-row {
+                grid-template-columns: 1fr;
+            }
+            .img-upload-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="header-inner">
+        <div class="header-title-group">
+            <h1 class="header-title">
+                <span>✒️ うちの子観察箱 設定＆例文スタジオ</span>
+                <span class="header-badge">Gemini API前提 / 本体JSON対応</span>
+                <span class="header-badge spoiler">⚠️ ネタバレ注意</span>
+            </h1>
+            <div class="header-sub">『うちの子観察箱』を <strong>Gemini API</strong> に接続して使う前提で、初期設定（日時・画像・世界観）やキャラクター設定・例文を整理してそのまま使える <code>.json</code> を作成できます</div>
+            <div class="header-spoiler-note">⚠️ <strong>ネタバレ注意：</strong>本ツールでは内部のキーワード判定・隠し反応・AIへの指示内容も公開しています（<strong>読めば仕組みが分かります</strong>）。初見の驚きを楽しみたい方は本体で遊んだあとにご覧ください。</div>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn-secondary" id="btnLoadSampleAlma">🧪 サンプル（アルマ）を読み込む</button>
+            <label class="btn-secondary" style="cursor:pointer;">
+                📂 既存JSONを読み込む
+                <input type="file" id="inpImportExistingJson" accept=".json,application/json" style="display:none;">
+            </label>
+            <button type="button" class="btn-secondary" id="btnResetForm">🗑️ 入力をクリア</button>
+        </div>
+    </div>
+</header>
+
+<main class="main-layout">
+    <!-- 左カラム：5ステップ整理フォーム -->
+    <div>
+        <nav class="step-nav" aria-label="設定ステップ">
+            <button type="button" class="step-tab-btn active" data-step="step1">1. 基本・生活・画像・世界観</button>
+            <button type="button" class="step-tab-btn" data-step="step2">2. 性格・設定文</button>
+            <button type="button" class="step-tab-btn" data-step="step3">3. 口調・話し方</button>
+            <button type="button" class="step-tab-btn" data-step="step4">4. シチュ別セリフ例</button>
+            <button type="button" class="step-tab-btn" data-step="step5">5. 友人・関係性</button>
+        </nav>
+
+        <!-- STEP 1: 基本情報・画像・開始日時・生活リズム・世界観 -->
+        <section class="step-panel active" id="step1">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>👤 基本プロフィールと好み</span>
+                    <button type="button" class="btn-secondary btn-small" data-copy-target="basic">基本情報をコピー</button>
+                </h2>
+
+                <div class="llm-guide-box">
+                    <div class="llm-guide-header" data-toggle-guide>
+                        <span>💡 LLM＆システムに認識させやすい書き方のコツ（クリックで開閉）</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="llm-guide-body">
+                        <div>・<strong>好きなもの・趣味</strong>は、単語の分類（飲食／手に取る小物／生き物／空間・景色）を『うちの子観察箱』が自動判別して情景描写に使います。名詞で簡潔に入れると自然な文章になります（例：<code>紅茶</code>、<code>古い魔導具</code>、<code>静かな場所</code>、<code>猫</code>）。</div>
+                        <div>・<strong>職業・所属</strong>は空欄でも問題ありませんが、入れておくとLLMが「仕事中の話題」や「自分の立場」を自然にセリフへ織り込みやすくなります。</div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="fName">名前（必須）</label>
+                        <input type="text" id="fName" placeholder="例：アルマ">
+                    </div>
+                    <div class="form-group">
+                        <label for="fJob">職業・肩書き（任意）</label>
+                        <input type="text" id="fJob" placeholder="例：魔法学校の生徒 / 図書館司書">
+                    </div>
+                    <div class="form-group">
+                        <label for="fWorkplace">勤務先・通学先（任意）</label>
+                        <input type="text" id="fWorkplace" placeholder="例：王立魔導学院">
+                    </div>
+                    <div class="form-group">
+                        <label for="fAffiliation">所属・部署など（任意）</label>
+                        <input type="text" id="fAffiliation" placeholder="例：魔導具・錬金術科">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="fHobbies">趣味（読点またはカンマ区切り・最大5個）</label>
+                    <input type="text" id="fHobbies" placeholder="例：読書, 魔法研究, ガラクタ収集, お菓子作り, 昼寝">
+                    <span class="helper-note">※休日の自由時間や帰宅後の時間にランダムで選ばれ、続けると【観察メモ】に習慣として定着します。</span>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="fLikes">好きなもの（読点またはカンマ区切り）</label>
+                        <input type="text" id="fLikes" placeholder="例：甘いお菓子, 古い魔導具, 静かな場所">
+                    </div>
+                    <div class="form-group">
+                        <label for="fDislikes">苦手なもの（読点またはカンマ区切り）</label>
+                        <input type="text" id="fDislikes" placeholder="例：朝, 高いところ, 騒音">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 顔アイコン・部屋背景画像の登録＆プレビュー -->
+            <div class="card">
+                <h2 class="card-title"><span>🖼️ 顔アイコン・部屋背景画像の初期登録（プレビュー付き・任意）</span></h2>
+                <div class="form-grid-2">
+                    <div class="img-upload-card">
+                        <div class="face-mini-preview" id="uiFacePreviewBox">🙂</div>
+                        <div class="img-upload-controls">
+                            <span class="img-upload-label">顔アイコン画像（正円）</span>
+                            <span class="img-status-text" id="uiFaceStatusText">未登録（デフォルトアイコン）</span>
+                            <div class="img-btn-row">
+                                <label class="btn-secondary btn-small" style="cursor:pointer;">
+                                    📁 画像を選ぶ
+                                    <input type="file" id="fFaceImageInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" class="btn-secondary btn-small" id="btnClearFaceImg">クリア</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="img-upload-card">
+                        <div class="room-mini-preview" id="uiRoomDayPreviewBox">
+                            <span>🏠</span>
+                            <span>基本背景</span>
+                        </div>
+                        <div class="img-upload-controls">
+                            <span class="img-upload-label">基本の部屋背景（昼・4:3推奨）</span>
+                            <span class="img-status-text" id="uiRoomDayStatusText">未登録（デフォルト背景）</span>
+                            <div class="img-btn-row">
+                                <label class="btn-secondary btn-small" style="cursor:pointer;">
+                                    📁 画像を選ぶ
+                                    <input type="file" id="fRoomDayInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" class="btn-secondary btn-small" id="btnClearRoomDayImg">クリア</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border-color);">
+                    <label style="font-size:0.83rem; color:var(--text-color); display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="fEnableDayNightEffect" checked>
+                        <span>🌞🌙 お手軽昼夜モード（未登録の時間帯は基本背景から色調を自動生成）</span>
+                    </label>
+                    <button type="button" class="btn-secondary btn-small" id="btnToggleAdvTimeBg">🌅 朝・夕・夜の個別画像を設定する ▼</button>
+                </div>
+
+                <div class="advanced-time-bg-box" id="uiAdvTimeBgBox">
+                    <div class="helper-note">※必要な時間帯だけ個別に画像を設定できます（設定しない時間帯は基本背景から自動補完されます）。</div>
+                    <div class="form-grid-3">
+                        <div class="time-bg-mini-card">
+                            <span style="font-size:0.78rem; font-weight:bold; color:var(--sub-text);">🌅 朝（05:00〜09:00）</span>
+                            <div class="room-mini-preview" id="uiRoomMorningPreviewBox"><span>自動補完</span></div>
+                            <div class="img-btn-row" style="justify-content:center;">
+                                <label class="btn-secondary btn-small" style="cursor:pointer;">
+                                    📁 選択
+                                    <input type="file" id="fRoomMorningInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" class="btn-secondary btn-small" id="btnClearRoomMorningImg">クリア</button>
+                            </div>
+                        </div>
+                        <div class="time-bg-mini-card">
+                            <span style="font-size:0.78rem; font-weight:bold; color:var(--sub-text);">🌇 夕方（16:00〜18:00）</span>
+                            <div class="room-mini-preview" id="uiRoomEveningPreviewBox"><span>自動補完</span></div>
+                            <div class="img-btn-row" style="justify-content:center;">
+                                <label class="btn-secondary btn-small" style="cursor:pointer;">
+                                    📁 選択
+                                    <input type="file" id="fRoomEveningInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" class="btn-secondary btn-small" id="btnClearRoomEveningImg">クリア</button>
+                            </div>
+                        </div>
+                        <div class="time-bg-mini-card">
+                            <span style="font-size:0.78rem; font-weight:bold; color:var(--sub-text);">🌙 夜（19:00〜04:00）</span>
+                            <div class="room-mini-preview" id="uiRoomNightPreviewBox"><span>自動補完</span></div>
+                            <div class="img-btn-row" style="justify-content:center;">
+                                <label class="btn-secondary btn-small" style="cursor:pointer;">
+                                    📁 選択
+                                    <input type="file" id="fRoomNightInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" class="btn-secondary btn-small" id="btnClearRoomNightImg">クリア</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 開始日時の初期設定（新規時は1年目固定 / 既存JSON読み込み時は進行日時保護ロック） -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span id="uiStartDateCardTitle">📅 観察開始日時の初期設定（1年目固定）</span>
+                    <span id="uiStartDateSeasonBadge" style="font-size:0.8rem; color:var(--sub-text); font-weight:normal;">開始時の季節：春</span>
+                </h2>
+                <div class="imported-date-lock-banner" id="uiImportedDateBanner">
+                    <div class="imported-date-lock-title" id="uiImportedDateBannerText">🔒 既存JSONの進行中の現在日時を保護中（誤巻き戻り防止）</div>
+                    <label class="meal-check-label" for="fUnlockImportedDate" style="color:#8a5a00;">
+                        <input type="checkbox" id="fUnlockImportedDate">
+                        <span>🔓 進行中の現在日時・天気を手動で変更する</span>
+                    </label>
+                </div>
+                <div class="form-grid-4">
+                    <div class="form-group">
+                        <label for="fStartYearDisplay" id="uiStartYearLabel">年（固定）</label>
+                        <input type="text" id="fStartYearDisplay" value="1年目（固定）" disabled style="background-color:var(--soft-bg); color:var(--sub-text); font-weight:bold;">
+                    </div>
+                    <div class="form-group">
+                        <label for="fStartMonth">月（1〜12月）</label>
+                        <select id="fStartMonth"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fStartDay">日（1〜30日）</label>
+                        <select id="fStartDay"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fStartDow">曜日</label>
+                        <select id="fStartDow">
+                            <option value="日" selected>日曜日 (日)</option>
+                            <option value="月">月曜日 (月)</option>
+                            <option value="火">火曜日 (火)</option>
+                            <option value="水">水曜日 (水)</option>
+                            <option value="木">木曜日 (木)</option>
+                            <option value="金">金曜日 (金)</option>
+                            <option value="土">土曜日 (土)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2" style="margin-top:8px;">
+                    <div class="form-group">
+                        <label for="fStartHour" id="uiStartHourLabel">開始時刻（00:00〜23:00）</label>
+                        <select id="fStartHour"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fStartWeather" id="uiStartWeatherLabel">開始時の天気</label>
+                        <select id="fStartWeather">
+                            <option value="auto">🎲 自動決定（下の天気設定から）</option>
+                            <option value="晴れ">☀️ 晴れ</option>
+                            <option value="曇り">⛅ 曇り</option>
+                            <option value="雨">🌧️ 雨</option>
+                            <option value="雪">❄️ 雪</option>
+                            <option value="霧">🌫️ 霧</option>
+                        </select>
+                    </div>
+                </div>
+                <span class="helper-note" id="uiStartDateHint">※『うちの子観察箱』へJSONを読み込んだ直後に表示される日付・曜日・時刻・天気の初期値です（初期観察日記の日時もこの日時に合わせて自動生成されます）。</span>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><span>🗓️ 生活モデル・休日・食生活</span></h2>
+                <div class="form-group">
+                    <label for="fLifestyle">基本スタイル</label>
+                    <select id="fLifestyle">
+                        <option value="社会人">社会人（07:00起床 / 08:00出勤 / 18:00帰宅 / 23:00就寝）</option>
+                        <option value="学生">学生（07:00起床 / 08:00登校 / 16:00帰宅 / 23:00就寝）</option>
+                        <option value="フリーランス">フリーランス（08:00起床 / 10:00仕事開始 / 18:00終了 / 24:00就寝）</option>
+                        <option value="主婦・主夫">主婦・主夫（06:00起床 / 08:00家事 / 16:00自由時間 / 22:00就寝）</option>
+                        <option value="無職">無職（09:00起床 / 自由時間 / 25:00就寝）</option>
+                        <option value="夜行性">夜行性（18:00起床 / 自由時間 / 10:00就寝 ※昼夜逆転）</option>
+                        <option value="過眠・おねむ">過眠・おねむ（14:00起床 / 自由時間 / 16:00就寝 ※ほぼ1日中寝ている）</option>
+                        <option value="不眠・24時間稼働">不眠・24時間稼働（睡眠なし / 24時間活動 ※1日中起きている）</option>
+                        <option value="冬眠・終日睡眠">冬眠・終日睡眠（起床なし / 1日中眠っている）</option>
+                        <option value="独自">独自（カスタム設定）</option>
+                    </select>
+                </div>
+
+                <div class="form-grid-4">
+                    <div class="form-group">
+                        <label for="fWake">起床時間</label>
+                        <select id="fWake"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fStart">出勤・開始</label>
+                        <select id="fStart"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fEnd">帰宅・終了</label>
+                        <select id="fEnd"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fSleep">就寝時間</label>
+                        <select id="fSleep"></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>🎌 休日になる曜日（チェックした日は終日自由時間）</label>
+                    <div class="chip-wrap" id="fHolidaysWrap">
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="日" checked>日曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="月">月曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="火">火曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="水">水曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="木">木曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="金">金曜</label>
+                        <label class="day-chip"><input type="checkbox" name="fHoliday" value="土" checked>土曜</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>🍽️ 食生活・休憩リズム</label>
+                    <div class="preset-pill-row">
+                        <button type="button" class="preset-pill" data-meal="regular">🍙 規則正しい（3食＋昼休憩）</button>
+                        <button type="button" class="preset-pill" data-meal="no_breakfast">☕ 朝抜き（昼＋夕食）</button>
+                        <button type="button" class="preset-pill" data-meal="one_night">🌙 1日1食（夜のみ）</button>
+                        <button type="button" class="preset-pill" data-meal="none">🤖 食事なし（人外・機械）</button>
+                    </div>
+                    <div class="form-grid-2" style="align-items:center;">
+                        <div class="form-group">
+                            <label for="fMealBreak">メイン休憩時間</label>
+                            <select id="fMealBreak"></select>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding-top:14px;">
+                            <label class="meal-check-label"><input type="checkbox" id="fMealBreakfast" checked><span>🌅 朝食をとる</span></label>
+                            <label class="meal-check-label"><input type="checkbox" id="fMealDinner" checked><span>🍽️ 夕食をとる</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-warn-box" id="uiScheduleWarnBox"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><span>🌍 世界観・気候設定（季節＆天気）</span></h2>
+                <div class="preset-pill-row">
+                    <button type="button" class="preset-pill" data-world="standard">🌈 通常の四季・天気</button>
+                    <button type="button" class="preset-pill" data-world="eternal_spring">🌸 ずっと春・穏やかな晴天</button>
+                    <button type="button" class="preset-pill" data-world="summer_only">🌻 常夏（春・夏のみ）</button>
+                    <button type="button" class="preset-pill" data-world="eternal_rain">🌧️ ずっと雨の世界</button>
+                    <button type="button" class="preset-pill" data-world="winter_snow">❄️ 常冬・雪と霧の世界</button>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>🌸 存在する季節（最低1つ）</label>
+                        <div class="chip-wrap">
+                            <label class="day-chip"><input type="checkbox" name="fSeason" value="春" checked>🌸 春</label>
+                            <label class="day-chip"><input type="checkbox" name="fSeason" value="夏" checked>🌻 夏</label>
+                            <label class="day-chip"><input type="checkbox" name="fSeason" value="秋" checked>🍁 秋</label>
+                            <label class="day-chip"><input type="checkbox" name="fSeason" value="冬" checked>❄️ 冬</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>☀️ 発生する天気（最低1つ）</label>
+                        <div class="chip-wrap">
+                            <label class="day-chip"><input type="checkbox" name="fWeather" value="晴れ" checked>☀️ 晴れ</label>
+                            <label class="day-chip"><input type="checkbox" name="fWeather" value="曇り" checked>⛅ 曇り</label>
+                            <label class="day-chip"><input type="checkbox" name="fWeather" value="雨" checked>🌧️ 雨</label>
+                            <label class="day-chip"><input type="checkbox" name="fWeather" value="雪" checked>❄️ 雪</label>
+                            <label class="day-chip"><input type="checkbox" name="fWeather" value="霧">🌫️ 霧</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-footer-nav">
+                    <span></span>
+                    <button type="button" class="btn-primary" data-goto="step2">次へ：性格・設定文を整理する →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: キャラクター設定（概要・性格） -->
+        <section class="step-panel" id="step2">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>🧠 キャラクター設定（概要・性格・行動原理）</span>
+                    <button type="button" class="btn-secondary btn-small" data-copy-target="summary">設定文をコピー</button>
+                </h2>
+
+                <div class="llm-guide-box">
+                    <div class="llm-guide-header" data-toggle-guide>
+                        <span>💡 Gemini APIにキャラクター性を深く理解させる書き方のコツ</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="llm-guide-body">
+                        <div>・『うちの子観察箱』は <strong>Gemini API</strong> に接続して使う前提のアプリです。Geminiは長文の文脈理解力が高いため、無理に短く削る必要はありません。<strong>300〜600文字程度</strong>で内面や行動の理由までしっかり書き込むほど、表現が豊かになります！</div>
+                        <div>・特に<strong>①思考の軸・価値観（何にどう反応するか）</strong>、<strong>②感情が揺れるスイッチ（弱点やギャップ）</strong>、<strong>③観察者（プレイヤー）との距離感</strong>の3点が入っていると、会話や独り言の解像度が劇的に上がります。</div>
+                        <div class="guide-compare-grid">
+                            <div class="guide-example-card weak">
+                                <span class="guide-tag weak">△ 薄味になりやすい書き方</span>
+                                <div>クールで頭が良い優等生。実は可愛いものが好きで、朝が弱い。背が低い。</div>
+                            </div>
+                            <div class="guide-example-card good">
+                                <span class="guide-tag good">◎ Geminiが生き生きと演じやすい書き方</span>
+                                <div>合理性と静かな時間を重んじる理知的な優等生だが、興味が向いた魔導具の研究には寝食を忘れて没頭する探究心がある。朝は極端に弱く頭が回らないため、午前中は機嫌が低く口数も減る。また背が低いことを密かに気にしており、高い場所の話題になると少しムキになって言い訳をする。部屋にいる観察者のことは「自分の生活を邪魔しない奇妙な同居人」として静かに受け入れており、普段はそっけないが労われたり頼られたりすると突き放しきれず不器用に応じる一面がある。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 穴埋め整理アシスト -->
+                <div class="assist-grid">
+                    <div class="assist-grid-title">
+                        <span>✏️ 項目別メモから「キャラクター設定文」を組み立てる（任意）</span>
+                        <button type="button" class="btn-secondary btn-small" id="btnBuildSummary">下の本文へ反映する ↓</button>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="aCorePersonality">① 基本の性格・普段の雰囲気</label>
+                            <input type="text" id="aCorePersonality" placeholder="例：普段は冷静で面倒見が良いが、少し心配性な一面がある">
+                        </div>
+                        <div class="form-group">
+                            <label for="aGapWeakness">② ギャップ・弱点・こだわりのクセ</label>
+                            <input type="text" id="aGapWeakness" placeholder="例：寝起きは頭が回らずボーッとする。甘いものを見ると表情が緩む">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="aObserverRel">③ 観察者（プレイヤー）への距離感・スタンス</label>
+                        <input type="text" id="aObserverRel" placeholder="例：観察者の存在を静かに受け入れており、声をかけられると呆れつつも付き合ってくれる">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="fSummary">キャラクター設定（概要・性格）※本体へそのまま保存されるテキスト</label>
+                    <textarea id="fSummary" rows="6" placeholder="ここにキャラクターの性格・背景・行動のクセ・観察者との距離感などを自由に記述してください。"></textarea>
+                    <span class="helper-note">※Gemini API前提のため、300〜600文字程度で「なぜそう考えるのか」「どういう時に照れたり怒ったりするか」まで丁寧に書くのがおすすめです。</span>
+                </div>
+
+                <div class="step-footer-nav">
+                    <button type="button" class="btn-secondary" data-goto="step1">← 前へ</button>
+                    <button type="button" class="btn-primary" data-goto="step3">次へ：口調・話し方を整理する →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: 口調・話し方の設定 -->
+        <section class="step-panel" id="step3">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>🗣️ 口調・話し方の指定（一人称・語尾・感情変化）</span>
+                    <button type="button" class="btn-secondary btn-small" data-copy-target="tone">口調設定をコピー</button>
+                </h2>
+
+                <div class="llm-guide-box">
+                    <div class="llm-guide-header" data-toggle-guide>
+                        <span>💡 LLMの「語尾ブレ・体言止め」を防ぐ書き方のコツ</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="llm-guide-body">
+                        <div>・LLMは指示が曖昧だと、独り言のときに「良い天気だ」「読書を楽しむ」のように勝手に常体や体言止めへ崩れがちです。</div>
+                        <div>・<strong>①一人称、②観察者の呼び方（二人称）、③具体的な文末語尾を3〜4個、④感情が動いた時の話し方</strong>を明記すると、口調がピタッと安定します！</div>
+                        <div class="guide-compare-grid">
+                            <div class="guide-example-card weak">
+                                <span class="guide-tag weak">△ 口調が崩れやすい書き方</span>
+                                <div>丁寧な敬語。一人称は私。お嬢様っぽい。</div>
+                            </div>
+                            <div class="guide-example-card good">
+                                <span class="guide-tag good">◎ 口調が安定する書き方</span>
+                                <div>一人称は「私」、観察者のことは「あなた」と呼ぶ。ゆっくりとした上品な敬語で話す。<br>語尾は「〜ですわ」「〜ますの」「〜かしら」「〜ですわね」。<br>驚いた時は「まあ！」と声を上げ、照れると少し早口になる。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>💡 ベース口調テンプレートから読み込む（任意）</label>
+                    <div class="preset-pill-row">
+                        <button type="button" class="preset-pill" data-tone-preset="polite">1. 丁寧・敬語</button>
+                        <button type="button" class="preset-pill" data-tone-preset="cool">2. クール・無口</button>
+                        <button type="button" class="preset-pill" data-tone-preset="friendly">3. 気さく・親しい</button>
+                        <button type="button" class="preset-pill" data-tone-preset="rough">4. 粗雑・ぶっきらぼう</button>
+                        <button type="button" class="preset-pill" data-tone-preset="energetic">5. 元気・無邪気</button>
+                        <button type="button" class="preset-pill" data-tone-preset="gentle">6. おっとり・上品</button>
+                        <button type="button" class="preset-pill" data-tone-preset="elder">7. 老人・達観</button>
+                    </div>
+                </div>
+
+                <!-- 要素別クイック入力 -->
+                <div class="assist-grid">
+                    <div class="assist-grid-title">
+                        <span>✏️ パーツ入力から「口調ルール」を組み立てる（任意）</span>
+                        <button type="button" class="btn-secondary btn-small" id="btnBuildTone">下の本文へ反映する ↓</button>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="tFirstPerson">① 一人称</label>
+                            <input type="text" id="tFirstPerson" placeholder="例：私 / 俺 / 僕 / あたし / ワシ">
+                        </div>
+                        <div class="form-group">
+                            <label for="tSecondPerson">② 二人称・観察者の呼び方</label>
+                            <input type="text" id="tSecondPerson" placeholder="例：君 / あなた / お前 / 呼びかけは少ない">
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="tEndings">③ よく使う語尾（3〜4個）</label>
+                            <input type="text" id="tEndings" placeholder="例：「〜だな」「〜だ」「〜かもしれない」「〜だろう」">
+                        </div>
+                        <div class="form-group">
+                            <label for="tEmotionShift">④ 感情変化時の話し方のクセ</label>
+                            <input type="text" id="tEmotionShift" placeholder="例：寝起きは覇気がなく短い。照れると少しぶっきらぼうになる">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="fTone">口調・話し方の設定 ※本体へそのまま保存されるテキスト</label>
+                    <textarea id="fTone" rows="5" placeholder="一人称は「私」。落ち着いたクールな話し方をする。&#10;語尾は「〜だな」「〜だ」「〜かもしれない」。"></textarea>
+                </div>
+
+                <div class="step-footer-nav">
+                    <button type="button" class="btn-secondary" data-goto="step2">← 前へ</button>
+                    <button type="button" class="btn-primary" data-goto="step4">次へ：シチュ別セリフ例を作る →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: シチュエーション別・独り言＆口調の例文スタジオ -->
+        <section class="step-panel" id="step4">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>💬 シチュエーション別・セリフ例文スタジオ（最重要）</span>
+                    <button type="button" class="btn-secondary btn-small" data-copy-target="samples">全セリフ例をコピー</button>
+                </h2>
+
+                <div class="llm-guide-box">
+                    <div class="llm-guide-header" data-toggle-guide>
+                        <span>💡 LLM（Few-shot）にもオフライン判定にも最大限効かせる例文の書き方</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="llm-guide-body">
+                        <div>『うちの子観察箱』では、登録された例文が<strong>①LLMへの口調見本（Few-shot）</strong>と<strong>②オフライン時のキーワード自動選択</strong>の両方に使われます！</div>
+                        <div>・<strong>ト書き（（笑う）など）は入れず、純粋なセリフだけ</strong>を1行につき1つ書きます（鉤括弧「」はあってもなくても自動で揃います）。</div>
+                        <div>・各シチュエーションの<strong>「反応キーワード」</strong>（例：朝なら「<code>朝</code>、<code>眠い</code>」、触れ合い隠し反応なら「<code>撫</code>、<code>触</code>、<code>めっ</code>」など）を自然に混ぜておくと、オフラインモードでも驚くほど空気を読んで喋ってくれます！</div>
+                    </div>
+                </div>
+
+                <!-- 1. 朝・寝起き -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">🌅 1. 朝・起床・寝起きのセリフ</span>
+                        <span class="speech-kw-badge">反応語：朝 / おはよ / 眠い / 起き / ふわぁ</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例：</strong><br>
+                        「おはようございます。今日も穏やかな良い朝ですね。」<br>
+                        「…おはよ。まだ眠い。朝は頭が回らないからあと5分だけ寝かせてくれ…」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="morning" rows="3" placeholder="1行に1セリフずつ入力（例：「おはよう。今日もいい天気だな。」）"></textarea>
+                </div>
+
+                <!-- 2. 昼・趣味・日常 -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">☀️ 2. 昼・趣味・好きなもの・日常の独り言</span>
+                        <span class="speech-kw-badge">反応語：趣味名 / 好きなもの / 静か / 面白い / 楽しい</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例（趣味や好きなものの単語を入れると優先して選ばれます）：</strong><br>
+                        「今日は静かだな。甘いお菓子と紅茶があれば、いくらでも読書に没頭できる。」<br>
+                        「ふむ、この構造は少し面白い視点だな。もう少し調べてみるとしよう。」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="day_hobby" rows="4" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <!-- 3. 仕事・多忙・断り -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">💼 3. 仕事・作業中・手が離せない時のセリフ</span>
+                        <span class="speech-kw-badge">反応語：手が離せ / 忙し / 集中 / 仕事 / 作業 / 後ほど</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例（勤務中や、忙しい時に「話しかける」を押した時に使われます）：</strong><br>
+                        「…すまないが、今は作業中で手が離せない。少し後にしてくれ。」<br>
+                        「申し訳ありません、今は少し取り込んでおりますの。落ち着きましたらお話ししましょう。」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="work_busy" rows="3" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <!-- 4. 食事・お茶・おすそ分け -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">🍽️ 4. 食事・休憩・お茶・おすそ分けのセリフ</span>
+                        <span class="speech-kw-badge">反応語：食事 / ご飯 / お茶 / 紅茶 / お菓子 / 美味しい / 味見 / 休憩</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例（食事時間や、自由入力で「一口ちょうだい」「おいしい？」と聞いた時に使われます）：</strong><br>
+                        「さて、そろそろ休憩にして軽い食事をとるか。温かい紅茶も淹れておこう。」<br>
+                        「ほらよ、味見してみるか？なかなか美味しくできたはずだ。」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="meal_tea" rows="3" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <!-- 5. 夕方・夜・おやすみ -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">🌙 5. 帰宅・夜更け・就寝前のセリフ</span>
+                        <span class="speech-kw-badge">反応語：ただいま / 疲れ / 夜 / こんな時間 / 寝る / おやすみ</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例：</strong><br>
+                        「ただいま戻りました。今日も一日お疲れ様でした、少し一息つきましょうか。」<br>
+                        「…もうこんな時間か。明日に備えて、そろそろ眠るとしよう。おやすみ。」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="night_sleep_prep" rows="3" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <!-- 6. 季節・天気 -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">🌸 6. 季節（春夏秋冬）・天気（晴れ・雨・雪・霧）のセリフ</span>
+                        <span class="speech-kw-badge">反応語：春 / 夏 / 暑い / 秋 / 冬 / 寒い / 雨 / 雪 / 霧</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例（その季節や天気になった時に優先的に選ばれます）：</strong><br>
+                        「雨の日は外が静かで落ち着くな。部屋で温かい飲み物を飲むのにちょうどいい。」<br>
+                        「うう、冬は空気が冷えるな…。もう少し暖かい格好をしておくべきだった。」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="season_weather" rows="3" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <!-- 7. 隠し反応・ふれあい・寝言 -->
+                <div class="speech-cat-card">
+                    <div class="speech-cat-header">
+                        <span class="speech-cat-title">✨ 7. 隠し反応（頭を撫でる・撫でて）・寝言のセリフ</span>
+                        <span class="speech-kw-badge">反応語：撫 / 触 / めっ / よしよし / 仕方ない / むにゃ / すや</span>
+                    </div>
+                    <div class="speech-sample-hint">
+                        <strong>書き方の例（「💬話しかける」の自由入力で「（頭を撫でる）」「頭を撫でて」と打った時や寝言に使われます）：</strong><br>
+                        「こら、急に頭を撫でないの。…まったく、今回だけだぞ。」<br>
+                        「ったく、世話が焼けるな…。ほら、少しだけだ。」<br>
+                        「むにゃ…あと5分だけ寝かせてくれ…すや…」
+                    </div>
+                    <textarea class="speech-cat-input" data-cat="hidden_touch" rows="3" placeholder="1行に1セリフずつ入力"></textarea>
+                </div>
+
+                <div class="step-footer-nav">
+                    <button type="button" class="btn-secondary" data-goto="step3">← 前へ</button>
+                    <button type="button" class="btn-primary" data-goto="step5">次へ：友人・関係性を整理する →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 5: 友人・知人設定 -->
+        <section class="step-panel" id="step5">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>🤝 友人・知人の設定（最大10名）</span>
+                    <button type="button" class="btn-primary btn-small" id="btnAddFriend">＋ 友人を追加する</button>
+                </h2>
+
+                <div class="llm-guide-box">
+                    <div class="llm-guide-header" data-toggle-guide>
+                        <span>💡 友人設定がLLM＆オフラインでどう使われるかの仕様</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="llm-guide-body">
+                        <div>・<strong>名前の欄</strong>には「純粋な呼び名（例：<code>リリア</code>）」だけを入れるのがおすすめです！オフラインモードの地の文では、名前欄のテキストがそのまま「リリアのことをふと思い浮かべつつ〜」と表示されます。</div>
+                        <div>・<strong>関係・特徴の欄</strong>には「同じ学院の親友。お嬢様気質でおしゃべり。よく一緒にお茶をする」のように設定を書いておくと、LLM（Gemini / ローカルLLM）が会話や独り言の中でその関係性を踏まえて話題に出してくれます。</div>
+                    </div>
+                </div>
+
+                <div id="friendsContainer"></div>
+
+                <div class="step-footer-nav">
+                    <button type="button" class="btn-secondary" data-goto="step4">← 前へ</button>
+                    <button type="button" class="btn-primary" id="btnExportJsonMain">📦 『うちの子観察箱』用 JSONをダウンロード</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 右カラム：リアルタイム診断＆LLMプロンプト確認＆出力 -->
+    <aside class="side-panel">
+        <div class="card" style="margin-bottom:0;">
+            <h2 class="card-title">
+                <span>📊 仕上がり診断＆カバー率</span>
+                <span id="uiTotalSpeechCount" style="font-size:0.8rem; color:var(--sub-text);">例文合計：0行</span>
+            </h2>
+
+            <div class="form-group">
+                <label>🔍 「好きなもの」の自動分類プレビュー</label>
+                <div class="fav-preview-list" id="uiFavPreviewList"></div>
+                <span class="helper-note">※本体アプリがどの動詞（「〜を片手に」「〜を傍らに置いて」等）で描写するかの事前確認です。</span>
+            </div>
+
+            <div class="form-group" style="margin-top:12px;">
+                <label>💬 シチュエーション別・例文カバー状況（3段階診断）</label>
+                <div class="coverage-list" id="uiCoverageList">
+                    <div class="cov-item" data-cov="morning">
+                        <div class="cov-item-top"><span>🌅 朝・寝起き</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="day_hobby">
+                        <div class="cov-item-top"><span>☀️ 昼・趣味</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="work_busy">
+                        <div class="cov-item-top"><span>💼 仕事・多忙</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="meal_tea">
+                        <div class="cov-item-top"><span>🍽️ 食事・お茶</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="night_sleep_prep">
+                        <div class="cov-item-top"><span>🌙 夕方・夜</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="season_weather">
+                        <div class="cov-item-top"><span>🌸 季節・天気</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                    <div class="cov-item" data-cov="hidden_touch">
+                        <div class="cov-item-top"><span>✨ 隠しふれあい・寝言</span><span class="cov-badge">未入力</span></div>
+                        <div class="cov-detail"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+            <h2 class="card-title">
+                <span>🤖 LLMへ渡される指示書プレビュー</span>
+            </h2>
+            <div class="helper-note" style="margin-bottom:8px;">『うちの子観察箱』で Gemini API 等に接続した際、裏側でAIに送られるキャラクター指示文のプレビューです（確認用）。</div>
+            <div class="prompt-preview-box" id="uiPromptPreview"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+            <h2 class="card-title"><span>📦 書き出し・本体への取り込み</span></h2>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="preserved-status-box" id="uiPreservedDataSummary">
+                    <div><strong>📋 書き出しに含まれる進行・添付データ：</strong></div>
+                    <div>・観察日記：初期1件 / 思い出：初期1件</div>
+                    <div>・画像：未登録</div>
+                </div>
+                <div class="export-new-char-box" id="uiExportAsNewBox">
+                    <div class="name-changed-alert" id="uiNameChangedAlert">⚠️ 読み込み元の名前から変更されています。元キャラの日記・進行履歴を引き継ぎたくない場合は下にチェックを入れてください。</div>
+                    <label class="meal-check-label" for="fExportAsNewChar" style="color:#8a5a00; font-size:0.78rem;">
+                        <input type="checkbox" id="fExportAsNewChar">
+                        <span>🆕 履歴を引き継がず新規キャラ（1年目・別ID）として書き出す</span>
+                    </label>
+                </div>
+                <button type="button" class="btn-primary" id="btnExportJsonSide" style="width:100%; padding:11px;">
+                    📦 『うちの子観察箱』用 JSONをダウンロード
+                </button>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" class="btn-secondary" data-copy-target="summary">📋 設定文コピー</button>
+                    <button type="button" class="btn-secondary" data-copy-target="tone">📋 口調コピー</button>
+                </div>
+                <button type="button" class="btn-secondary" data-copy-target="samples" style="width:100%;">
+                    📋 統合した全セリフ例文をコピー
+                </button>
+                <div class="helper-note">
+                    ※ダウンロードした <code>.json</code> ファイルは、『うちの子観察箱』右上の<strong>「💾 データ管理 → JSONファイルを読み込む」</strong>からそのまま読み込めます。
+                </div>
+                <div class="export-warning-note">
+                    ⚠️ 万が一データが吹っ飛ぶ可能性に備え、既存のJSONを読み込んで変更した場合は、元のファイルを上書きせず<strong>別名保存（バックアップを残す）</strong>をおすすめします。
+                </div>
+            </div>
+        </div>
+    </aside>
+</main>
+
+<footer class="app-footer">
+    <div>Created on 2026/11/25　制作者:れっ＆リュシア</div>
+    <div><a href="https://x.com/fried_more" target="_blank" rel="noopener noreferrer">https://x.com/fried_more</a></div>
+</footer>
+
+<div class="toast" id="uiToast">コピーしました</div>
+
+<script>
+/**
+ * 『うちの子観察箱』キャラクター設定＆例文作成サポートツール
+ * - 本体のデータ構造・分類ロジック・スケジュール判定・LLMシステムプロンプト構造と完全同期
+ * - 既存JSONインポート時の観察日記・思い出・習慣・進行状態・ID・画像の完全保持に対応
+ * - 案A：新規作成時は1年目固定の開始日時を設定可能／既存JSON読み込み時は進行中の現在日時を保護ロックし、手動変更チェック時のみ編集＆行動・セリフ再調整
+ * - 顔アイコン・部屋背景画像のプレビュー付き初期設定に対応
+ */
+const BUILDER_STORAGE_KEY = 'hakoniwa_builder_draft_v2';
+const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+const SEASONS_ALL = ['春', '夏', '秋', '冬'];
+const WEATHERS_ALL = ['晴れ', '曇り', '雨', '雪', '霧'];
+
+const LIFESTYLE_MODELS = {
+    '社会人': { wake: 7, start: 8, end: 18, sleep: 23, activeAction: '勤務中' },
+    '学生': { wake: 7, start: 8, end: 16, sleep: 23, activeAction: '授業・学業中' },
+    'フリーランス': { wake: 8, start: 10, end: 18, sleep: 24, activeAction: '仕事中' },
+    '主婦・主夫': { wake: 6, start: 8, end: 16, sleep: 22, activeAction: '家事をしている' },
+    '無職': { wake: 9, start: null, end: null, sleep: 25, activeAction: null },
+    '夜行性': { wake: 18, start: null, end: null, sleep: 10, activeAction: '活動中' },
+    '過眠・おねむ': { wake: 14, start: null, end: null, sleep: 16, activeAction: '活動中' },
+    '不眠・24時間稼働': { wake: 7, start: null, end: null, sleep: null, activeAction: '活動中' },
+    '冬眠・終日睡眠': { wake: null, start: null, end: null, sleep: 0, activeAction: null },
+    '独自': { wake: 7, start: 9, end: 17, sleep: 23, activeAction: '活動中' }
+};
+
+const MEAL_PRESETS = {
+    regular: { breakfast: true, breakHour: 12, dinner: true },
+    no_breakfast: { breakfast: false, breakHour: 12, dinner: true },
+    one_night: { breakfast: false, breakHour: null, dinner: true },
+    none: { breakfast: false, breakHour: null, dinner: false }
+};
+
+const WORLD_PRESETS = {
+    standard: { seasons: ['春', '夏', '秋', '冬'], weathers: ['晴れ', '曇り', '雨', '雪'] },
+    eternal_spring: { seasons: ['春'], weathers: ['晴れ', '曇り'] },
+    summer_only: { seasons: ['春', '夏'], weathers: ['晴れ', '曇り', '雨'] },
+    eternal_rain: { seasons: ['春', '夏', '秋', '冬'], weathers: ['雨'] },
+    winter_snow: { seasons: ['冬'], weathers: ['曇り', '雪', '霧'] }
+};
+
+const TONE_PRESETS = {
+    polite: '一人称は「私」。誰に対しても丁寧で、落ち着いた敬語で話す。\n語尾は「〜ですね」「〜ます」「〜でしょうか」。\n感情は穏やかで、少し謙虚なニュアンスを含む。',
+    cool: '一人称は「私」。口数は少なく、淡々と事実や思考を述べる。\n語尾は「〜だな」「〜だ」「〜かもしれない」。\n感情の起伏は少ないが、静かな時間を好む。',
+    friendly: '一人称は「俺」または「僕」。明るく親しみやすい、フランクな話し方。\n語尾は「〜だよな」「〜するよ」「〜かな」。\n裏表がなく、素直に感情を表現する。',
+    rough: '一人称は「俺」。少し乱暴でぶっきらぼうな話し方。\n語尾は「〜だろ」「〜じゃねえか」「〜しろよ」。\n態度は大きいが、実は少し面倒見が良い一面もある。',
+    energetic: '一人称は「あたし」または「僕」。無邪気で、元気いっぱいで感情豊か。\n語尾は「〜だよね！」「〜するぞー！」「えへへ」。\n好奇心旺盛で、楽しいことが大好き。',
+    gentle: '一人称は「私」。ゆっくりとしたペースで、上品で優雅な話し方。\n語尾は「〜ですわ」「〜ね」「〜かしら」。\n争いを好まず、何事も優雅に楽しむ。',
+    elder: '一人称は「ワシ」。年齢を重ねた、ゆったりとして達観した話し方。\n語尾は「〜じゃ」「〜のう」「〜しておる」。\n細かいことは気にせず、物事を俯瞰して見ている。'
+};
+
+function isSafeImageDataUrl(val) {
+    if (typeof val !== 'string' || !val) return false;
+    return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(val.trim());
+}
+
+function getSeasonByMonth(month) {
+    if (month >= 3 && month <= 5) return '春';
+    if (month >= 6 && month <= 8) return '夏';
+    if (month >= 9 && month <= 11) return '秋';
+    return '冬';
+}
+
+function resolveSeasonForWorld(month, worldSettings) {
+    const stdSeason = getSeasonByMonth(month);
+    const allowed = (worldSettings && Array.isArray(worldSettings.seasons))
+        ? worldSettings.seasons.filter(s => SEASONS_ALL.includes(s))
+        : SEASONS_ALL;
+    if (allowed.length === 0 || allowed.length === 4) return stdSeason;
+    if (allowed.length === 1) return allowed[0];
+    if (allowed.includes(stdSeason)) return stdSeason;
+    const quarterIdx = Math.floor(((month + 9) % 12) / 3);
+    return allowed[quarterIdx % allowed.length];
+}
+
+function drawWeatherForWorld(season, worldSettings) {
+    const allowed = (worldSettings && Array.isArray(worldSettings.weathers))
+        ? worldSettings.weathers.filter(w => WEATHERS_ALL.includes(w))
+        : ['晴れ', '曇り', '雨', '雪'];
+    const list = allowed.length > 0 ? allowed : ['晴れ'];
+    if (list.length === 1) return list[0];
+
+    const allowedSeasons = (worldSettings && Array.isArray(worldSettings.seasons) && worldSettings.seasons.length > 0)
+        ? worldSettings.seasons
+        : SEASONS_ALL;
+
+    const baseWeightsBySeason = {
+        '春': { '晴れ': 50, '曇り': 26, '雨': 18, '霧': 6, '雪': 0 },
+        '夏': { '晴れ': 55, '曇り': 22, '雨': 19, '霧': 4, '雪': 0 },
+        '秋': { '晴れ': 48, '曇り': 27, '雨': 19, '霧': 6, '雪': 0 },
+        '冬': { '晴れ': 38, '曇り': 28, '雨': 10, '雪': 18, '霧': 6 }
+    };
+    const weightsMap = baseWeightsBySeason[season] || baseWeightsBySeason['春'];
+
+    const pool = list.map(w => {
+        let weight = weightsMap[w] ?? 10;
+        if (w === '雪' && weight === 0) {
+            if (!allowedSeasons.includes('冬') || list.every(item => item === '雪' || item === '霧')) {
+                weight = 12;
+            }
+        }
+        return { weather: w, weight };
+    }).filter(item => item.weight > 0);
+
+    if (pool.length === 0) return list[0];
+    const total = pool.reduce((sum, item) => sum + item.weight, 0);
+    let r = Math.random() * total;
+    for (const item of pool) {
+        if (r < item.weight) return item.weather;
+        r -= item.weight;
+    }
+    return pool[0].weather;
+}
+
+function hoursSince(h, base) {
+    return (((h % 24) - (base % 24)) % 24 + 24) % 24;
+}
+
+function isHourSleeping(hour, wake, sleep) {
+    if (wake === null) return true;
+    if (sleep === null) return false;
+    const awakeDuration = hoursSince(sleep, wake);
+    if (awakeDuration === 0) return false;
+    const elapsed = hoursSince(hour, wake);
+    return elapsed >= awakeDuration;
+}
+
+function isHourInWorkRange(hour, start, end) {
+    if (start === null || end === null) return false;
+    const workDuration = hoursSince(end, start);
+    if (workDuration === 0) return false;
+    const elapsed = hoursSince(hour, start);
+    return elapsed < workDuration;
+}
+
+/**
+ * 起床1時間後の「独立朝食枠（(wake+1)%24）」が発生するかどうかを判定して時刻を返す（本体と同期）
+ */
+function resolveStandaloneBreakfastHour(sch, meal, hasScheduledWork) {
+    if (!meal || !meal.breakfast) return null;
+    if (sch.wake === null || sch.sleep === null) return null;
+
+    const awakeDuration = hoursSince(sch.sleep, sch.wake);
+    if (awakeDuration < 3) return null;
+
+    const startOffset = (hasScheduledWork && sch.start !== null) ? hoursSince(sch.start, sch.wake) : null;
+    const nextHourAfterWake = (sch.wake + 1) % 24;
+
+    if (hasScheduledWork && startOffset !== null && startOffset <= 1) return null;
+    if (meal.breakHour !== null && meal.breakHour === nextHourAfterWake) return null;
+    if (isHourSleeping(nextHourAfterWake, sch.wake, sch.sleep)) return null;
+
+    return nextHourAfterWake;
+}
+
+/**
+ * 夕食時刻を算出する（本体と同期：24時間円環・夜行性・過眠・不眠対応）
+ */
+function resolveDailyDinnerHour(sch, meal, hasScheduledWork) {
+    if (!meal || !meal.dinner) return null;
+    if (sch.wake === null) return null;
+
+    const awakeDuration = (sch.sleep === null) ? 24 : hoursSince(sch.sleep, sch.wake);
+    if (awakeDuration <= 2) return null;
+
+    const standaloneBreakfastHour = resolveStandaloneBreakfastHour(sch, meal, hasScheduledWork);
+    const endMod = (sch.end !== null && sch.end !== undefined) ? (sch.end % 24) : null;
+
+    const isCandidateValid = (h) => {
+        if (h === null || h < 0 || h >= 24) return false;
+        if (isHourSleeping(h, sch.wake, sch.sleep)) return false;
+        if (sch.sleep !== null && h === sch.wake) return false;
+        if (sch.sleep === null && meal.breakfast && h === sch.wake) return false;
+        if (standaloneBreakfastHour !== null && h === standaloneBreakfastHour) return false;
+        if (meal.breakHour !== null && h === meal.breakHour) return false;
+        if (hasScheduledWork && isHourInWorkRange(h, sch.start, sch.end)) return false;
+        return true;
+    };
+
+    let primary = 19;
+    if (hasScheduledWork && endMod !== null) {
+        if (sch.sleep !== null) {
+            const endOff = hoursSince(endMod, sch.wake);
+            const off19 = hoursSince(19, sch.wake);
+            if (endOff >= off19) {
+                const afterEnd = (endMod + 1) % 24;
+                primary = !isHourSleeping(afterEnd, sch.wake, sch.sleep) ? afterEnd : endMod;
+            }
+        } else if (isHourInWorkRange(19, sch.start, sch.end) || endMod === 19) {
+            primary = (endMod + 1) % 24;
+        }
+    }
+
+    if (isCandidateValid(primary)) {
+        return primary;
+    }
+
+    const fallbackCandidates = [];
+    if (hasScheduledWork && endMod !== null) {
+        fallbackCandidates.push((endMod + 1) % 24, endMod);
+    }
+    if (sch.sleep !== null) {
+        const sleepMod = sch.sleep % 24;
+        fallbackCandidates.push((sleepMod - 2 + 24) % 24, (sleepMod - 1 + 24) % 24);
+    } else {
+        fallbackCandidates.push(
+            20,
+            21,
+            18,
+            (sch.wake + 12) % 24,
+            (sch.wake + 14) % 24,
+            (sch.wake + 10) % 24
+        );
+    }
+
+    for (const cand of fallbackCandidates) {
+        if (isCandidateValid(cand)) {
+            return cand;
+        }
+    }
+    return null;
+}
+
+/**
+ * 観察日記内の初期自動記帳の文言部分を現在のキャラ名に部分置換で同期する
+ */
+function syncInitialObservationDiaryName(diaryArr, newName, prevName = '') {
+    if (!Array.isArray(diaryArr) || !newName) return;
+    const targetPhrase = `${newName}の暮らしの観察を始めた。`;
+
+    diaryArr.forEach(entry => {
+        if (!entry || typeof entry.text !== 'string') return;
+        let updated = entry.text;
+
+        if (!/^新しい住人\d*$/.test(newName)) {
+            updated = updated.replace(/新しい住人\d*の暮らしの観察を始めた。/g, () => targetPhrase);
+        }
+        if (newName !== '名無しの住人') {
+            updated = updated.replace(/名無しの住人の暮らしの観察を始めた。/g, () => targetPhrase);
+        }
+        if (prevName && prevName !== newName) {
+            if (prevName === 'アルマ') {
+                updated = updated.replace(/魔法学校の生徒・アルマの暮らしの観察を始めた。/g, () => targetPhrase);
+                updated = updated.replace(/結晶学者・アルマの暮らしの観察を始めた。/g, () => targetPhrase);
+            }
+            updated = updated.split(`${prevName}の暮らしの観察を始めた。`).join(targetPhrase);
+        }
+        if (newName !== 'アルマ') {
+            updated = updated.replace(/魔法学校の生徒・アルマの暮らしの観察を始めた。/g, () => targetPhrase);
+            updated = updated.replace(/結晶学者・アルマの暮らしの観察を始めた。/g, () => targetPhrase);
+            updated = updated.replace(/アルマの暮らしの観察を始めた。/g, () => targetPhrase);
+        }
+
+        entry.text = updated;
+    });
+}
+
+/**
+ * 本体『うちの子観察箱』と同一の好きなもの分類ロジック（部分一致誤爆対策済み）
+ */
+function classifyFavoriteCategory(word) {
+    const w = String(word || '').trim();
+    if (!w) return { key: 'default', label: '✨ 汎用表現', sample: `お気に入りの${w}に心を和ませながら` };
+
+    // 1. 行為・活動・体質ワード（他カテゴリへの誤爆防止のため最優先）
+    if (/(作り|づくり|料理|調理|読書|散歩|昼寝|睡眠|研究|観察|収集|採集|掃除|洗濯|運動|筋トレ|修行|訓練|練習|勉強|学習|仕事|作業|編み物|裁縫|刺繍|園芸|ガーデニング|釣り|狩り|冒険|旅|旅行|買い物|ショッピング|ゲーム|チェス|歌唱|演奏|ダンス|踊り|執筆|創作)$/.test(w) || /(猫舌|サメ肌|鮫肌|虫歯|ひと息|ひとやすみ|ひと休み)/.test(w)) {
+        return { key: 'default', label: '✨ 行為・汎用', sample: `${w}に心を和ませながら` };
+    }
+    // 2. 飲食・嗜好品（「焼き魚」「魚介スープ」「お魚」「海藻」等が生き物や空間に食われないよう先に判定）
+    if (/^(水|お水|冷水|白湯|天然水|炭酸水|ミネラルウォーター|海苔|のり|お魚)$/.test(w) || /(お茶|紅茶|緑茶|中国茶|ハーブティー|茶葉|コーヒー|珈琲|カフェオレ|カフェラテ|ココア|ミルク|牛乳|豆乳|ジュース|ソーダ|サイダー|レモネード|お酒|ワイン|ビール|エール|カクテル|ウイスキー|日本酒|焼酎|お菓子|焼き菓子|和菓子|洋菓子|駄菓子|クッキー|ビスケット|スコーン|ケーキ|タルト|パイ|マカロン|マフィン|ドーナツ|チョコ|チョコレート|パフェ|プリン|ゼリー|アイス|アイスクリーム|キャンディ|飴|ガム|グミ|せんべい|団子|だんご|大福|饅頭|まんじゅう|羊羹|パン|サンドイッチ|トースト|ベーグル|ご飯|ごはん|白米|おにぎり|弁当|お弁当|夜食|朝食|昼食|夕食|軽食|おやつ|甘味|甘いもの|甘いおやつ|スープ|味噌汁|麺|パスタ|ラーメン|うどん|そば|ピザ|グラタン|カレー|シチュー|ステーキ|ハンバーグ|唐揚げ|天ぷら|寿司|刺身|焼き魚|煮魚|干物|お魚|海鮮|シーフード|海藻|海ぶどう|わかめ|昆布|こんぶ|魚介|肉料理|魚料理|野菜|サラダ|果物|フルーツ|りんご|林檎|苺|いちご|ぶどう|みかん|桃|バナナ|蜂蜜|はちみつ|ジャム)/.test(w)) {
+        return { key: 'drink_food', label: '☕ 飲食・甘味', sample: `${w}を味わいながら` };
+    }
+    // 3. 手に取る小物・道具・収集品（「カメラ」「カメオ」「天使の羽根」「虫眼鏡」等が生き物に食われないよう先に判定）
+    if (/(水晶|光る石|鉱石|原石|宝石|黒曜石|琥珀|結晶|魔導書|古書|専門書|参考書|本|小説|漫画|雑誌|辞書|図鑑|魔導具|ガラクタ|標本|ぬいぐるみ|人形|手紙|切手|コイン|古銭|ペン|万年筆|羽根ペン|天使の羽根|文具|ノート|手帳|日記帳|道具|工具|実験器具|器具|虫眼鏡|虫除け|楽器|ギター|ピアノ|バイオリン|オルゴール|笛|カメラ|カメオ|時計|懐中時計|砂時計|眼鏡|アクセサリー|指輪|首飾り|ネックレス|イヤリング|ピアス|ブローチ|髪飾り|カード|タロット|パズル|スマホ|携帯電話|毛糸|布|武器|剣|短剣|ナイフ|銃|杖|ランタン|ランプ|キャンドル|蝋燭|雑貨|骨董|アンティーク|食器|ティーカップ|マグカップ)/.test(w)) {
+        return { key: 'handheld', label: '📖 手に取る小物', sample: `${w}を傍らに置いて` };
+    }
+    // 4. 誤爆しやすい空間・建造物・自然現象（「鳥居」「竜巻」「犬小屋」「ひとり時間」等を生き物より先に判定）
+    if (/(鳥居|竜巻|犬小屋|ひとり時間|一人時間)/.test(w)) {
+        return { key: 'scenery_space', label: '🌌 空間・景色', sample: `${w}に身を置きながら` };
+    }
+    // 5. 生き物・ペット・人間・人外（短語・単漢字は完全一致または安全な語に限定）
+    if (/^(ヒト|ひと|人|亀|カメ|かめ|魚|さかな|サカナ|サメ|鮫|さめ|猫|ネコ|ねこ|犬|イヌ|いぬ|鳥|とり|トリ|虫|むし|蝶|ちょう|竜|龍|天使|悪魔)$/.test(w) || /(人間|にんげん|ニンゲン|人外|じんがい|ジンガイ|人類|魔族|魔物|妖精|エルフ|悪魔|天使|ドラゴン|精霊|幽霊|おばけ|妖怪|獣人|眷属|モンスター|子猫|黒猫|白猫|三毛猫|野良猫|飼い猫|猫|ネコ|ねこ|子犬|柴犬|飼い犬|犬|イヌ|いぬ|小鳥|野鳥|インコ|文鳥|フクロウ|ふくろう|梟|鳥|うさぎ|ウサギ|ハムスター|動物|ペット|使い魔|スライム|深海魚|熱帯魚|金魚|淡水魚|海水魚|観賞魚|小魚|クラゲ|くらげ|海月|イルカ|クジラ|鯨|ジンベエザメ|ホオジロザメ|ペンギン|アザラシ|ラッコ|カワウソ|ウミウシ|ヒトデ|海亀|ウミガメ|陸亀|リクガメ|カメレオン|トカゲ|ヤモリ|カエル|蛙|カブトムシ|クワガタ|蛍|ホタル|蝶々|蝶|竜|龍)/.test(w)) {
+        return { key: 'living', label: '🐾 生き物・人', sample: `${w}の様子を優しく見守りながら` };
+    }
+    // 6. 空間・景色・環境・概念（「海」は単体一致または景色語に限定）
+    if (/(場所|部屋|空間|静か|静寂|星空|夜空|青空|夕空|朝焼け|夕焼け|夕暮れ|雲|月明かり|満月|三日月|太陽|夕日|朝日|日差し|陽射し|木漏れ日|雨音|雨上がり|雪景色|そよ風|夜風|潮風|嵐|天気|音楽|歌声|環境音|景色|風景|夜景|窓辺|窓|庭|庭園|花壇|花束|草花|植物|観葉植物|ドライフラワー|ハーブ|樹木|森林|森|海辺|深海|海岸|砂浜|水平線|夜の海|朝の海|夕暮れの海|夏の海|冬の海|青い海|海景色|海の音|波音|川辺|湖畔|山並み|自然|絵画|美術|芸術|写真|香り|匂い|アロマ|お香|香水|日向|日陰|暗がり|闇|孤独|一人|ひとり|平和|休日|自由時間|朝の空気|夜の空気|春|夏|秋|冬)/.test(w) || /^(空|海|月|星|雨|雪|風|花|木|光|影|朝|昼|夕|夕方|夜|深夜|音|歌)$/.test(w)) {
+        return { key: 'scenery_space', label: '🌌 空間・景色', sample: `${w}に身を置きながら` };
+    }
+    return { key: 'default', label: '✨ 汎用表現', sample: `${w}に心を和ませながら` };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    let resetConfirmFlag = false;
+    let draftSaveTimer = null;
+
+    // 既存JSONインポート時に完全保持されるデータ群
+    let preservedData = {
+        id: '',
+        year: 1,
+        hasImportedHistory: false,
+        importedCharName: '',
+        state: null,
+        habits: null,
+        memories: null,
+        diary: null,
+        faceImageData: '',
+        roomImageData: '',
+        roomImages: { morning: '', evening: '', night: '' }
+    };
+
+    function resetPreservedData() {
+        preservedData = {
+            id: '',
+            year: 1,
+            hasImportedHistory: false,
+            importedCharName: '',
+            state: null,
+            habits: null,
+            memories: null,
+            diary: null,
+            faceImageData: '',
+            roomImageData: '',
+            roomImages: { morning: '', evening: '', night: '' }
+        };
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('uiToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    document.getElementById('uiToast').addEventListener('click', () => {
+        document.getElementById('uiToast').classList.remove('show');
+    });
+
+    function copyTextToClipboard(text) {
+        if (!text || !text.trim()) {
+            showToast('コピーする内容がまだ入力されていません');
+            return;
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showToast('クリップボードにコピーしました！');
+        } catch (e) {
+            showToast('コピーに失敗しました');
+        } finally {
+            document.body.removeChild(textarea);
+        }
+    }
+
+    function initSelectOptions() {
+        const fmt = (h) => h < 24 ? `${String(h).padStart(2, '0')}:00` : `${String(h).padStart(2, '0')}:00 (翌${String(h - 24).padStart(2, '0')}:00)`;
+        const selWake = document.getElementById('fWake');
+        selWake.innerHTML = '<option value="null">なし（終日睡眠）</option>';
+        for (let h = 0; h <= 23; h++) selWake.innerHTML += `<option value="${h}">${fmt(h)}</option>`;
+
+        const selStart = document.getElementById('fStart');
+        selStart.innerHTML = '<option value="null">なし（自由時間）</option>';
+        for (let h = 0; h <= 23; h++) selStart.innerHTML += `<option value="${h}">${fmt(h)}</option>`;
+
+        const selEnd = document.getElementById('fEnd');
+        selEnd.innerHTML = '<option value="null">なし（自由時間）</option>';
+        for (let h = 0; h <= 29; h++) selEnd.innerHTML += `<option value="${h}">${fmt(h)}</option>`;
+
+        const selSleep = document.getElementById('fSleep');
+        selSleep.innerHTML = '<option value="null">なし（24時間稼働）</option>';
+        for (let h = 0; h <= 29; h++) selSleep.innerHTML += `<option value="${h}">${fmt(h)}</option>`;
+
+        const selBreak = document.getElementById('fMealBreak');
+        selBreak.innerHTML = '<option value="null">なし（休憩なし）</option>';
+        for (let h = 0; h <= 23; h++) selBreak.innerHTML += `<option value="${h}">${String(h).padStart(2, '0')}:00</option>`;
+
+        selWake.value = '7';
+        selStart.value = '8';
+        selEnd.value = '18';
+        selSleep.value = '23';
+        selBreak.value = '12';
+        document.getElementById('fLifestyle').value = '社会人';
+
+        // 開始日時プルダウンの初期化
+        const selMonth = document.getElementById('fStartMonth');
+        selMonth.innerHTML = '';
+        for (let m = 1; m <= 12; m++) {
+            selMonth.innerHTML += `<option value="${m}">${m}月</option>`;
+        }
+        selMonth.value = '3';
+
+        const selDay = document.getElementById('fStartDay');
+        selDay.innerHTML = '';
+        for (let d = 1; d <= 30; d++) {
+            selDay.innerHTML += `<option value="${d}">${d}日</option>`;
+        }
+        selDay.value = '1';
+
+        const selHour = document.getElementById('fStartHour');
+        selHour.innerHTML = '';
+        for (let h = 0; h <= 23; h++) {
+            selHour.innerHTML += `<option value="${h}">${String(h).padStart(2, '0')}:00</option>`;
+        }
+        selHour.value = '9';
+        document.getElementById('fStartDow').value = '日';
+        document.getElementById('fStartWeather').value = 'auto';
+        document.getElementById('fStartYearDisplay').value = '1年目（固定）';
+        document.getElementById('fUnlockImportedDate').checked = false;
+        document.getElementById('fExportAsNewChar').checked = false;
+    }
+
+    /**
+     * 読み込んだ進行状態（state）の日時・天気をフォームのプルダウンへ反映する
+     */
+    function applyStateToStartDateInputs(st) {
+        if (!st || typeof st !== 'object') return;
+        if (Number.isFinite(Number(st.month)) && st.month >= 1 && st.month <= 12) {
+            document.getElementById('fStartMonth').value = String(Math.floor(Number(st.month)));
+        }
+        if (Number.isFinite(Number(st.day)) && st.day >= 1 && st.day <= 30) {
+            document.getElementById('fStartDay').value = String(Math.floor(Number(st.day)));
+        }
+        if (DAYS_JP.includes(st.dayOfWeek)) {
+            document.getElementById('fStartDow').value = st.dayOfWeek;
+        }
+        if (Number.isFinite(Number(st.hour)) && st.hour >= 0 && st.hour <= 23) {
+            document.getElementById('fStartHour').value = String(Math.floor(Number(st.hour)));
+        }
+        if (WEATHERS_ALL.includes(st.weather)) {
+            document.getElementById('fStartWeather').value = st.weather;
+        } else {
+            document.getElementById('fStartWeather').value = 'auto';
+        }
+    }
+
+    /**
+     * 案A：新規作成時は「1年目固定の開始日時設定」、既存JSON読み込み時は「進行中の現在日時を保護ロック（チェック時のみ手動変更可）」へUI同期する
+     * 「🆕 履歴を引き継がず新規キャラとして書き出す」がONの場合は新規作成扱いに切り替える
+     */
+    function syncStartDateLockUI() {
+        const hasImported = Boolean(preservedData.hasImportedHistory && preservedData.state);
+        const exportAsNewChk = document.getElementById('fExportAsNewChar');
+        const exportAsNew = Boolean(hasImported && exportAsNewChk && exportAsNewChk.checked);
+        const isImportedActive = Boolean(hasImported && !exportAsNew);
+
+        const banner = document.getElementById('uiImportedDateBanner');
+        const bannerText = document.getElementById('uiImportedDateBannerText');
+        const cardTitle = document.getElementById('uiStartDateCardTitle');
+        const yearLabel = document.getElementById('uiStartYearLabel');
+        const yearDisp = document.getElementById('fStartYearDisplay');
+        const hourLabel = document.getElementById('uiStartHourLabel');
+        const weatherLabel = document.getElementById('uiStartWeatherLabel');
+        const hintEl = document.getElementById('uiStartDateHint');
+        const unlockChk = document.getElementById('fUnlockImportedDate');
+        const dateControls = ['fStartMonth', 'fStartDay', 'fStartDow', 'fStartHour', 'fStartWeather'];
+
+        // 派生キャラ書き出し枠＆名前変更アラートの表示同期
+        const exportNewBox = document.getElementById('uiExportAsNewBox');
+        const nameAlertEl = document.getElementById('uiNameChangedAlert');
+        if (exportNewBox) {
+            exportNewBox.classList.toggle('active', hasImported);
+        }
+        if (nameAlertEl) {
+            const currentName = (document.getElementById('fName')?.value || '').trim();
+            const origName = (preservedData.importedCharName || '').trim();
+            const isNameDiff = Boolean(hasImported && origName && currentName && currentName !== origName && !exportAsNew);
+            nameAlertEl.classList.toggle('active', isNameDiff);
+            if (isNameDiff) {
+                nameAlertEl.textContent = `⚠️ 読み込み元の名前「${origName}」から変更されています。元キャラの日記・進行履歴を引き継ぎたくない場合は下にチェックを入れてください。`;
+            }
+        }
+
+        if (isImportedActive) {
+            const st = preservedData.state;
+            const y = preservedData.year || st.year || 1;
+            const unlocked = Boolean(unlockChk && unlockChk.checked);
+            const hhStr = String(st.hour ?? 9).padStart(2, '0');
+            const wStr = st.weather || '自動';
+
+            banner.classList.add('active');
+            cardTitle.textContent = '📅 進行中の現在日時（既存データ引き継ぎ）';
+            yearLabel.textContent = '経過年数（保持）';
+            yearDisp.value = `${y}年目（既存データを保持）`;
+            hourLabel.textContent = '現在時刻（00:00〜23:00）';
+            weatherLabel.textContent = '現在の天気';
+
+            bannerText.textContent = unlocked
+                ? `🔓 手動変更モード（読み込み元の進行日時：${y}年目 ${st.month}月${st.day}日 (${st.dayOfWeek}) ${hhStr}:00 / ${wStr}）`
+                : `🔒 既存JSONの進行状況を保護中（現在：${y}年目 ${st.month}月${st.day}日 (${st.dayOfWeek}) ${hhStr}:00 / ${wStr}）`;
+
+            dateControls.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !unlocked;
+            });
+
+            hintEl.textContent = unlocked
+                ? '※進行中の現在日時を手動変更しています。時刻や曜日を変更した場合、書き出し時に新しい時間帯に合わせて現在行動とセリフも自動調整されます。'
+                : '※誤って進行状況が巻き戻らないようロックされています。このまま書き出すと元の年数・日時・現在行動・セリフ・観察日記を完全に保持します。';
+        } else {
+            banner.classList.remove('active');
+            if (!hasImported && unlockChk) unlockChk.checked = false;
+            cardTitle.textContent = exportAsNew
+                ? '📅 観察開始日時の初期設定（新規キャラ書き出し・1年目固定）'
+                : '📅 観察開始日時の初期設定（1年目固定）';
+            yearLabel.textContent = '年（固定）';
+            yearDisp.value = '1年目（固定）';
+            hourLabel.textContent = '開始時刻（00:00〜23:00）';
+            weatherLabel.textContent = '開始時の天気';
+
+            dateControls.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = false;
+            });
+
+            hintEl.textContent = exportAsNew
+                ? '※「新規キャラとして書き出す」がONのため、元キャラの観察日記・思い出・習慣はリセットされ、この開始日時（1年目）から始まる新しい住人JSONとして出力されます。'
+                : '※『うちの子観察箱』へJSONを読み込んだ直後に表示される日付・曜日・時刻・天気の初期値です（初期観察日記の日時もこの日時に合わせて自動生成されます）。';
+        }
+    }
+
+    function updateImagePreviewBoxes() {
+        const faceBox = document.getElementById('uiFacePreviewBox');
+        const faceStatus = document.getElementById('uiFaceStatusText');
+        if (isSafeImageDataUrl(preservedData.faceImageData)) {
+            faceBox.innerHTML = `<img src="${preservedData.faceImageData}" alt="顔アイコンプレビュー">`;
+            if (faceStatus) faceStatus.textContent = '登録済（クリックで差し替え可）';
+        } else {
+            faceBox.textContent = '🙂';
+            if (faceStatus) faceStatus.textContent = '未登録（デフォルトアイコン）';
+        }
+
+        const dayBox = document.getElementById('uiRoomDayPreviewBox');
+        const dayStatus = document.getElementById('uiRoomDayStatusText');
+        if (isSafeImageDataUrl(preservedData.roomImageData)) {
+            dayBox.innerHTML = `<img src="${preservedData.roomImageData}" alt="基本背景プレビュー">`;
+            if (dayStatus) dayStatus.textContent = '登録済（クリックで差し替え可）';
+        } else {
+            dayBox.innerHTML = '<span>🏠</span><span>基本背景</span>';
+            if (dayStatus) dayStatus.textContent = '未登録（デフォルト背景）';
+        }
+
+        const rImgs = preservedData.roomImages || { morning: '', evening: '', night: '' };
+        const updateSlotBox = (boxId, dataUrl) => {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            if (isSafeImageDataUrl(dataUrl)) {
+                box.innerHTML = `<img src="${dataUrl}" alt="時間帯背景プレビュー">`;
+            } else {
+                box.innerHTML = '<span>自動補完</span>';
+            }
+        };
+        updateSlotBox('uiRoomMorningPreviewBox', rImgs.morning);
+        updateSlotBox('uiRoomEveningPreviewBox', rImgs.evening);
+        updateSlotBox('uiRoomNightPreviewBox', rImgs.night);
+    }
+
+    function resizeAndCompressImageFile(file, maxDimension, quality, callback) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onerror = () => showToast('画像の読み込みに失敗しました');
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => showToast('画像データの解析に失敗しました');
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+                if (width > maxDimension || height > maxDimension) {
+                    if (width >= height) {
+                        height = Math.max(1, Math.round((height * maxDimension) / width));
+                        width = maxDimension;
+                    } else {
+                        width = Math.max(1, Math.round((width * maxDimension) / height));
+                        height = maxDimension;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#f9f6f0';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                callback(compressedDataUrl);
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    document.getElementById('fFaceImageInput').addEventListener('change', (e) => {
+        resizeAndCompressImageFile(e.target.files[0], 320, 0.84, (dataUrl) => {
+            preservedData.faceImageData = dataUrl;
+            updateImagePreviewBoxes();
+            updateAllPreviews();
+            showToast('顔アイコン画像を登録しました');
+        });
+    });
+
+    document.getElementById('btnClearFaceImg').addEventListener('click', () => {
+        preservedData.faceImageData = '';
+        document.getElementById('fFaceImageInput').value = '';
+        updateImagePreviewBoxes();
+        updateAllPreviews();
+        showToast('顔アイコン画像をクリアしました');
+    });
+
+    document.getElementById('fRoomDayInput').addEventListener('change', (e) => {
+        resizeAndCompressImageFile(e.target.files[0], 960, 0.78, (dataUrl) => {
+            preservedData.roomImageData = dataUrl;
+            updateImagePreviewBoxes();
+            updateAllPreviews();
+            showToast('基本の部屋背景を登録しました');
+        });
+    });
+
+    document.getElementById('btnClearRoomDayImg').addEventListener('click', () => {
+        preservedData.roomImageData = '';
+        document.getElementById('fRoomDayInput').value = '';
+        updateImagePreviewBoxes();
+        updateAllPreviews();
+        showToast('基本の部屋背景をクリアしました');
+    });
+
+    document.getElementById('btnToggleAdvTimeBg').addEventListener('click', () => {
+        const box = document.getElementById('uiAdvTimeBgBox');
+        const btn = document.getElementById('btnToggleAdvTimeBg');
+        const isOpen = box.classList.toggle('active');
+        btn.textContent = isOpen
+            ? '🌅 朝・夕・夜の個別設定を閉じる ▲'
+            : '🌅 朝・夕・夜の個別画像を設定する ▼';
+    });
+
+    const bindSlotInput = (inputId, clearBtnId, slotKey, labelName) => {
+        document.getElementById(inputId).addEventListener('change', (e) => {
+            resizeAndCompressImageFile(e.target.files[0], 960, 0.78, (dataUrl) => {
+                preservedData.roomImages[slotKey] = dataUrl;
+                updateImagePreviewBoxes();
+                updateAllPreviews();
+                showToast(`${labelName}の部屋背景を登録しました`);
+            });
+        });
+        document.getElementById(clearBtnId).addEventListener('click', () => {
+            preservedData.roomImages[slotKey] = '';
+            document.getElementById(inputId).value = '';
+            updateImagePreviewBoxes();
+            updateAllPreviews();
+            showToast(`${labelName}の部屋背景をクリアしました`);
+        });
+    };
+
+    bindSlotInput('fRoomMorningInput', 'btnClearRoomMorningImg', 'morning', '朝');
+    bindSlotInput('fRoomEveningInput', 'btnClearRoomEveningImg', 'evening', '夕方');
+    bindSlotInput('fRoomNightInput', 'btnClearRoomNightImg', 'night', '夜');
+
+    function switchStep(stepId) {
+        document.querySelectorAll('.step-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-step') === stepId);
+        });
+        document.querySelectorAll('.step-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === stepId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.step-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchStep(btn.getAttribute('data-step')));
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchStep(btn.getAttribute('data-goto')));
+    });
+
+    document.querySelectorAll('[data-toggle-guide]').forEach(header => {
+        header.addEventListener('click', () => {
+            const body = header.nextElementSibling;
+            const arrow = header.querySelector('span:last-child');
+            const isCollapsed = body.classList.toggle('collapsed');
+            if (arrow) arrow.textContent = isCollapsed ? '▶' : '▼';
+        });
+    });
+
+    function addFriendRow(name = '', relation = '') {
+        const container = document.getElementById('friendsContainer');
+        if (container.querySelectorAll('.friend-row').length >= 10) {
+            showToast('友人は最大10名まで登録できます');
+            return;
+        }
+        const row = document.createElement('div');
+        row.className = 'friend-row';
+
+        const inpN = document.createElement('input');
+        inpN.type = 'text';
+        inpN.className = 'friend-name-inp';
+        inpN.placeholder = '名前（例：リリア）';
+        inpN.value = name;
+
+        const inpR = document.createElement('input');
+        inpR.type = 'text';
+        inpR.className = 'friend-rel-inp';
+        inpR.placeholder = '関係・特徴（例：同じ学院の親友。よく一緒にお茶をする）';
+        inpR.value = relation;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'friend-del-btn';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+            row.remove();
+            updateAllPreviews();
+        });
+
+        inpN.addEventListener('input', updateAllPreviews);
+        inpR.addEventListener('input', updateAllPreviews);
+
+        row.appendChild(inpN);
+        row.appendChild(inpR);
+        row.appendChild(delBtn);
+        container.appendChild(row);
+        updateAllPreviews();
+    }
+
+    document.getElementById('btnAddFriend').addEventListener('click', () => addFriendRow('', ''));
+
+    function collectSpeechLinesByCategory() {
+        const map = {};
+        const allLines = [];
+        document.querySelectorAll('.speech-cat-input').forEach(ta => {
+            const cat = ta.getAttribute('data-cat');
+            const lines = ta.value
+                .split(/\r?\n/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            map[cat] = lines;
+            lines.forEach(line => {
+                if (!allLines.includes(line)) allLines.push(line);
+            });
+        });
+        return { map, allLines };
+    }
+
+    function collectFormData() {
+        const name = document.getElementById('fName').value.trim() || '新しい住人';
+        const job = document.getElementById('fJob').value.trim();
+        const workplace = document.getElementById('fWorkplace').value.trim();
+        const affiliation = document.getElementById('fAffiliation').value.trim();
+
+        const hobbiesRaw = document.getElementById('fHobbies').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+        const hobbies = hobbiesRaw.length > 0 ? hobbiesRaw.slice(0, 5) : ['読書', '散歩'];
+
+        const likesRaw = document.getElementById('fLikes').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+        const likes = likesRaw.length > 0 ? likesRaw : ['お茶'];
+
+        const dislikes = document.getElementById('fDislikes').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+
+        const startMonth = parseInt(document.getElementById('fStartMonth').value, 10) || 3;
+        const startDay = parseInt(document.getElementById('fStartDay').value, 10) || 1;
+        const startDow = document.getElementById('fStartDow').value || '日';
+        const startHour = parseInt(document.getElementById('fStartHour').value, 10);
+        const startWeather = document.getElementById('fStartWeather').value || 'auto';
+
+        const lifeStyle = document.getElementById('fLifestyle').value;
+        const wakeRaw = document.getElementById('fWake').value;
+        const startRaw = document.getElementById('fStart').value;
+        const endRaw = document.getElementById('fEnd').value;
+        const sleepRaw = document.getElementById('fSleep').value;
+
+        const schedule = {
+            wake: wakeRaw === 'null' ? null : parseInt(wakeRaw, 10),
+            start: startRaw === 'null' ? null : parseInt(startRaw, 10),
+            end: endRaw === 'null' ? null : parseInt(endRaw, 10),
+            sleep: sleepRaw === 'null' ? null : parseInt(sleepRaw, 10)
+        };
+
+        const holidays = Array.from(document.querySelectorAll('input[name="fHoliday"]:checked')).map(c => c.value);
+        const breakRaw = document.getElementById('fMealBreak').value;
+        const mealSettings = {
+            breakfast: document.getElementById('fMealBreakfast').checked,
+            breakHour: breakRaw === 'null' ? null : parseInt(breakRaw, 10),
+            dinner: document.getElementById('fMealDinner').checked
+        };
+
+        const seasons = Array.from(document.querySelectorAll('input[name="fSeason"]:checked')).map(c => c.value);
+        const weathers = Array.from(document.querySelectorAll('input[name="fWeather"]:checked')).map(c => c.value);
+        const worldSettings = {
+            seasons: seasons.length > 0 ? seasons : ['春', '夏', '秋', '冬'],
+            weathers: weathers.length > 0 ? weathers : ['晴れ', '曇り', '雨', '雪']
+        };
+
+        const summary = document.getElementById('fSummary').value.trim();
+        const tone = document.getElementById('fTone').value.trim();
+        const { map: speechByCat, allLines: speechSamples } = collectSpeechLinesByCategory();
+
+        const friends = [];
+        document.querySelectorAll('#friendsContainer .friend-row').forEach(row => {
+            const fn = row.querySelector('.friend-name-inp').value.trim();
+            const fr = row.querySelector('.friend-rel-inp').value.trim();
+            if (fn) friends.push({ name: fn, relation: fr });
+        });
+
+        return {
+            name, job, workplace, affiliation,
+            hobbies, likes, dislikes,
+            startMonth, startDay, startDow, startHour: Number.isFinite(startHour) ? startHour : 9, startWeather,
+            lifeStyle, schedule, holidays, mealSettings, worldSettings,
+            enableDayNightEffect: document.getElementById('fEnableDayNightEffect').checked,
+            summary, tone, speechSamples, speechByCat, friends
+        };
+    }
+
+    /**
+     * 開始時刻と行動タイプに応じて違和感のない初期セリフをカテゴリ別例文から選ぶ
+     */
+    function pickInitialSampleForContext(data, actionType, hour) {
+        const byCat = data.speechByCat || {};
+        const formatQuote = (line) => {
+            const cleaned = String(line || '').replace(/^[「『"“”']+|[」』"“”']+$/g, '').trim();
+            return cleaned ? `「${cleaned}」` : '';
+        };
+        const pickFirst = (arr) => (Array.isArray(arr) && arr.length > 0) ? formatQuote(arr[0]) : '';
+
+        if (actionType === 'morning') {
+            return pickFirst(byCat.morning) || pickFirst(byCat.day_hobby);
+        }
+        if (actionType === 'work') {
+            return pickFirst(byCat.work_busy);
+        }
+        if (actionType === 'meal') {
+            return pickFirst(byCat.meal_tea) || pickFirst(byCat.day_hobby);
+        }
+        if (hour >= 18 || hour <= 4) {
+            return pickFirst(byCat.night_sleep_prep) || pickFirst(byCat.day_hobby) || pickFirst(byCat.season_weather);
+        }
+        if (hour >= 5 && hour <= 10) {
+            return pickFirst(byCat.morning) || pickFirst(byCat.day_hobby);
+        }
+        return pickFirst(byCat.day_hobby) || pickFirst(byCat.season_weather) || pickFirst(byCat.meal_tea);
+    }
+
+    /**
+     * 指定された開始時刻・曜日・生活スタイルから初期の行動状態（actionType / currentAction）を算出する（本体と完全同期）
+     */
+    function computeInitialActionState(data) {
+        const sch = data.schedule;
+        const meal = data.mealSettings;
+        const isHoliday = data.holidays.includes(data.startDow);
+        const model = LIFESTYLE_MODELS[data.lifeStyle] || LIFESTYLE_MODELS['社会人'];
+        const noWorkStyles = ['無職', '冬眠・終日睡眠'];
+        const hasScheduledWork = (!noWorkStyles.includes(data.lifeStyle) && sch.wake !== null && sch.start !== null && sch.end !== null && !isHoliday);
+        const isSleepless = (sch.wake !== null && sch.sleep === null);
+        const endMod = (hasScheduledWork && sch.end !== null) ? (sch.end % 24) : null;
+        const standaloneBreakfastHour = resolveStandaloneBreakfastHour(sch, meal, hasScheduledWork);
+        const hasMorningMargin = (standaloneBreakfastHour !== null);
+        const dinnerHour = resolveDailyDinnerHour(sch, meal, hasScheduledWork);
+        const firstHobby = data.hobbies[0] || '読書';
+        const h = data.startHour;
+
+        if (isHourSleeping(h, sch.wake, sch.sleep)) {
+            return {
+                actionType: 'sleep',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: '就寝中',
+                speech: `（${data.name}は静かな寝息を立てて深く眠っているようだ）`
+            };
+        }
+        if (!isSleepless && sch.wake !== null && h === sch.wake) {
+            const morningSample = pickInitialSampleForContext(data, 'morning', h);
+            return {
+                actionType: 'morning',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: (meal.breakfast && !hasMorningMargin) ? '起床・朝食をとっている' : '起床・朝の支度',
+                speech: morningSample || `（${data.name}は目を覚まして朝の支度を整えているようだ）`
+            };
+        }
+        if (isSleepless && meal.breakfast && sch.wake !== null && h === sch.wake && !(hasScheduledWork && isHourInWorkRange(h, sch.start, sch.end))) {
+            const mealSample = pickInitialSampleForContext(data, 'meal', h);
+            return {
+                actionType: 'meal',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: '朝食をとり、朝のひとときを過ごしている',
+                speech: mealSample || `（${data.name}は朝食をとり、朝のひとときを過ごしているようだ）`
+            };
+        }
+        if (standaloneBreakfastHour !== null && h === standaloneBreakfastHour) {
+            const mealSample = pickInitialSampleForContext(data, 'meal', h);
+            return {
+                actionType: 'meal',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: '朝食をとり、朝のひとときを過ごしている',
+                speech: mealSample || `（${data.name}は朝食をとり、朝のひとときを過ごしているようだ）`
+            };
+        }
+        if (meal.breakHour !== null && h === meal.breakHour) {
+            const isLunch = (h >= 11 && h <= 14);
+            const mealSample = pickInitialSampleForContext(data, 'meal', h);
+            const actionText = (hasScheduledWork && isHourInWorkRange(h, sch.start, sch.end))
+                ? (isLunch ? '昼休憩・昼食をとっている' : '仕事の合間に休憩・軽食をとっている')
+                : (isLunch ? '昼食・休憩をとっている' : '休憩・お茶の時間を過ごしている');
+            return {
+                actionType: 'meal',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: actionText,
+                speech: mealSample || `（${data.name}は食事や休憩をとって一息ついているようだ）`
+            };
+        }
+        if (hasScheduledWork && isHourInWorkRange(h, sch.start, sch.end)) {
+            const workSample = pickInitialSampleForContext(data, 'work', h);
+            return {
+                actionType: 'work',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: model.activeAction || '勤務中',
+                speech: workSample || `（現在は${model.activeAction || '仕事'}の時間だ。集中して取り組んでいる様子がうかがえる）`
+            };
+        }
+        if (hasScheduledWork && endMod !== null && h === endMod) {
+            if (dinnerHour !== null && dinnerHour === endMod) {
+                const mealSample = pickInitialSampleForContext(data, 'meal', h);
+                return {
+                    actionType: 'meal',
+                    currentHobby: null,
+                    hobbyBlockHours: 0,
+                    currentAction: '帰宅・夕食をとっている',
+                    speech: mealSample || `（${data.name}は帰宅して夕食をとっているようだ）`
+                };
+            }
+            const returnSample = pickInitialSampleForContext(data, 'hobby', 19);
+            return {
+                actionType: 'return',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: '帰宅・一息ついている',
+                speech: returnSample || `（今日の予定を終えて部屋に戻り、ほっと一息ついているようだ）`
+            };
+        }
+        if (dinnerHour !== null && h === dinnerHour) {
+            const mealSample = pickInitialSampleForContext(data, 'meal', h);
+            return {
+                actionType: 'meal',
+                currentHobby: null,
+                hobbyBlockHours: 0,
+                currentAction: '夕食をとり、くつろいでいる',
+                speech: mealSample || `（${data.name}は夕食をとり、くつろいでいるようだ）`
+            };
+        }
+        const hobbySample = pickInitialSampleForContext(data, 'hobby', h);
+        return {
+            actionType: 'hobby',
+            currentHobby: firstHobby,
+            hobbyBlockHours: 1,
+            currentAction: `${firstHobby}をして過ごしている`,
+            speech: hobbySample || `（${data.name}は部屋で静かに${firstHobby}をして過ごしているようだ）`
+        };
+    }
+
+    /**
+     * スケジュール・休憩時刻の矛盾（本体読み込み時に自動補正・無視される設定）を検出して警告リストを返す
+     */
+    function evaluateScheduleWarnings(data) {
+        const warnings = [];
+        const sch = data.schedule;
+        const meal = data.mealSettings;
+        const noWorkStyles = ['無職', '冬眠・終日睡眠'];
+
+        if (sch.wake !== null && sch.sleep !== null && (sch.sleep % 24) === (sch.wake % 24)) {
+            warnings.push('⚠️ 起床時間と就寝時間が同じ時刻になっています（終日睡眠や24時間稼働にする場合は「なし」を選択してください）。');
+        }
+        if (noWorkStyles.includes(data.lifeStyle) && (sch.start !== null || sch.end !== null)) {
+            warnings.push(`⚠️ 基本スタイルが「${data.lifeStyle}」のため、設定された出勤・終了時刻は本体読み込み時に無視されます（勤務予定を入れる場合は「独自」等に変更してください）。`);
+        } else if ((sch.start === null) !== (sch.end === null)) {
+            warnings.push('⚠️ 出勤・開始時間と帰宅・終了時間は両方設定するか、両方「なし」にしてください（片方だけだと本体で勤務なしになります）。');
+        } else if (sch.start !== null && sch.end !== null) {
+            if ((sch.start % 24) === (sch.end % 24)) {
+                warnings.push('⚠️ 出勤・開始時間と帰宅・終了時間が同じ時刻になっています（本体側で自動補正されます）。');
+            } else if (sch.wake !== null && sch.sleep !== null) {
+                const awakeDur = hoursSince(sch.sleep, sch.wake);
+                const sOff = hoursSince(sch.start, sch.wake);
+                const eOff = hoursSince(sch.end, sch.wake);
+                if (awakeDur < 3) {
+                    warnings.push('⚠️ 起床から就寝までの活動時間が3時間未満のため、出勤・帰宅予定は本体側で「なし」に補正されます。');
+                } else {
+                    if (sOff < 1 || sOff >= awakeDur - 1) {
+                        warnings.push('⚠️ 出勤・開始時間は「起床の1時間後〜就寝前」の活動時間内に設定してください（範囲外は本体側で自動補正されます）。');
+                    }
+                    if (eOff <= sOff || eOff >= awakeDur) {
+                        warnings.push('⚠️ 帰宅・終了時間は「出勤・開始より後、かつ就寝前」に設定してください（範囲外は本体側で自動補正されます）。');
+                    }
+                }
+            }
+        }
+        if (meal.breakHour !== null) {
+            if (sch.wake === null || isHourSleeping(meal.breakHour, sch.wake, sch.sleep) || (sch.sleep !== null && meal.breakHour === sch.wake)) {
+                const brkStr = `${String(meal.breakHour).padStart(2, '0')}:00`;
+                warnings.push(`⚠️ メイン休憩時間（${brkStr}）が就寝中または起床時刻と重なっているため、本体読み込み時に「休憩なし」へ自動調整されます。活動時間内の時刻へ変更するか「なし」にしてください。`);
+            }
+        }
+        return warnings;
+    }
+
+    function buildHakoniwaExportJson(data) {
+        const hasImported = Boolean(preservedData.hasImportedHistory && preservedData.state);
+        const exportAsNew = Boolean(hasImported && document.getElementById('fExportAsNewChar')?.checked);
+        const isImported = Boolean(hasImported && !exportAsNew);
+        const dateUnlocked = Boolean(document.getElementById('fUnlockImportedDate')?.checked);
+
+        // 習慣データの構築（インポート履歴を引き継ぐ場合のみ既存の曜日別カウントを維持）
+        const habits = {};
+        DAYS_JP.forEach(d => {
+            habits[d] = {};
+            data.hobbies.forEach(h => {
+                const prevCount = (!exportAsNew && preservedData.habits && preservedData.habits[d] && typeof preservedData.habits[d][h] === 'number')
+                    ? preservedData.habits[d][h]
+                    : 0;
+                habits[d][h] = prevCount;
+            });
+        });
+
+        const resolvedSeason = resolveSeasonForWorld(data.startMonth, data.worldSettings);
+        const resolvedWeather = (data.startWeather && data.startWeather !== 'auto' && data.worldSettings.weathers.includes(data.startWeather))
+            ? data.startWeather
+            : drawWeatherForWorld(resolvedSeason, data.worldSettings);
+
+        const hhStr = String(data.startHour).padStart(2, '0');
+        const exportYear = isImported ? (preservedData.year || 1) : 1;
+
+        // 観察日記の引き継ぎ（新規書き出しOFFかつ既存JSONがある場合は全件維持＋初期自動記帳のキャラ名のみ同期）
+        let exportDiary;
+        if (!exportAsNew && preservedData.hasImportedHistory && Array.isArray(preservedData.diary) && preservedData.diary.length > 0) {
+            exportDiary = JSON.parse(JSON.stringify(preservedData.diary));
+            syncInitialObservationDiaryName(exportDiary, data.name, preservedData.importedCharName);
+        } else {
+            exportDiary = [
+                {
+                    dateStr: `1年目 ${resolvedSeason} ${data.startMonth}月${data.startDay}日 (${data.startDow}) ${hhStr}:00`,
+                    text: `${data.name}の暮らしの観察を始めた。`
+                }
+            ];
+        }
+
+        // 日々の思い出の引き継ぎ
+        let exportMemories;
+        if (!exportAsNew && preservedData.hasImportedHistory && Array.isArray(preservedData.memories) && preservedData.memories.length > 0) {
+            exportMemories = JSON.parse(JSON.stringify(preservedData.memories));
+        } else {
+            const firstHobby = data.hobbies[0] || '読書';
+            const dayKey = `1年目 ${resolvedSeason} ${data.startMonth}月${data.startDay}日 (${data.startDow})`;
+            exportMemories = [
+                {
+                    dayKey: dayKey,
+                    dateStr: dayKey,
+                    text: `${resolvedSeason}の日。部屋でゆっくりと${firstHobby}をして過ごした。`
+                }
+            ];
+        }
+
+        // 進行状態（state）の構築（案A）
+        let exportState;
+        if (isImported && !dateUnlocked) {
+            // ロック中：元の年数・日時・現在行動・セリフを完全保持（世界観変更時の季節・天気整合と趣味削除時のみ安全補正）
+            exportState = JSON.parse(JSON.stringify(preservedData.state));
+            exportState.year = exportYear;
+            const keptMonth = (Number.isFinite(Number(exportState.month)) && exportState.month >= 1 && exportState.month <= 12)
+                ? Math.floor(Number(exportState.month))
+                : 3;
+            exportState.season = resolveSeasonForWorld(keptMonth, data.worldSettings);
+            if (!exportState.weather || !data.worldSettings.weathers.includes(exportState.weather)) {
+                exportState.weather = drawWeatherForWorld(exportState.season, data.worldSettings);
+            }
+            if (exportState.currentHobby && !data.hobbies.includes(exportState.currentHobby)) {
+                exportState.currentHobby = data.hobbies[0] || '読書';
+                exportState.currentAction = `${exportState.currentHobby}をして過ごしている`;
+            }
+        } else if (isImported && dateUnlocked) {
+            // 手動変更チェックON：経過年数は保持しつつ、変更された日時を反映（時刻・曜日が変わった場合は行動とセリフを再計算）
+            const prevSt = preservedData.state;
+            const timeOrDowChanged = (
+                Number(prevSt.hour) !== data.startHour ||
+                prevSt.dayOfWeek !== data.startDow
+            );
+            exportState = {
+                ...JSON.parse(JSON.stringify(prevSt)),
+                year: exportYear,
+                season: resolvedSeason,
+                weather: resolvedWeather,
+                month: data.startMonth,
+                day: data.startDay,
+                dayOfWeek: data.startDow,
+                hour: data.startHour
+            };
+            if (timeOrDowChanged) {
+                const refreshed = computeInitialActionState(data);
+                exportState.actionType = refreshed.actionType;
+                exportState.currentAction = refreshed.currentAction;
+                exportState.currentHobby = refreshed.currentHobby;
+                exportState.hobbyBlockHours = refreshed.hobbyBlockHours;
+                exportState.currentSpeech = refreshed.speech;
+                exportState.pendingThought = null;
+            } else if (exportState.currentHobby && !data.hobbies.includes(exportState.currentHobby)) {
+                exportState.currentHobby = data.hobbies[0] || '読書';
+                exportState.currentAction = `${exportState.currentHobby}をして過ごしている`;
+            }
+        } else {
+            // 新規作成または派生キャラとして新規書き出し（1年目固定）
+            const initAction = computeInitialActionState(data);
+            exportState = {
+                year: 1,
+                season: resolvedSeason,
+                weather: resolvedWeather,
+                month: data.startMonth,
+                day: data.startDay,
+                dayOfWeek: data.startDow,
+                hour: data.startHour,
+                currentAction: initAction.currentAction,
+                actionType: initAction.actionType,
+                currentHobby: initAction.currentHobby,
+                hobbyBlockHours: initAction.hobbyBlockHours,
+                hobbyTargetHours: 3,
+                currentSpeech: initAction.speech,
+                pendingThought: null,
+                lastTalkedTimeKey: ''
+            };
+        }
+
+        return {
+            profile: {
+                id: (!exportAsNew && preservedData.id) ? preservedData.id : ('char_' + Date.now()),
+                name: data.name,
+                job: data.job,
+                workplace: data.workplace,
+                affiliation: data.affiliation,
+                summary: data.summary,
+                tone: data.tone,
+                speechSamples: data.speechSamples,
+                likes: data.likes,
+                dislikes: data.dislikes,
+                hobbies: data.hobbies,
+                lifeStyle: data.lifeStyle,
+                schedule: data.schedule,
+                holidays: data.holidays,
+                mealSettings: data.mealSettings,
+                worldSettings: data.worldSettings,
+                friends: data.friends,
+                faceImageData: isSafeImageDataUrl(preservedData.faceImageData) ? preservedData.faceImageData : '',
+                roomImageData: isSafeImageDataUrl(preservedData.roomImageData) ? preservedData.roomImageData : '',
+                roomImages: {
+                    morning: isSafeImageDataUrl(preservedData.roomImages?.morning) ? preservedData.roomImages.morning : '',
+                    evening: isSafeImageDataUrl(preservedData.roomImages?.evening) ? preservedData.roomImages.evening : '',
+                    night: isSafeImageDataUrl(preservedData.roomImages?.night) ? preservedData.roomImages.night : ''
+                },
+                enableDayNightEffect: Boolean(data.enableDayNightEffect)
+            },
+            state: exportState,
+            habits: habits,
+            memories: exportMemories,
+            diary: exportDiary
+        };
+    }
+
+    /**
+     * 下書きを localStorage へ保存する（デバウンス対応で文字入力を軽量化）
+     */
+    function persistDraftNow() {
+        const data = collectFormData();
+        const saveDraft = (includeImages) => {
+            const draftState = {
+                fields: {
+                    fName: document.getElementById('fName').value,
+                    fJob: document.getElementById('fJob').value,
+                    fWorkplace: document.getElementById('fWorkplace').value,
+                    fAffiliation: document.getElementById('fAffiliation').value,
+                    fHobbies: document.getElementById('fHobbies').value,
+                    fLikes: document.getElementById('fLikes').value,
+                    fDislikes: document.getElementById('fDislikes').value,
+                    fStartMonth: document.getElementById('fStartMonth').value,
+                    fStartDay: document.getElementById('fStartDay').value,
+                    fStartDow: document.getElementById('fStartDow').value,
+                    fStartHour: document.getElementById('fStartHour').value,
+                    fStartWeather: document.getElementById('fStartWeather').value,
+                    fUnlockImportedDate: document.getElementById('fUnlockImportedDate').checked,
+                    fExportAsNewChar: document.getElementById('fExportAsNewChar').checked,
+                    fEnableDayNightEffect: document.getElementById('fEnableDayNightEffect').checked,
+                    fLifestyle: document.getElementById('fLifestyle').value,
+                    fWake: document.getElementById('fWake').value,
+                    fStart: document.getElementById('fStart').value,
+                    fEnd: document.getElementById('fEnd').value,
+                    fSleep: document.getElementById('fSleep').value,
+                    fMealBreak: document.getElementById('fMealBreak').value,
+                    fMealBreakfast: document.getElementById('fMealBreakfast').checked,
+                    fMealDinner: document.getElementById('fMealDinner').checked,
+                    fSummary: document.getElementById('fSummary').value,
+                    fTone: document.getElementById('fTone').value
+                },
+                holidays: data.holidays,
+                seasons: data.worldSettings.seasons,
+                weathers: data.worldSettings.weathers,
+                speechByCat: data.speechByCat,
+                friends: data.friends,
+                preservedData: includeImages
+                    ? preservedData
+                    : { ...preservedData, faceImageData: '', roomImageData: '', roomImages: { morning: '', evening: '', night: '' } }
+            };
+            localStorage.setItem(BUILDER_STORAGE_KEY, JSON.stringify(draftState));
+        };
+
+        try {
+            saveDraft(true);
+        } catch (e) {
+            try { saveDraft(false); } catch (e2) {}
+        }
+    }
+
+    function scheduleDraftSave() {
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(persistDraftNow, 400);
+    }
+
+    /**
+     * シチュエーション別・例文カバー状況を「未入力 / △ 足りないかも / ✓ 十分」の3段階で診断する
+     */
+    function evaluateSpeechCoverage(data) {
+        const byCat = data.speechByCat || {};
+        const allLines = data.speechSamples || [];
+        const hasAny = (arr, regex) => arr.some(line => regex.test(line));
+
+        const results = {};
+
+        // 1. 朝・寝起き
+        const mLines = byCat.morning || [];
+        if (mLines.length === 0) {
+            results.morning = { status: 'none', badge: '未入力', detail: '' };
+        } else if (!hasAny(mLines, /(朝|おはよ|ごきげんよう|起き|眠い|寝かせ|ふわぁ)/)) {
+            results.morning = { status: 'warn', badge: `△ ${mLines.length}件（要調整）`, detail: '「朝」「おはよう」「眠い」等の反応語を入れると朝に優先反応します' };
+        } else if (mLines.length < 2) {
+            results.morning = { status: 'warn', badge: '△ 1件（少なめ）', detail: '2件以上あると連日同じ朝の挨拶になりにくくなります' };
+        } else {
+            results.morning = { status: 'ok', badge: `✓ ${mLines.length}件`, detail: '' };
+        }
+
+        // 2. 昼・趣味・日常
+        const dLines = byCat.day_hobby || [];
+        const hobbyAndLikes = [...(data.hobbies || []), ...(data.likes || [])].filter(Boolean);
+        const mentionsFavOrHobby = hobbyAndLikes.length === 0 || dLines.some(line => hobbyAndLikes.some(w => line.includes(w)));
+        if (dLines.length === 0) {
+            results.day_hobby = { status: 'none', badge: '未入力', detail: '' };
+        } else if (!mentionsFavOrHobby) {
+            results.day_hobby = { status: 'warn', badge: `△ ${dLines.length}件（要調整）`, detail: '登録した「趣味」や「好きなもの」の単語を混ぜると優先して喋ります' };
+        } else if (dLines.length < 3) {
+            results.day_hobby = { status: 'warn', badge: `△ ${dLines.length}件（少なめ）`, detail: '自由時間は長いため3件以上あるとバリエーションが豊かになります' };
+        } else {
+            results.day_hobby = { status: 'ok', badge: `✓ ${dLines.length}件`, detail: '' };
+        }
+
+        // 3. 仕事・多忙
+        const wLines = byCat.work_busy || [];
+        const isNoWorkStyle = (data.lifeStyle === '無職' || data.lifeStyle === '冬眠・終日睡眠');
+        if (wLines.length === 0) {
+            results.work_busy = isNoWorkStyle
+                ? { status: 'ok', badge: '— 予定なし', detail: '' }
+                : { status: 'none', badge: '未入力', detail: '' };
+        } else if (!hasAny(wLines, /(手が離せ|忙し|集中|取り込|仕事|作業|後ほど|後で|邪魔|今ね)/)) {
+            results.work_busy = { status: 'warn', badge: `△ ${wLines.length}件（要調整）`, detail: '「手が離せない」「忙しい」「集中」等の語を入れると勤務中に反応します' };
+        } else {
+            results.work_busy = { status: 'ok', badge: `✓ ${wLines.length}件`, detail: '' };
+        }
+
+        // 4. 食事・お茶
+        const mealLines = byCat.meal_tea || [];
+        const noMealsAtAll = (!data.mealSettings.breakfast && data.mealSettings.breakHour === null && !data.mealSettings.dinner);
+        if (mealLines.length === 0) {
+            results.meal_tea = noMealsAtAll
+                ? { status: 'ok', badge: '— 食事なし', detail: '' }
+                : { status: 'none', badge: '未入力', detail: '' };
+        } else {
+            const hasMealWord = hasAny(mealLines, /(食事|ご飯|ごはん|飯|朝ごはん|昼食|夕食|お茶|紅茶|お菓子|クッキー|スコーン|休憩|一息)/);
+            const hasTasteOrShareWord = hasAny(mealLines, /(おいしい|美味しい|甘い|味見|どうぞ|ほらよ|いかが|温かい|糖分)/);
+            if (!hasMealWord || !hasTasteOrShareWord) {
+                const missingHint = !hasMealWord ? '「食事・お茶・休憩」系の語' : '「美味しい・味見・どうぞ」等の感想/おすそ分け語';
+                results.meal_tea = { status: 'warn', badge: `△ ${mealLines.length}件（偏りあり）`, detail: `${missingHint}を足すと食事中の話しかけにも反応できます` };
+            } else if (mealLines.length < 2) {
+                results.meal_tea = { status: 'warn', badge: '△ 1件（少なめ）', detail: '2件以上あると食事時間と「一口ちょうだい」の両方が自然になります' };
+            } else {
+                results.meal_tea = { status: 'ok', badge: `✓ ${mealLines.length}件`, detail: '' };
+            }
+        }
+
+        // 5. 夕方・夜・おやすみ
+        const nLines = byCat.night_sleep_prep || [];
+        if (nLines.length === 0) {
+            results.night_sleep_prep = { status: 'none', badge: '未入力', detail: '' };
+        } else {
+            const hasReturnWord = hasAny(nLines, /(ただいま|戻|疲れ|終わ)/);
+            const hasNightWord = hasAny(nLines, /(夜|こんな時間|寝る|眠る|おやすみ|休む|日も暮れ|また明日)/);
+            if (!hasReturnWord && !hasNightWord) {
+                results.night_sleep_prep = { status: 'warn', badge: `△ ${nLines.length}件（要調整）`, detail: '「ただいま」「疲れ」「夜」「おやすみ」等の反応語がありません' };
+            } else if (nLines.length < 2) {
+                results.night_sleep_prep = { status: 'warn', badge: '△ 1件（少なめ）', detail: '「帰宅時」と「就寝前」の両方があると1日の締まりが良くなります' };
+            } else {
+                results.night_sleep_prep = { status: 'ok', badge: `✓ ${nLines.length}件`, detail: '' };
+            }
+        }
+
+        // 6. 季節・天気（Step1の設定と連動チェック）
+        const swLines = byCat.season_weather || [];
+        if (swLines.length === 0) {
+            results.season_weather = { status: 'none', badge: '未入力', detail: '' };
+        } else {
+            const seasonKwMap = {
+                '春': /(春|桜|暖か|ぽかぽか|新緑|花)/,
+                '夏': /(夏|暑|日差し|冷たい|アイス|風鈴|汗)/,
+                '秋': /(秋|紅葉|涼し|夜長|落ち葉)/,
+                '冬': /(冬|寒|雪|冷え|温か|あたたか|コタツ|ストーブ)/
+            };
+            const weatherKwMap = {
+                '晴れ': /(天気|晴|日差し|青空|散歩)/,
+                '曇り': /(曇|雲|静か|落ち着)/,
+                '雨': /(雨|傘|湿|静か|部屋|読書)/,
+                '雪': /(雪|白|寒|冷え|温か|紅茶|お茶)/,
+                '霧': /(霧|靄|静か|幻想)/
+            };
+            const missingTargets = [];
+            (data.worldSettings.seasons || []).forEach(s => {
+                if (seasonKwMap[s] && !hasAny(allLines, seasonKwMap[s])) missingTargets.push(s);
+            });
+            (data.worldSettings.weathers || []).forEach(w => {
+                if (weatherKwMap[w] && !hasAny(allLines, weatherKwMap[w])) missingTargets.push(w);
+            });
+
+            if (missingTargets.length > 0) {
+                results.season_weather = {
+                    status: 'warn',
+                    badge: `△ ${swLines.length}件（一部未対応）`,
+                    detail: `設定中の「${missingTargets.slice(0, 4).join('・')}」に対応する反応語がありません`
+                };
+            } else {
+                results.season_weather = { status: 'ok', badge: `✓ ${swLines.length}件`, detail: '' };
+            }
+        }
+
+        // 7. 隠しふれあい・寝言
+        const htLines = byCat.hidden_touch || [];
+        if (htLines.length === 0) {
+            results.hidden_touch = { status: 'none', badge: '未入力', detail: '' };
+        } else {
+            const hasTouchWord = hasAny(htLines, /(撫|なで|触|さわ|めっ|くすぐ|よしよし|ぽん|ポン|頭|仕方ない|世話が焼ける|今回だけ|ほれ)/);
+            const hasSleepTalkWord = hasAny(htLines, /(むにゃ|すや|眠|寝|あと5分|夢|ふわぁ)/);
+            if (!hasTouchWord && !hasSleepTalkWord) {
+                results.hidden_touch = { status: 'warn', badge: `△ ${htLines.length}件（要調整）`, detail: '「撫・触・めっ」や「むにゃ・すや」等の反応語がありません' };
+            } else if (!hasTouchWord) {
+                results.hidden_touch = { status: 'warn', badge: `△ ${htLines.length}件（片方のみ）`, detail: '頭を撫でた時用の反応語（撫・触・めっ等）が未登録です' };
+            } else if (!hasSleepTalkWord) {
+                results.hidden_touch = { status: 'warn', badge: `△ ${htLines.length}件（片方のみ）`, detail: '就寝中の寝言ワード（むにゃ・すや・あと5分等）が未登録です' };
+            } else {
+                results.hidden_touch = { status: 'ok', badge: `✓ ${htLines.length}件`, detail: '' };
+            }
+        }
+
+        return results;
+    }
+
+    function updateAllPreviews() {
+        const data = collectFormData();
+
+        // 名前変更チェックおよび進行日時ロックUIの同期
+        syncStartDateLockUI();
+
+        // スケジュール・休憩の矛盾警告表示
+        const warnBox = document.getElementById('uiScheduleWarnBox');
+        if (warnBox) {
+            const schWarnings = evaluateScheduleWarnings(data);
+            warnBox.textContent = '';
+            if (schWarnings.length > 0) {
+                schWarnings.forEach(msg => {
+                    const div = document.createElement('div');
+                    div.textContent = msg;
+                    warnBox.appendChild(div);
+                });
+                warnBox.classList.add('active');
+            } else {
+                warnBox.classList.remove('active');
+            }
+        }
+
+        // 開始日時バッジの更新
+        const hasImported = Boolean(preservedData.hasImportedHistory && preservedData.state);
+        const exportAsNew = Boolean(hasImported && document.getElementById('fExportAsNewChar')?.checked);
+        const isImported = Boolean(hasImported && !exportAsNew);
+        const dateUnlocked = Boolean(document.getElementById('fUnlockImportedDate')?.checked);
+        const targetMonth = (isImported && !dateUnlocked && preservedData.state.month)
+            ? preservedData.state.month
+            : data.startMonth;
+        const resolvedSeason = resolveSeasonForWorld(targetMonth, data.worldSettings);
+        const seasonBadgeEl = document.getElementById('uiStartDateSeasonBadge');
+        if (seasonBadgeEl) {
+            seasonBadgeEl.textContent = isImported ? `現在の季節：${resolvedSeason}` : `開始時の季節：${resolvedSeason}`;
+        }
+
+        // 1. 好きなもの自動分類プレビュー
+        const favWrap = document.getElementById('uiFavPreviewList');
+        favWrap.innerHTML = '';
+        data.likes.forEach(item => {
+            const info = classifyFavoriteCategory(item);
+            const span = document.createElement('span');
+            span.className = 'fav-tag';
+            span.title = `描写例：「${info.sample}〜」`;
+            span.textContent = `${item} → ${info.label}`;
+            favWrap.appendChild(span);
+        });
+
+        // 2. 例文カバー率（3段階診断）
+        document.getElementById('uiTotalSpeechCount').textContent = `例文合計：${data.speechSamples.length}行`;
+        const coverageMap = evaluateSpeechCoverage(data);
+        document.querySelectorAll('#uiCoverageList .cov-item').forEach(el => {
+            const cat = el.getAttribute('data-cov');
+            const info = coverageMap[cat] || { status: 'none', badge: '未入力', detail: '' };
+            const badgeSpan = el.querySelector('.cov-badge');
+            const detailDiv = el.querySelector('.cov-detail');
+
+            el.classList.remove('ok', 'warn');
+            if (info.status === 'ok') el.classList.add('ok');
+            else if (info.status === 'warn') el.classList.add('warn');
+
+            if (badgeSpan) badgeSpan.textContent = info.badge;
+            if (detailDiv) {
+                detailDiv.textContent = info.detail || '';
+                detailDiv.style.display = info.detail ? 'block' : 'none';
+            }
+        });
+
+        // 3. 引き継ぎデータ・添付画像サマリー表示（DOM生成で安全に描画）
+        const sumBox = document.getElementById('uiPreservedDataSummary');
+        if (sumBox) {
+            const diaryText = (!exportAsNew && preservedData.hasImportedHistory && Array.isArray(preservedData.diary))
+                ? `引継ぎ ${preservedData.diary.length}件保持中`
+                : (exportAsNew ? '新規リセット（初期1件）' : '新規（初期1件）');
+            const memText = (!exportAsNew && preservedData.hasImportedHistory && Array.isArray(preservedData.memories))
+                ? `引継ぎ ${preservedData.memories.length}件保持中`
+                : (exportAsNew ? '新規リセット（初期1件）' : '新規（初期1件）');
+            const imgParts = [];
+            if (isSafeImageDataUrl(preservedData.faceImageData)) imgParts.push('顔アイコン');
+            if (isSafeImageDataUrl(preservedData.roomImageData)) imgParts.push('基本背景');
+            const subBgCount = ['morning', 'evening', 'night'].filter(k => isSafeImageDataUrl(preservedData.roomImages?.[k])).length;
+            if (subBgCount > 0) imgParts.push(`時間帯別背景×${subBgCount}`);
+            const imgText = imgParts.length > 0 ? imgParts.join('・') : '未登録';
+
+            let dateLineText = '';
+            if (isImported) {
+                const st = preservedData.state;
+                const y = preservedData.year || st.year || 1;
+                const hh = String(st.hour ?? 9).padStart(2, '0');
+                const stMonth = Number.isFinite(Number(st.month)) ? Math.floor(Number(st.month)) : 3;
+                const stDay = Number.isFinite(Number(st.day)) ? Math.floor(Number(st.day)) : 1;
+                const stDow = DAYS_JP.includes(st.dayOfWeek) ? st.dayOfWeek : '日';
+                dateLineText = dateUnlocked
+                    ? `・進行日時：🔓 手動変更モード（${y}年目 ${data.startMonth}月${data.startDay}日 (${data.startDow}) ${String(data.startHour).padStart(2, '0')}:00）`
+                    : `・進行日時：🔒 保護中（${y}年目 ${stMonth}月${stDay}日 (${stDow}) ${hh}:00）`;
+            } else if (exportAsNew) {
+                dateLineText = `・開始日時：🆕 新規キャラ書き出し（1年目 ${data.startMonth}月${data.startDay}日 (${data.startDow}) ${String(data.startHour).padStart(2, '0')}:00）`;
+            } else {
+                dateLineText = `・開始日時：1年目 ${data.startMonth}月${data.startDay}日 (${data.startDow}) ${String(data.startHour).padStart(2, '0')}:00`;
+            }
+
+            sumBox.textContent = '';
+            const titleDiv = document.createElement('div');
+            const titleStrong = document.createElement('strong');
+            titleStrong.textContent = '📋 書き出しに含まれる進行・添付データ：';
+            titleDiv.appendChild(titleStrong);
+            sumBox.appendChild(titleDiv);
+
+            [
+                dateLineText,
+                `・観察日記：${diaryText} / 思い出：${memText}`,
+                `・登録画像：${imgText}`
+            ].forEach(line => {
+                const lineDiv = document.createElement('div');
+                lineDiv.textContent = line;
+                sumBox.appendChild(lineDiv);
+            });
+        }
+
+        // 4. LLMシステムプロンプトプレビュー
+        const samplePreviewList = data.speechSamples.slice(0, 6);
+        const samplesBlock = samplePreviewList.length > 0
+            ? `\n【発話の例文（以下の例文の一人称・語尾・句読点・リズムを徹底的に模倣すること）】\n` +
+              samplePreviewList.map(s => `- 「${s.replace(/^[「『"“”']+|[」』"“”']+$/g, '')}」`).join('\n') +
+              (data.speechSamples.length > 6 ? `\n...（プレビューでは先頭6件のみ表示。実際には全 ${data.speechSamples.length} 件すべてがAIに渡されます）` : '')
+            : '\n【発話の例文】\n（未登録：例文を入れるとAIの口調再現度が大幅に上がります）';
+
+        const friendsLine = data.friends.length > 0
+            ? `\n- 友人・知人: ${data.friends.map(f => f.relation ? `${f.name}（${f.relation}）` : f.name).join('、')}`
+            : '';
+
+        const promptText = `あなたは箱庭の中で暮らしている以下のキャラクター本人です。設定された性格・思考傾向・口調・例文の話し方を完璧に保って、自然な日本語のみで発言してください。
+
+【キャラクタープロフィール】
+- 名前: ${data.name}
+- 職業・立場: ${[data.job, data.workplace, data.affiliation].filter(Boolean).join(' / ') || data.lifeStyle}
+- 性格・人物像: ${data.summary || '（未入力）'}
+- 好きなもの: ${data.likes.join('、')}
+- 苦手なもの: ${data.dislikes.length > 0 ? data.dislikes.join('、') : '特になし'}${friendsLine}
+
+【最重要：口調・一人称・文末語尾の指定】
+${data.tone || '（未入力）'}${samplesBlock}`;
+
+        document.getElementById('uiPromptPreview').textContent = promptText;
+
+        // 下書き自動保存（400msデバウンス）
+        scheduleDraftSave();
+    }
+
+    // 日時ロック解除チェックボックスの連動（ロックへ戻した際はプルダウン値も読み込み元の進行日時へ復帰）
+    document.getElementById('fUnlockImportedDate').addEventListener('change', (e) => {
+        if (!e.target.checked && preservedData.hasImportedHistory && preservedData.state) {
+            applyStateToStartDateInputs(preservedData.state);
+            showToast('読み込み元の進行日時に戻して保護ロックしました');
+        }
+        updateAllPreviews();
+    });
+
+    // 派生キャラ用：履歴を引き継がず新規キャラとして書き出すスイッチの連動
+    document.getElementById('fExportAsNewChar').addEventListener('change', (e) => {
+        if (e.target.checked) {
+            showToast('新規キャラ書き出しモードにしました（1年目・履歴なし・新IDで書き出されます）');
+        } else if (preservedData.hasImportedHistory && preservedData.state) {
+            if (!document.getElementById('fUnlockImportedDate').checked) {
+                applyStateToStartDateInputs(preservedData.state);
+            }
+            showToast('既存データの履歴引き継ぎモードに戻しました');
+        }
+        updateAllPreviews();
+    });
+
+    // 穴埋めアシスト反映
+    document.getElementById('btnBuildSummary').addEventListener('click', () => {
+        const p1 = document.getElementById('aCorePersonality').value.trim();
+        const p2 = document.getElementById('aGapWeakness').value.trim();
+        const p3 = document.getElementById('aObserverRel').value.trim();
+        const parts = [p1, p2, p3].filter(Boolean).map(s => /[。！？]$/.test(s) ? s : s + '。');
+        if (parts.length === 0) {
+            showToast('上のアシスト欄に1つ以上入力してください');
+            return;
+        }
+        document.getElementById('fSummary').value = parts.join('\n');
+        updateAllPreviews();
+        showToast('キャラクター設定文を組み立てて反映しました');
+    });
+
+    document.getElementById('btnBuildTone').addEventListener('click', () => {
+        const t1 = document.getElementById('tFirstPerson').value.trim();
+        const t2 = document.getElementById('tSecondPerson').value.trim();
+        const t3 = document.getElementById('tEndings').value.trim();
+        const t4 = document.getElementById('tEmotionShift').value.trim();
+        const lines = [];
+        if (t1 || t2) {
+            const p = [];
+            if (t1) p.push(`一人称は「${t1.replace(/[「」]/g, '')}」`);
+            if (t2) p.push(`観察者のことは「${t2.replace(/[「」]/g, '')}」と呼ぶ`);
+            lines.push(p.join('、') + '。');
+        }
+        if (t3) lines.push(`語尾は ${t3} などを基本として文末まで言い切る。`);
+        if (t4) lines.push(/[。！？]$/.test(t4) ? t4 : t4 + '。');
+
+        if (lines.length === 0) {
+            showToast('上のパーツ欄に1つ以上入力してください');
+            return;
+        }
+        document.getElementById('fTone').value = lines.join('\n');
+        updateAllPreviews();
+        showToast('口調・話し方の設定を組み立てて反映しました');
+    });
+
+    // プリセット適用
+    document.getElementById('fLifestyle').addEventListener('change', (e) => {
+        const styleKey = e.target.value;
+        const tpl = LIFESTYLE_MODELS[styleKey];
+        if (!tpl) return;
+        document.getElementById('fWake').value = tpl.wake === null ? 'null' : String(tpl.wake);
+        document.getElementById('fStart').value = tpl.start === null ? 'null' : String(tpl.start);
+        document.getElementById('fEnd').value = tpl.end === null ? 'null' : String(tpl.end);
+        document.getElementById('fSleep').value = tpl.sleep === null ? 'null' : String(tpl.sleep);
+
+        if (styleKey === '夜行性') {
+            document.getElementById('fMealBreak').value = '0';
+        } else if (styleKey === '過眠・おねむ' || styleKey === '冬眠・終日睡眠') {
+            document.getElementById('fMealBreak').value = 'null';
+        }
+        updateAllPreviews();
+    });
+
+    document.querySelectorAll('[data-meal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const p = MEAL_PRESETS[btn.getAttribute('data-meal')];
+            if (!p) return;
+            document.getElementById('fMealBreakfast').checked = p.breakfast;
+            document.getElementById('fMealDinner').checked = p.dinner;
+
+            let targetBreak = p.breakHour;
+            const wakeRaw = document.getElementById('fWake').value;
+            const sleepRaw = document.getElementById('fSleep').value;
+            const wakeVal = wakeRaw === 'null' ? null : parseInt(wakeRaw, 10);
+            const sleepVal = sleepRaw === 'null' ? null : parseInt(sleepRaw, 10);
+
+            if (targetBreak !== null && (wakeVal === null || isHourSleeping(targetBreak, wakeVal, sleepVal) || (sleepVal !== null && targetBreak === wakeVal))) {
+                if (document.getElementById('fLifestyle').value === '夜行性' && !isHourSleeping(0, wakeVal, sleepVal)) {
+                    targetBreak = 0;
+                    document.getElementById('fMealBreak').value = '0';
+                    updateAllPreviews();
+                    showToast('食生活プリセットを反映しました（夜行性に合わせて休憩を00:00に調整しました）');
+                    return;
+                }
+                document.getElementById('fMealBreak').value = 'null';
+                updateAllPreviews();
+                showToast('食生活プリセットを反映しました（12:00が就寝中のため休憩なしに調整しました）');
+                return;
+            }
+
+            document.getElementById('fMealBreak').value = targetBreak === null ? 'null' : String(targetBreak);
+            updateAllPreviews();
+            showToast('食生活プリセットを反映しました');
+        });
+    });
+
+    document.querySelectorAll('[data-world]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const p = WORLD_PRESETS[btn.getAttribute('data-world')];
+            if (!p) return;
+            document.querySelectorAll('input[name="fSeason"]').forEach(c => { c.checked = p.seasons.includes(c.value); });
+            document.querySelectorAll('input[name="fWeather"]').forEach(c => { c.checked = p.weathers.includes(c.value); });
+            updateAllPreviews();
+            showToast('世界観プリセットを反映しました');
+        });
+    });
+
+    // 存在する季節・発生する天気のチェック0個防止ガード
+    document.querySelectorAll('input[name="fSeason"]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            if (document.querySelectorAll('input[name="fSeason"]:checked').length === 0) {
+                e.target.checked = true;
+                showToast('存在する季節は最低1つ選択してください');
+            }
+        });
+    });
+
+    document.querySelectorAll('input[name="fWeather"]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            if (document.querySelectorAll('input[name="fWeather"]:checked').length === 0) {
+                e.target.checked = true;
+                showToast('発生する天気は最低1つ選択してください');
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-tone-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-tone-preset');
+            if (!TONE_PRESETS[key]) return;
+            document.getElementById('fTone').value = TONE_PRESETS[key];
+            updateAllPreviews();
+            showToast('口調テンプレートを反映しました');
+        });
+    });
+
+    // 個別コピーボタン
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-copy-target');
+            const data = collectFormData();
+            if (target === 'basic') {
+                const txt = `名前：${data.name}\n職業：${data.job}\n勤務先・通学先：${data.workplace}\n所属：${data.affiliation}\n趣味：${data.hobbies.join(', ')}\n好きなもの：${data.likes.join(', ')}\n苦手なもの：${data.dislikes.join(', ')}`;
+                copyTextToClipboard(txt);
+            } else if (target === 'summary') {
+                copyTextToClipboard(data.summary);
+            } else if (target === 'tone') {
+                copyTextToClipboard(data.tone);
+            } else if (target === 'samples') {
+                copyTextToClipboard(data.speechSamples.join('\n'));
+            }
+        });
+    });
+
+    // JSONエクスポート
+    function downloadCharacterJson() {
+        const data = collectFormData();
+        const exportObj = buildHakoniwaExportJson(data);
+        const jsonStr = JSON.stringify(exportObj, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hakoniwa_${data.name}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`「hakoniwa_${data.name}.json」を書き出しました！本体アプリで読み込めます`);
+    }
+
+    document.getElementById('btnExportJsonMain').addEventListener('click', downloadCharacterJson);
+    document.getElementById('btnExportJsonSide').addEventListener('click', downloadCharacterJson);
+
+    // サンプル（アルマ）読込
+    function loadAlmaSampleData() {
+        resetPreservedData();
+        updateImagePreviewBoxes();
+
+        document.getElementById('fName').value = 'アルマ';
+        document.getElementById('fJob').value = '魔法学校の生徒';
+        document.getElementById('fWorkplace').value = '王立魔導学院';
+        document.getElementById('fAffiliation').value = '魔導具・錬金術科';
+        document.getElementById('fHobbies').value = '読書, 魔法研究, ガラクタ収集, お菓子作り, 昼寝';
+        document.getElementById('fLikes').value = '甘いお菓子, 古い魔導具, 静かな場所';
+        document.getElementById('fDislikes').value = '朝, 高いところ, 騒音';
+
+        document.getElementById('fStartYearDisplay').value = '1年目（固定）';
+        document.getElementById('fStartMonth').value = '3';
+        document.getElementById('fStartDay').value = '1';
+        document.getElementById('fStartDow').value = '日';
+        document.getElementById('fStartHour').value = '9';
+        document.getElementById('fStartWeather').value = '晴れ';
+        document.getElementById('fUnlockImportedDate').checked = false;
+        document.getElementById('fExportAsNewChar').checked = false;
+        document.getElementById('fEnableDayNightEffect').checked = true;
+
+        document.getElementById('fLifestyle').value = '学生';
+        document.getElementById('fWake').value = '7';
+        document.getElementById('fStart').value = '8';
+        document.getElementById('fEnd').value = '16';
+        document.getElementById('fSleep').value = '23';
+        document.getElementById('fMealBreak').value = '12';
+        document.getElementById('fMealBreakfast').checked = true;
+        document.getElementById('fMealDinner').checked = true;
+        document.querySelectorAll('input[name="fHoliday"]').forEach(c => { c.checked = (c.value === '日' || c.value === '土'); });
+        document.querySelectorAll('input[name="fSeason"]').forEach(c => { c.checked = true; });
+        document.querySelectorAll('input[name="fWeather"]').forEach(c => { c.checked = ['晴れ', '曇り', '雨', '雪'].includes(c.value); });
+
+        document.getElementById('fSummary').value = '普段はクールで理知的な優等生だが、朝は絶望的に弱く、機嫌が最悪になる。背が低いことを密かに気にしており、高い所の物を取るのが苦手。休日は怪しい魔導具のガラクタを収集したり、こっそり可愛いお菓子を焼いて過ごすのが好き。';
+        document.getElementById('fTone').value = '一人称は「私」。普段は口数が少なく、落ち着いたクールな話し方をする。\n語尾は「〜だな」「〜だ」「〜かもしれない」。\nただし寝起きや朝の時間帯は眠気で機嫌が悪く、少しむすっとした覇気のない喋り方になる。背が低いことや高い場所の話題になると少しムキになる。';
+
+        const setCat = (cat, lines) => {
+            const el = document.querySelector(`.speech-cat-input[data-cat="${cat}"]`);
+            if (el) el.value = lines.join('\n');
+        };
+        setCat('morning', [
+            '「…おはよ。まだ眠い。朝は頭が回らないから話しかけないでくれ…」',
+            '「ふわぁ…なぜ朝というものは毎日来るんだ。あと5分だけ寝かせてくれ。」'
+        ]);
+        setCat('day_hobby', [
+            '「このガラクタ、微弱な魔力の残滓が…いや、ただの古い金具か？まあいい、回収しておこう。」',
+            '「…一番上の棚にある魔導書を取ってくれないか。べ、別に背が届かないわけじゃない、踏み台を出すのが面倒なだけだ。」',
+            '「今日は静かだな。甘いお菓子と紅茶があれば、いくらでも読書に没頭できる。」',
+            '「ふむ、この術式は少し非効率だな。私の手で組み替えてみよう。」'
+        ]);
+        setCat('work_busy', [
+            '「…すまないが、今は錬金術の調合中で手が離せない。少し後にしてくれ。」'
+        ]);
+        setCat('meal_tea', [
+            '「今日は気分転換にクッキーを焼いてみた。…少し形がいびつだが、味見してみるか？」',
+            '「ああ、君か。ちょうど焼きたてのスコーンがある。そこに座ってお茶にするといい。」',
+            '「さて、そろそろ休憩にして軽い食事をとるか。糖分を補給しないと魔力の制御が鈍るからな。」'
+        ]);
+        setCat('night_sleep_prep', [
+            '「ただいま。今日の講義は少し長引いて疲れたな…温かい夕食と甘いもので一息つこう。」',
+            '「…もうこんな時間か。明日の朝も早いし、そろそろ眠るとしよう。おやすみ。」'
+        ]);
+        setCat('season_weather', [
+            '「雨が降っているな。こういう日は外に出ず、部屋で研究を進めるに限る。」'
+        ]);
+        setCat('hidden_touch', [
+            '「…急に頭を撫でないでくれ。子供扱いされるのは好かんのだが…まあ、今回だけだ。」',
+            '「むにゃ…あと5分…クッキーはまだ焼けてないぞ…」'
+        ]);
+
+        document.getElementById('friendsContainer').innerHTML = '';
+        syncStartDateLockUI();
+        updateAllPreviews();
+        showToast('サンプルキャラクター「アルマ」の構成例を読み込みました');
+    }
+
+    document.getElementById('btnLoadSampleAlma').addEventListener('click', loadAlmaSampleData);
+
+    // 既存JSON読み込み（観察日記・思い出・習慣・状態・ID・画像を完全保持＋進行日時保護ロック）
+    document.getElementById('inpImportExistingJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                const prof = parsed.profile || parsed;
+                const st = (parsed.state && typeof parsed.state === 'object') ? parsed.state : null;
+                if (!prof || typeof prof !== 'object') {
+                    showToast('有効な住人データが見つかりませんでした');
+                    return;
+                }
+
+                const rawRoomImgs = (prof.roomImages && typeof prof.roomImages === 'object') ? prof.roomImages : {};
+                const importedYear = (st && Number.isFinite(Number(st.year)) && Number(st.year) >= 1) ? Math.floor(Number(st.year)) : 1;
+
+                preservedData = {
+                    id: prof.id || '',
+                    year: importedYear,
+                    hasImportedHistory: Boolean(st || Array.isArray(parsed.diary) || Array.isArray(parsed.memories)),
+                    importedCharName: prof.name || '',
+                    state: st ? JSON.parse(JSON.stringify(st)) : null,
+                    habits: (parsed.habits && typeof parsed.habits === 'object') ? JSON.parse(JSON.stringify(parsed.habits)) : null,
+                    memories: Array.isArray(parsed.memories) ? JSON.parse(JSON.stringify(parsed.memories)) : null,
+                    diary: Array.isArray(parsed.diary) ? JSON.parse(JSON.stringify(parsed.diary)) : null,
+                    faceImageData: isSafeImageDataUrl(prof.faceImageData) ? prof.faceImageData.trim() : '',
+                    roomImageData: isSafeImageDataUrl(prof.roomImageData) ? prof.roomImageData.trim() : '',
+                    roomImages: {
+                        morning: isSafeImageDataUrl(rawRoomImgs.morning) ? rawRoomImgs.morning.trim() : '',
+                        evening: isSafeImageDataUrl(rawRoomImgs.evening) ? rawRoomImgs.evening.trim() : '',
+                        night: isSafeImageDataUrl(rawRoomImgs.night) ? rawRoomImgs.night.trim() : ''
+                    }
+                };
+
+                document.getElementById('fEnableDayNightEffect').checked = (prof.enableDayNightEffect !== false);
+                document.getElementById('fUnlockImportedDate').checked = false;
+                document.getElementById('fExportAsNewChar').checked = false;
+                updateImagePreviewBoxes();
+
+                if (preservedData.roomImages.morning || preservedData.roomImages.evening || preservedData.roomImages.night) {
+                    document.getElementById('uiAdvTimeBgBox').classList.add('active');
+                    document.getElementById('btnToggleAdvTimeBg').textContent = '🌅 朝・夕・夜の個別設定を閉じる ▲';
+                }
+
+                // 進行中の現在日時をフォームへ反映（ロック状態で保護）
+                if (st) {
+                    applyStateToStartDateInputs(st);
+                }
+
+                document.getElementById('fName').value = prof.name || '';
+                document.getElementById('fJob').value = prof.job || '';
+                document.getElementById('fWorkplace').value = prof.workplace || '';
+                document.getElementById('fAffiliation').value = prof.affiliation || '';
+                document.getElementById('fHobbies').value = Array.isArray(prof.hobbies) ? prof.hobbies.join(', ') : (prof.hobbies || '');
+                document.getElementById('fLikes').value = Array.isArray(prof.likes) ? prof.likes.join(', ') : (prof.likes || '');
+                document.getElementById('fDislikes').value = Array.isArray(prof.dislikes) ? prof.dislikes.join(', ') : (prof.dislikes || '');
+                const rawStyle = prof.lifeStyle || prof.lifestyle || '';
+                document.getElementById('fLifestyle').value = Object.prototype.hasOwnProperty.call(LIFESTYLE_MODELS, rawStyle) ? rawStyle : '社会人';
+
+                if (prof.schedule) {
+                    document.getElementById('fWake').value = prof.schedule.wake === null ? 'null' : String(prof.schedule.wake ?? 7);
+                    document.getElementById('fStart').value = prof.schedule.start === null ? 'null' : String(prof.schedule.start ?? 8);
+                    document.getElementById('fEnd').value = prof.schedule.end === null ? 'null' : String(prof.schedule.end ?? 18);
+                    document.getElementById('fSleep').value = prof.schedule.sleep === null ? 'null' : String(prof.schedule.sleep ?? 23);
+                }
+
+                const hols = Array.isArray(prof.holidays) ? prof.holidays : ['日', '土'];
+                document.querySelectorAll('input[name="fHoliday"]').forEach(c => { c.checked = hols.includes(c.value); });
+
+                if (prof.mealSettings) {
+                    document.getElementById('fMealBreakfast').checked = prof.mealSettings.breakfast !== false;
+                    document.getElementById('fMealDinner').checked = prof.mealSettings.dinner !== false;
+                    document.getElementById('fMealBreak').value = prof.mealSettings.breakHour === null ? 'null' : String(prof.mealSettings.breakHour ?? 12);
+                }
+
+                if (prof.worldSettings) {
+                    const ws = Array.isArray(prof.worldSettings.seasons) ? prof.worldSettings.seasons : ['春', '夏', '秋', '冬'];
+                    const ww = Array.isArray(prof.worldSettings.weathers) ? prof.worldSettings.weathers : ['晴れ', '曇り', '雨', '雪'];
+                    document.querySelectorAll('input[name="fSeason"]').forEach(c => { c.checked = ws.includes(c.value); });
+                    document.querySelectorAll('input[name="fWeather"]').forEach(c => { c.checked = ww.includes(c.value); });
+                }
+
+                document.getElementById('fSummary').value = prof.summary || '';
+                document.getElementById('fTone').value = prof.tone || '';
+
+                // 既存例文をキーワードで各シチュエーション欄に自動振り分け
+                const buckets = { morning: [], day_hobby: [], work_busy: [], meal_tea: [], night_sleep_prep: [], season_weather: [], hidden_touch: [] };
+                const samples = Array.isArray(prof.speechSamples) ? prof.speechSamples : [];
+                samples.forEach(s => {
+                    if (/(撫|なで|触|さわ|めっ|よしよし|むにゃ|すや)/.test(s)) buckets.hidden_touch.push(s);
+                    else if (/(手が離せ|忙し|集中|取り込|仕事|作業|後ほど|邪魔)/.test(s)) buckets.work_busy.push(s);
+                    else if (/(朝|おはよ|眠い|起き|ふわぁ)/.test(s)) buckets.morning.push(s);
+                    else if (/(食事|ご飯|ごはん|お茶|紅茶|お菓子|クッキー|スコーン|美味しい|おいしい|味見|休憩)/.test(s)) buckets.meal_tea.push(s);
+                    else if (/(ただいま|戻|疲れ|夜|こんな時間|寝る|眠る|おやすみ)/.test(s)) buckets.night_sleep_prep.push(s);
+                    else if (/(春|夏|暑い|秋|冬|寒い|雨|雪|霧)/.test(s)) buckets.season_weather.push(s);
+                    else buckets.day_hobby.push(s);
+                });
+                Object.entries(buckets).forEach(([cat, arr]) => {
+                    const el = document.querySelector(`.speech-cat-input[data-cat="${cat}"]`);
+                    if (el) el.value = arr.join('\n');
+                });
+
+                document.getElementById('friendsContainer').innerHTML = '';
+                if (Array.isArray(prof.friends)) {
+                    prof.friends.forEach(f => {
+                        if (f && f.name) addFriendRow(f.name, f.relation || '');
+                    });
+                }
+
+                syncStartDateLockUI();
+                updateAllPreviews();
+                const diaryCnt = Array.isArray(preservedData.diary) ? preservedData.diary.length : 0;
+                showToast(`「${prof.name || '住人'}」のデータを読み込みました（進行日時保護中・観察日記 ${diaryCnt}件保持）`);
+            } catch (err) {
+                showToast('JSONファイルの読み込みに失敗しました');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    // クリアボタン（2段階クリック確認）
+    document.getElementById('btnResetForm').addEventListener('click', (e) => {
+        if (!resetConfirmFlag) {
+            resetConfirmFlag = true;
+            e.target.textContent = '⚠️ 本当にクリアする（再クリック）';
+            setTimeout(() => {
+                resetConfirmFlag = false;
+                e.target.textContent = '🗑️ 入力をクリア';
+            }, 4000);
+            return;
+        }
+        resetConfirmFlag = false;
+        e.target.textContent = '🗑️ 入力をクリア';
+        clearTimeout(draftSaveTimer);
+        resetPreservedData();
+        localStorage.removeItem(BUILDER_STORAGE_KEY);
+        document.querySelectorAll('input[type="text"]:not(:disabled), textarea').forEach(el => { el.value = ''; });
+        document.querySelectorAll('input[type="file"]').forEach(el => { el.value = ''; });
+        document.getElementById('friendsContainer').innerHTML = '';
+        initSelectOptions();
+        document.getElementById('fEnableDayNightEffect').checked = true;
+        document.querySelectorAll('input[name="fHoliday"]').forEach(c => { c.checked = (c.value === '日' || c.value === '土'); });
+        document.querySelectorAll('input[name="fSeason"]').forEach(c => { c.checked = true; });
+        document.querySelectorAll('input[name="fWeather"]').forEach(c => { c.checked = ['晴れ', '曇り', '雨', '雪'].includes(c.value); });
+        document.getElementById('fMealBreakfast').checked = true;
+        document.getElementById('fMealDinner').checked = true;
+        updateImagePreviewBoxes();
+        updateAllPreviews();
+        showToast('入力内容をクリアしました');
+    });
+
+    // 全入力要素のリアルタイム監視
+    document.querySelectorAll('input:not([type="file"]):not(#fUnlockImportedDate):not(#fExportAsNewChar), select, textarea').forEach(el => {
+        el.addEventListener('input', updateAllPreviews);
+        el.addEventListener('change', updateAllPreviews);
+    });
+
+    // 初期化・下書き復元
+    initSelectOptions();
+    try {
+        const savedDraft = localStorage.getItem(BUILDER_STORAGE_KEY);
+        if (savedDraft) {
+            const d = JSON.parse(savedDraft);
+            if (d.preservedData && typeof d.preservedData === 'object') {
+                preservedData = { ...preservedData, ...d.preservedData };
+            }
+            if (d.fields) {
+                Object.entries(d.fields).forEach(([id, val]) => {
+                    const el = document.getElementById(id);
+                    if (!el || el.disabled) return;
+                    if (id === 'fLifestyle' && !Object.prototype.hasOwnProperty.call(LIFESTYLE_MODELS, val)) {
+                        el.value = '社会人';
+                        return;
+                    }
+                    if (el.type === 'checkbox') el.checked = Boolean(val);
+                    else el.value = val ?? '';
+                });
+            }
+            if (Array.isArray(d.holidays)) {
+                document.querySelectorAll('input[name="fHoliday"]').forEach(c => { c.checked = d.holidays.includes(c.value); });
+            }
+            if (Array.isArray(d.seasons)) {
+                document.querySelectorAll('input[name="fSeason"]').forEach(c => { c.checked = d.seasons.includes(c.value); });
+            }
+            if (Array.isArray(d.weathers)) {
+                document.querySelectorAll('input[name="fWeather"]').forEach(c => { c.checked = d.weathers.includes(c.value); });
+            }
+            if (d.speechByCat) {
+                Object.entries(d.speechByCat).forEach(([cat, arr]) => {
+                    const el = document.querySelector(`.speech-cat-input[data-cat="${cat}"]`);
+                    if (el && Array.isArray(arr)) el.value = arr.join('\n');
+                });
+            }
+            if (Array.isArray(d.friends)) {
+                d.friends.forEach(f => { if (f && f.name) addFriendRow(f.name, f.relation || ''); });
+            }
+        }
+    } catch (e) {}
+
+    syncStartDateLockUI();
+    updateImagePreviewBoxes();
+    updateAllPreviews();
+});
+</script>
+</body>
+</html>
