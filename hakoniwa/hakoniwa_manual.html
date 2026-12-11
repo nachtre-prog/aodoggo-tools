@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>『うちの子観察箱』取扱説明書</title>
+    <style>
+        :root {
+            --bg-color: #f9f6f0;
+            --box-bg: #ffffff;
+            --text-color: #3e3a35;
+            --accent-color: #b56c60;
+            --accent-hover: #9c5c52;
+            --border-color: #e3dbcb;
+            --green-btn: #81c784;
+            --sub-text: #7a7163;
+            --soft-bg: #f4efe4;
+            --highlight-bg: #fdf8f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.8;
+        }
+
+        .page-wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 20px 64px;
+        }
+
+        /* ヘッダー */
+        header.hero {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 36px 28px 30px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(62, 58, 53, 0.05);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: var(--soft-bg);
+            color: var(--accent-color);
+            border: 1px solid var(--border-color);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            color: var(--accent-color);
+            letter-spacing: 0.04em;
+        }
+
+        .hero p.lead {
+            margin: 0 auto;
+            max-width: 680px;
+            font-size: 0.98rem;
+            color: var(--text-color);
+        }
+
+        /* 目次ナビ */
+        nav.toc {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 6px rgba(62, 58, 53, 0.04);
+        }
+
+        .toc-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 0.96rem;
+            margin: 0 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px 16px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.92rem;
+        }
+
+        .toc-grid a {
+            color: var(--text-color);
+            text-decoration: none;
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 6px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .toc-grid a:hover {
+            background-color: var(--soft-bg);
+            color: var(--accent-color);
+        }
+
+        /* セクションカード */
+        section.card {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 26px 26px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 6px rgba(62, 58, 53, 0.04);
+        }
+
+        section.card h2 {
+            margin: 0 0 16px;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        section.card h3 {
+            margin: 22px 0 10px;
+            font-size: 1.05rem;
+            color: var(--text-color);
+            padding-left: 10px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        section.card p {
+            margin: 0 0 12px;
+            font-size: 0.95rem;
+        }
+
+        ul, ol {
+            margin: 0 0 14px;
+            padding-left: 22px;
+            font-size: 0.94rem;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* UI再現チップ・ボタン風表記 */
+        .ui-chip {
+            display: inline-block;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 0.86rem;
+            font-weight: bold;
+            color: var(--text-color);
+            white-space: nowrap;
+        }
+
+        .ui-chip.green {
+            background-color: var(--green-btn);
+            border-color: var(--green-btn);
+            color: #ffffff;
+        }
+
+        .ui-chip.accent {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        /* 画面レイアウト模式図 */
+        .layout-diagram {
+            display: grid;
+            grid-template-columns: 7fr 3fr;
+            gap: 12px;
+            background-color: var(--bg-color);
+            border: 1px dashed var(--accent-color);
+            border-radius: 12px;
+            padding: 14px;
+            margin: 14px 0 18px;
+        }
+
+        .diag-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .diag-box {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+
+        .diag-box strong {
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .diag-room {
+            min-height: 92px;
+            background: linear-gradient(to bottom, #f4efdf 65%, #e3dbcb 65%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* テーブル */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 12px 0 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background-color: var(--box-bg);
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 9px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--soft-bg);
+            color: var(--text-color);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #fcfaf6;
+        }
+
+        /* ヒント・注意ボックス */
+        .note-box {
+            background-color: var(--highlight-bg);
+            border: 1px dashed var(--accent-color);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 14px 0;
+            font-size: 0.91rem;
+        }
+
+        .note-box-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .soft-box {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 14px 0;
+            font-size: 0.91rem;
+        }
+
+        /* 折りたたみQ&A */
+        details {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+        }
+
+        summary {
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        details[open] summary {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+
+        details p {
+            margin: 0;
+            font-size: 0.91rem;
+        }
+
+        /* コード表記 */
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            background-color: var(--soft-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            word-break: break-all;
+        }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            color: var(--sub-text);
+            font-size: 0.84rem;
+            padding-top: 12px;
+        }
+
+        footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .back-to-top {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.84rem;
+        }
+
+        .back-to-top:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 720px) {
+            .page-wrapper {
+                padding: 16px 12px 48px;
+            }
+            section.card {
+                padding: 20px 16px;
+            }
+            .layout-diagram {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body id="top">
+
+<div class="page-wrapper">
+    <!-- ヘッダー -->
+    <header class="hero">
+        <div class="hero-badge">取扱説明書 / ユーザーガイド</div>
+        <h1>うちの子観察箱</h1>
+        <p class="lead">
+            オリジナルキャラクター（住人）の毎日の暮らしを、定点カメラのように静かに眺めて記録するブラウザ向け箱庭観察アプリです。<br>
+            初期状態では魔法学校の生徒「アルマ」が暮らしており、オフラインのままですぐに観察を始められます。
+        </p>
+    </header>
+
+    <!-- 目次 -->
+    <nav class="toc" aria-label="目次">
+        <div class="toc-title">📑 目次</div>
+        <ul class="toc-grid">
+            <li><a href="#layout">1. 画面の見方と基本操作</a></li>
+            <li><a href="#time-and-life">2. 時間の進行と生活・習慣</a></li>
+            <li><a href="#talk">3. 話しかける・考え事イベント</a></li>
+            <li><a href="#settings">4. キャラクター設定・カスタマイズ</a></li>
+            <li><a href="#records">5. 思い出と観察日記</a></li>
+            <li><a href="#data-and-llm">6. データ管理・住人切替・LLM接続</a></li>
+            <li><a href="#tips">7. よくある質問・活用のヒント</a></li>
+        </ul>
+    </nav>
+
+    <!-- 1. 画面の見方 -->
+    <section class="card" id="layout">
+        <h2>1. 画面の見方と基本操作</h2>
+        <p>
+            アプリは左側の<strong>メイン観察エリア</strong>と、右側の<strong>システム・ステータスエリア</strong>の2カラム構成になっています（スマートフォンなどの狭い画面では縦並びに切り替わります）。
+        </p>
+
+        <div class="layout-diagram" aria-label="画面構成の模式図">
+            <div class="diag-col">
+                <div class="diag-box">
+                    <strong>① トップバー（日時・天気・時間操作）</strong>
+                    現在の日付・季節・天気・時刻を表示。<code>+1h ⏩</code> <code>+6h</code> <code>+1日</code> <code>+1週</code> で時間を進めます。
+                </div>
+                <div class="diag-box diag-room">
+                    <strong>② 部屋エリア（定点観測・昼夜変化）</strong>
+                    登録した部屋背景を時間帯ごとの空気感で表示。考え事が発生すると右上に <code>💭 考え事をしているようだ</code> が出現します。
+                </div>
+                <div class="diag-box">
+                    <strong>③ セリフ・交流エリア</strong>
+                    住人の独り言や様子を表示。右側の <code>💬 話しかける</code> から1時間に1回声をかけられます。
+                </div>
+            </div>
+            <div class="diag-col">
+                <div class="diag-box">
+                    <strong>④ システムボタン（2×2）</strong>
+                    <code>⚙️ 設定</code> <code>📖 思い出</code> <code>📝 観察日記</code> <code>💾 データ管理</code> を開きます。
+                </div>
+                <div class="diag-box" style="flex-grow:1;">
+                    <strong>⑤ ステータスパネル</strong>
+                    ・名前と職業・所属<br>
+                    ・正円の顔アイコン（未登録時は 🙂 / 就寝中 😴）<br>
+                    ・【 スケジュール 】<br>
+                    ・【 現在行動 】<br>
+                    ・【 観察メモ 】（習慣が定着すると表示）
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. 時間の進行と生活・習慣 -->
+    <section class="card" id="time-and-life">
+        <h2>2. 時間の進行と生活・習慣</h2>
+
+        <h3>時間を進める</h3>
+        <p>画面上部のボタンをクリックすると、ゲーム内の時間が進み、住人の行動や独り言、部屋の明るさが切り替わります。</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ボタン</th>
+                        <th>進む時間</th>
+                        <th>主な用途</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="ui-chip green">+1h ⏩</span></td>
+                        <td>1時間</td>
+                        <td>1日の細かな行動変化や独り言をじっくり眺めたいとき</td>
+                    </tr>
+                    <tr>
+                        <td><span class="ui-chip">+6h</span></td>
+                        <td>6時間</td>
+                        <td>朝・昼・夕方・夜と大きく時間帯を移したいとき</td>
+                    </tr>
+                    <tr>
+                        <td><span class="ui-chip">+1日</span></td>
+                        <td>24時間</td>
+                        <td>翌日へ進めたいとき（曜日・天気が更新されます）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="ui-chip">+1週</span></td>
+                        <td>168時間（7日）</td>
+                        <td>季節の移ろいや、曜日ごとの習慣の定着を早めに見たいとき</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li><strong>暦と天候の仕組み：</strong>1ヶ月は30日、1年は12ヶ月で構成されます。天気は日付が変わるタイミングと6時間ごと（0時・6時・12時・18時）に、季節や世界観設定に応じて変化します。</li>
+            <li><strong>時間帯による部屋の空気感：</strong>朝（05:00〜09:00）、昼（10:00〜15:00）、夕方（16:00〜18:00）、夜・深夜（19:00〜04:00）の4区分で背景の色調や画像が切り替わります。</li>
+        </ul>
+
+        <h3>観察メモ（曜日ごとの習慣）</h3>
+        <p>
+            自由時間に住人がどの趣味を選んで過ごしたかは、曜日ごとに内部で静かに蓄積されます。同じ曜日に同じ趣味を<strong>5回以上</strong>行うと、右パネルの<strong>【 観察メモ 】</strong>に定性的な文章が浮かび上がります（最大2件表示）。
+        </p>
+        <ul>
+            <li><strong>5回〜9回：</strong>「〇曜日は△△をして過ごすことが多いようだ。」</li>
+            <li><strong>10回〜19回：</strong>「〇曜日の△△がすっかり板についてきたようだ。」</li>
+            <li><strong>20回以上：</strong>「〇曜日の△△は、もはや生活の一部になっているようだ。」</li>
+        </ul>
+    </section>
+
+    <!-- 3. 話しかける・考え事イベント -->
+    <section class="card" id="talk">
+        <h2>3. 話しかける・考え事イベント</h2>
+
+        <h3>💬 話しかける（1時間に1回）</h3>
+        <p>
+            セリフエリア右下の <span class="ui-chip">💬 話しかける</span> ボタンを押すと交流モーダルが開きます。同じ時間帯に声をかけられるのは<strong>1回まで</strong>で、最大3回まで会話続けることができます。声かけ後は <span class="ui-chip">💬 声かけ済 (1時間に1回)</span> になります（時間を進めると再び話しかけられます）。
+        </p>
+        <ul>
+            <li><strong>定型アクション：</strong>「調子はどう？」「今なにしてるの？」「無理せずゆっくりしてね」「（邪魔しないようにそっと見守る）」の4つから選べます。</li>
+            <li><strong>自由な言葉で話しかける：</strong>入力欄に好きな言葉を入れて <span class="ui-chip accent">声をかける</span>（または <code>Enter</code> キー）で送信できます。空欄のまま送ることも可能です。</li>
+        </ul>
+
+        <h3>住人の状況による反応の違い</h3>
+        <ul>
+            <li><strong>自由時間・食事中・帰宅時：</strong>手を少し休めて穏やかに応じてくれます。</li>
+            <li><strong>勤務中・学業中・朝の支度中：</strong>基本的には「手が離せない」と断られますが、労いの言葉など内容によっては一瞬だけ応じてくれることがあります。</li>
+            <li><strong>就寝中：</strong>深く眠っていて反応がないか、半分寝ぼけて小さくつぶやいたあと再び眠りに落ちます。</li>
+        </ul>
+
+        <div class="note-box">
+            <div class="note-box-title">💡 自由入力だけの隠し機能</div>
+            「自由な言葉で話しかける」では、定型ボタンにはない特別な反応を引き出せる場合があります。LLM（Gemini API または ローカルLLM）接続時は、性格や口調に合わせてより豊かな返答が生成されます。
+        </div>
+
+        <h3>💭 考え事イベント</h3>
+        <p>
+            自由時間に趣味が切り替わる際、ときどき部屋エリアの右上に <span class="ui-chip">💭 考え事をしているようだ</span> が表示されます。クリックするとセリフ欄に2つの選択肢が現れ、どちらを勧めるかを選ぶと住人の行動が切り替わり、「📖 思い出」にも記録されます。
+        </p>
+    </section>
+
+    <!-- 4. キャラクター設定 -->
+    <section class="card" id="settings">
+        <h2>4. キャラクター設定・カスタマイズ（⚙️ 設定）</h2>
+        <p>
+            右上の <span class="ui-chip">⚙️ 設定</span> から、住人のプロフィール・生活リズム・世界観・口調・画像を細かくカスタマイズできます。変更後は右下の <span class="ui-chip accent">設定を保存する</span> を押して反映してください。
+        </p>
+        <div class="soft-box">
+            ※入力内容の誤消失を防ぐため、設定モーダルは枠外クリックや <code>Esc</code> キーでは閉じない仕様になっています。閉じるときは「キャンセル」「✕」「設定を保存する」ボタンを使用してください。
+        </div>
+
+        <h3>基本情報</h3>
+        <ul>
+            <li><strong>名前（必須）</strong>、<strong>職業名</strong>、<strong>勤務先・通学先</strong>、<strong>所属</strong>（いずれも任意）を設定できます。</li>
+            <li><strong>趣味（1〜5個）：</strong>読点（、）またはカンマ（,）区切りで入力します。自由時間の行動や観察メモの元になります（6個以上入力した場合は先頭5個が保存されます）。</li>
+        </ul>
+
+        <h3>生活モデルとスケジュール</h3>
+        <p>基本スタイルを選ぶと時間割のテンプレートが自動入力され、下のプルダウン（起床・出勤/開始・帰宅/終了・就寝）で自由に微調整できます。日またぎの夜行性や、睡眠なし・終日睡眠にも対応しています。</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>基本スタイル</th>
+                        <th>テンプレート内容</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>社会人</td><td>07:00起床 / 08:00出勤 / 18:00帰宅 / 23:00就寝</td></tr>
+                    <tr><td>学生</td><td>07:00起床 / 08:00登校 / 16:00帰宅 / 23:00就寝</td></tr>
+                    <tr><td>フリーランス</td><td>08:00起床 / 10:00仕事開始 / 18:00終了 / 24:00就寝</td></tr>
+                    <tr><td>主婦・主夫</td><td>06:00起床 / 08:00家事 / 16:00自由時間 / 22:00就寝</td></tr>
+                    <tr><td>無職</td><td>09:00起床 / 自由時間 / 25:00就寝</td></tr>
+                    <tr><td>夜行性</td><td>18:00起床 / 自由時間 / 10:00就寝（昼夜逆転・休憩00:00）</td></tr>
+                    <tr><td>過眠・おねむ</td><td>14:00起床 / 自由時間 / 16:00就寝（ほぼ1日中睡眠）</td></tr>
+                    <tr><td>不眠・24時間稼働</td><td>睡眠なし / 24時間活動（1日中起きている）</td></tr>
+                    <tr><td>冬眠・終日睡眠</td><td>起床なし / 1日中眠っている</td></tr>
+                    <tr><td>独自</td><td>07:00起床 / 09:00開始 / 17:00終了 / 23:00就寝をベースにカスタム</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <ul>
+            <li><strong>🎌 休日設定：</strong>チェックを入れた曜日は仕事・学業がお休みになり、終日自由時間になります。「土日休み」「休日なし（ワーホリ）」「毎日休日」のワンクリックボタンもあります。</li>
+            <li><strong>🍽️ 食事・休憩のこだわり設定（折りたたみ）：</strong>
+                5つのプリセット（規則正しい3食＋昼休憩／朝抜き／不摂生・夜のみ1日1食／昼休憩のみ／食事・休憩なし）からワンクリックで選べるほか、メイン休憩・軽食時間、朝食の有無、夕食の有無を個別に設定できます。
+            </li>
+            <li><strong>🌍 季節・天気の世界観設定（折りたたみ）：</strong>
+                5つのプリセット（通常の四季・天気／ずっと春・穏やかな晴天／常夏・春夏のみ／ずっと雨の世界／常冬・雪と霧の世界）に加え、存在する季節（春・夏・秋・冬から最低1つ）と発生する天気（晴れ・曇り・雨・雪・霧から最低1つ）を自由に組み合わせられます。
+            </li>
+        </ul>
+
+        <h3>性格・口調・好悪・交友関係</h3>
+        <ul>
+            <li><strong>キャラクター設定（概要・性格）：</strong>人物像や性格を自由に記述します。</li>
+            <li><strong>💡 口調・セリフ例プリセット：</strong>「丁寧・敬語」「クール・無口」「気さく・親しい」「粗雑・ぶっきらぼう」「元気・無邪気」「おっとり・上品」「老人・達観」の7種から選ぶと、口調と例文が自動入力されます。反映後に不要なセリフを消したり書き換えたりして調整できます。</li>
+            <li><strong>独り言・口調の例文（1行に1セリフ）：</strong>オフラインモードでも、時間帯・行動・季節・天気に合ったキーワード（例：「朝」「夜」「お茶」「休憩」「仕事」「雨」など）を含む例文が優先的に選ばれます。LLM利用時は話し方の手本として参照されます。</li>
+            <li><strong>好きなもの／苦手なもの（読点またはカンマ区切り）：</strong>「好きなもの」は飲食物・小物・生き物・景色や空間などのカテゴリが自動判別され、自然な情景描写に使われます。</li>
+            <li><strong>🤝 友人・知人の設定（折りたたみ・最大10人）：</strong>「名前」と「関係・特徴」を追加しておくと、自由時間の様子や「📖 思い出」、AI生成セリフにときどき登場するようになります。</li>
+        </ul>
+
+        <h3>画像の登録（任意）</h3>
+        <ul>
+            <li><strong>顔アイコン画像／基本の部屋背景（昼・ベース画像）：</strong>読み込んだ画像はブラウザの保存容量を圧迫しないよう、自動的にリサイズ・JPEG圧縮（顔アイコンは長辺320px、背景は長辺960px）されて保存されます。</li>
+            <li><strong>🌞🌙 お手軽昼夜モード：</strong>チェックを入れておくと、専用画像がない時間帯もベース画像に朝・夕・夜の色調フィルターと空気感レイヤーを自動適用します。</li>
+            <li><strong>🌅 朝・夕・夜の個別画像設定（折りたたみ）：</strong>朝（05:00〜09:00）、夕方（16:00〜18:00）、夜・深夜（19:00〜04:00）それぞれに専用画像をアップロードできます。未登録の時間帯は自動で補完されます。</li>
+        </ul>
+    </section>
+
+    <!-- 5. 思い出と観察日記 -->
+    <section class="card" id="records">
+        <h2>5. 思い出と観察日記</h2>
+
+        <h3>📖 思い出（1日1ログ）</h3>
+        <p>
+            キャラクター側の1日の振り返りが、1日につき1件自動で記録されます（最新60件まで保持）。その日に話しかけたり、考え事の選択肢に答えたりした場合は、交流の出来事が優先して残ります。
+        </p>
+
+        <h3>📝 観察日記（観察者メモ）</h3>
+        <p>
+            プレイヤー（観察者）が気づいたことや見かけた様子を、現在のゲーム内日時付きで自由に記帳できます。
+        </p>
+        <ul>
+            <li><strong>記帳する：</strong>入力欄に文章を書いて <span class="ui-chip accent">記帳する</span>（または <code>Enter</code> キー）を押します。</li>
+            <li><strong>編集する：</strong>各日記の右上にある <span class="ui-chip">編集</span> を押すとその場で文章を修正できます（<code>Ctrl + Enter</code> / <code>Cmd + Enter</code> でも保存可能）。</li>
+            <li><strong>削除する：</strong>誤操作防止の2段階確認です。<span class="ui-chip">削除</span> を押したあと、表示が変わった <span class="ui-chip accent">本当に削除？</span> をもう一度押すと削除されます。</li>
+        </ul>
+    </section>
+
+    <!-- 6. データ管理・LLM接続 -->
+    <section class="card" id="data-and-llm">
+        <h2>6. データ管理・住人切替・LLM接続（💾 データ管理）</h2>
+
+        <h3>住人の切り替え・新規作成・削除</h3>
+        <ul>
+            <li><strong>切り替え：</strong>プルダウンから別の住人を選ぶと、その住人の部屋と時間・記録に切り替わります。</li>
+            <li><strong>新規作成：</strong><span class="ui-chip accent">＋ 新しい住人を迎える</span> を押すと新しい住人が追加され、そのまま設定画面が開きます。</li>
+            <li><strong>削除：</strong><span class="ui-chip">現在の住人を削除</span> を2回クリック（確認ステップあり）で削除します。なお、最後の1人は削除できません。</li>
+        </ul>
+
+        <h3>🤖 LLM接続設定（セリフの自動生成）</h3>
+        <p>初期状態は<strong>オフラインモード</strong>です。外部APIやローカルLLMを接続すると、性格・口調・例文・季節・天気・友人関係を踏まえた自然なセリフが毎回生成されるようになります。</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>使用エンジン</th>
+                        <th>特徴</th>
+                        <th>設定項目</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>オフライン</strong>（初期設定）</td>
+                        <td>通信を行わず、登録した口調例文と情景描写を時間帯・状況・天気に合わせて選択します。</td>
+                        <td>設定不要</td>
+                    </tr>
+                    <tr>
+                        <td><strong>標準（Gemini API）</strong></td>
+                        <td>GoogleのGemini APIを利用してセリフを生成します。APIキー未設定時はオフライン動作になります。</td>
+                        <td>
+                            ・Gemini APIキー（マスク表示）<br>
+                            ・モデル名（初期値：<code>gemini-3-flash-preview</code>）
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>ローカルLLM（OpenAI互換）</strong></td>
+                        <td>PC上で動く LM Studio や Ollama 等と接続してセリフを生成します。</td>
+                        <td>
+                            ・エンドポイントURL（初期値：<code>http://localhost:1234/v1/chat/completions</code>）<br>
+                            ・モデル名（初期値：<code>local-model</code> ※Ollama等は必須）
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li>設定を変更したら <span class="ui-chip accent">接続設定を保存</span> を押してください。</li>
+            <li><span class="ui-chip">現在の住人でセリフ生成テスト</span> を押すと、接続確認とテスト生成ができます（住人が就寝中の場合は、起床時の仮シチュエーションでテストされます）。</li>
+            <li>ローカルLLM（LM Studio等）へ接続できない場合は、ローカルサーバーが起動していることと、<strong>「Enable CORS」</strong>が有効になっていることを確認してください。</li>
+        </ul>
+
+        <h3>データの書き出し / 読み込み（JSON）と初期化</h3>
+        <ul>
+            <li><strong>書き出し：</strong><span class="ui-chip">現在の住人データをダウンロード (.json)</span> で、住人の設定・画像・現在状態・習慣・思い出・観察日記をまとめた <code>hakoniwa_〇〇.json</code> を保存できます。バックアップや他端末への移行に便利です（LLM接続設定・APIキーは含まれません）。</li>
+            <li><strong>読み込み：</strong><span class="ui-chip">JSONファイルを読み込む</span> からJSONファイルを選択して復元・追加できます。同じIDかつ同じ名前の住人がすでに存在する場合は、「既存の住人を上書き復元」「別の住人として追加」「キャンセル」から選べます（別名の場合は自動で新しい住人として追加されます）。</li>
+            <li><strong>📋 アップデート履歴：</strong>アプリの変更履歴を確認できます。</li>
+            <li><strong>初期化：</strong><span class="ui-chip">初期状態にリセット</span> を2回クリックすると、すべての保存データを初期状態（アルマ・オフラインモード）に戻します。</li>
+        </ul>
+    </section>
+
+    <!-- 7. よくある質問・ヒント -->
+    <section class="card" id="tips">
+        <h2>7. よくある質問・活用のヒント</h2>
+
+        <details open>
+            <summary>Q. データはどこに保存されますか？</summary>
+            <p>
+                住人データやLLM接続設定は、お使いのブラウザ内の <code>localStorage</code> に自動保存されます。ブラウザの履歴・サイトデータを削除すると消えてしまうため、大切な住人データは「💾 データ管理」から定期的にJSONファイルへ書き出してバックアップしておくのがおすすめです。
+            </p>
+        </details>
+
+        <details>
+            <summary>Q. 「保存容量の上限に達したため保存できませんでした」と表示されました</summary>
+            <p>
+                ブラウザの <code>localStorage</code> には容量制限があります。画像は自動で圧縮されますが、複数人の住人に朝・昼・夕・夜の背景画像をすべて登録すると容量を圧迫することがあります。不要な画像をクリアするか、使わない住人データをJSONへ書き出してから削除してください。
+            </p>
+        </details>
+
+        <details>
+            <summary>Q. オフラインモードでもっとキャラクターらしく喋らせるコツは？</summary>
+            <p>
+                「⚙️ 設定」の「独り言・口調の例文」に、朝・昼・夕方・夜・食事・仕事中・雨の日など、さまざまなシチュエーションのセリフを1行ずつたくさん登録しておくと、アプリが時間帯や天気・行動に合った例文を優先的に選んでくれるようになります。
+            </p>
+        </details>
+
+        <details>
+            <summary>Q. 画面右下に赤いエラー通知が出たまま消えません</summary>
+            <p>
+                APIキーの未設定・利用制限（429）・通信エラーなどの警告トーストは読みやすいように長めに表示されますが、通知部分をクリック／タップするとすぐに閉じることができます。
+            </p>
+        </details>
+
+        <details>
+            <summary>Q. 初期画像がなくて淋しい</summary>
+            <p>
+                <img src="アルマ.png" alt="アルマ"></br>アルマの顔アイコンがあります。画像登録の手順でお試しください。お部屋の画像は他サイトからどうぞ。
+            </p>
+        </details>
+
+    </section>
+
+    <footer>
+        <div>うちの子観察箱 取扱説明書</div>
+        <div>アプリ制作：れっ＆リュシア（Created on 2026/12/12） / <a href="https://x.com/fried_more" target="_blank" rel="noopener noreferrer">https://x.com/fried_more</a></div>
+        <a href="#top" class="back-to-top">▲ ページの先頭へ戻る</a>
+    </footer>
+</div>
+
+</body>
+</html>
