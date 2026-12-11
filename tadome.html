@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tadome ― おめー末尾重複しすぎなんだよツール</title>
+    <style>
+        /* =========================================================
+           和紙風 小説執筆ツールシリーズ 共通カラーパレット＆基本設定
+           ========================================================= */
+        :root {
+            --bg-color: #f9f6f0;
+            --text-color: #3e3a35;
+            --box-bg: #ffffff;
+            --border-color: #d1c7b7;
+            --accent-color: #b56c60;
+            --accent-hover: #9c5c52;
+            --highlight-green: #81c784;
+            --sub-color: #6d6455;
+            --sub-light: #8c8273;
+
+            /* 危険度カラー定義 */
+            --danger-bg: #ffcdd2;
+            --danger-text: #8e1b1b;
+            --danger-border: #d32f2f;
+
+            --warn-bg: #fff59d;
+            --warn-text: #6d4c00;
+            --warn-border: #f9a825;
+
+            --normal-bg: #e8f5e9;
+            --normal-text: #1b5e20;
+            --normal-border: #66bb6a;
+
+            --safe-bar: #d6cfc2;
+            --exempt-border: #9e9689;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Yu Mincho", "MS Mincho", "Hiragino Mincho Pro", serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin: 0 0 20px 0;
+            width: 100%;
+            max-width: 1060px;
+            text-align: center;
+            letter-spacing: 0.04em;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1060px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* =========================================================
+           ルール説明ボックス
+           ========================================================= */
+        .info-box {
+            background-color: var(--box-bg);
+            border: 1px dashed var(--border-color);
+            padding: 14px 18px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .info-list {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .info-list li {
+            margin-bottom: 4px;
+        }
+
+        .info-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* =========================================================
+           オプションバー
+           ========================================================= */
+        .options-container {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 20px;
+        }
+
+        .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 22px;
+            align-items: center;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: var(--text-color);
+            user-select: none;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            accent-color: var(--accent-color);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .btn-reset-exempt {
+            background-color: #f3eee6;
+            color: var(--sub-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+
+        .btn-reset-exempt:hover:not(:disabled) {
+            background-color: #e8dfd1;
+        }
+
+        .btn-reset-exempt:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .exempt-badge {
+            background-color: var(--accent-color);
+            color: #fff;
+            font-size: 0.75rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .btn-reset-exempt:disabled .exempt-badge {
+            background-color: var(--sub-light);
+        }
+
+        /* =========================================================
+           メインワークスペース（2カラム / レスポンシブ）
+           ========================================================= */
+        .workspace {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-header {
+            font-weight: bold;
+            color: var(--sub-color);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .editor-header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .autosave-indicator {
+            font-size: 0.74rem;
+            font-weight: normal;
+            color: var(--sub-light);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .autosave-indicator.visible {
+            opacity: 1;
+        }
+
+        .btn-undo-mini {
+            background-color: #f3eee6;
+            color: var(--sub-color);
+            border: 1px solid var(--border-color);
+            padding: 3px 9px;
+            font-size: 0.76rem;
+            font-family: inherit;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, opacity 0.2s;
+        }
+
+        .btn-undo-mini:hover:not(:disabled) {
+            background-color: #e8dfd1;
+            color: var(--text-color);
+        }
+
+        .btn-undo-mini:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* =========================================================
+           左カラム：末尾バランス診断パネル
+           ========================================================= */
+        .diagnosis-panel {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ステータスバナー */
+        .status-banner {
+            padding: 12px 14px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            background-color: #f7f4ee;
+            color: var(--sub-color);
+            font-size: 0.92rem;
+            transition: all 0.25s ease;
+        }
+
+        .status-banner.status-yoshi {
+            background-color: #e8f5e9;
+            border: 2px solid #43a047;
+            color: #1b5e20;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .yoshi-stamp {
+            display: inline-block;
+            font-size: 1.45rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            padding: 2px 14px;
+            border: 2px solid #2e7d32;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #2e7d32;
+            margin-bottom: 4px;
+            box-shadow: 0 2px 6px rgba(46, 125, 50, 0.18);
+        }
+
+        .yoshi-sub {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-banner.status-danger {
+            background-color: #ffebee;
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+            font-weight: bold;
+        }
+
+        .status-banner.status-warn {
+            background-color: #fffde7;
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            font-weight: bold;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.86); opacity: 0.4; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 統計サマリー */
+        .stats-summary {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            background-color: rgba(209, 199, 183, 0.22);
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            color: var(--sub-color);
+            flex-wrap: wrap;
+        }
+
+        .stats-summary strong {
+            color: var(--text-color);
+        }
+
+        /* 凡例 */
+        .legend-compact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            font-size: 0.76rem;
+            color: var(--sub-color);
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .legend-note {
+            width: 100%;
+            font-size: 0.72rem;
+            color: var(--sub-light);
+            margin-top: 2px;
+        }
+
+        /* フィルタ状態表示 */
+        .filter-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #fdf2ef;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 7px 10px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .filter-banner.active {
+            display: flex;
+        }
+
+        .filter-banner:hover {
+            background-color: #f9e4de;
+        }
+
+        /* 密集エリアジャンプボタン */
+        .btn-jump-dense {
+            width: 100%;
+            background-color: #fff5f5;
+            color: var(--danger-text);
+            border: 1.5px dashed var(--danger-border);
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            font-family: inherit;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-jump-dense:hover:not(:disabled) {
+            background-color: #ffebee;
+        }
+
+        .btn-jump-dense:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn-jump-dense:disabled {
+            background-color: #f7f4ee;
+            color: var(--sub-light);
+            border: 1px solid var(--border-color);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 語尾ゲージ一覧 */
+        .gauge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .gauge-empty {
+            text-align: center;
+            color: var(--sub-light);
+            font-size: 0.88rem;
+            padding: 20px 0;
+        }
+
+        .gauge-item {
+            padding: 8px 10px;
+            border: 1px solid #e6dfd5;
+            border-radius: 5px;
+            background-color: #fcfaf7;
+            cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+            user-select: none;
+        }
+
+        .gauge-item:hover {
+            border-color: var(--accent-color);
+            background-color: #ffffff;
+        }
+
+        .gauge-item.is-filtered {
+            border: 2px solid var(--accent-color);
+            background-color: #fffaf8;
+            box-shadow: 0 2px 6px rgba(181, 108, 96, 0.15);
+        }
+
+        .gauge-item.is-dimmed {
+            opacity: 0.52;
+        }
+
+        .gauge-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            gap: 6px;
+        }
+
+        .gauge-label {
+            font-weight: bold;
+            font-size: 0.88rem;
+            color: var(--text-color);
+        }
+
+        .gauge-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--sub-color);
+            white-space: nowrap;
+        }
+
+        .rank-badge {
+            font-size: 0.72rem;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .rank-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid var(--danger-border);
+        }
+
+        .rank-warn {
+            background-color: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid var(--warn-border);
+        }
+
+        .rank-normal {
+            background-color: var(--normal-bg);
+            color: var(--normal-text);
+            border: 1px solid var(--normal-border);
+        }
+
+        .rank-safe {
+            background-color: #f2efe9;
+            color: var(--sub-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .gauge-bar-track {
+            width: 100%;
+            height: 9px;
+            background-color: #ece6dc;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .gauge-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .fill-danger { background-color: var(--danger-border); }
+        .fill-warn   { background-color: var(--warn-border); }
+        .fill-normal { background-color: var(--normal-border); }
+        .fill-safe   { background-color: var(--safe-bar); }
+
+        /* =========================================================
+           右カラム：本文エディタ
+           ========================================================= */
+        .editor-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .editor-box {
+            width: 100%;
+            height: 460px;
+            padding: 16px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+            background-color: var(--box-bg);
+            color: var(--text-color);
+            line-height: 1.85;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-y: auto;
+            outline: none;
+        }
+
+        .editor-box:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(181, 108, 96, 0.2);
+        }
+
+        .editor-box:empty::before {
+            content: attr(data-placeholder);
+            color: #a99f91;
+            pointer-events: none;
+        }
+
+        /* 語尾ハイライトスパン（通常クリックはテキスト編集、ダブルクリックで免除） */
+        .ending-mark {
+            border-radius: 3px;
+            padding: 0 2px;
+            transition: opacity 0.15s, background-color 0.15s;
+        }
+
+        .hl-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+            border-bottom: 2px solid var(--danger-border);
+        }
+
+        .hl-warn {
+            background-color: var(--warn-bg);
+            color: var(--warn-text);
+            border-bottom: 2px solid var(--warn-border);
+        }
+
+        .hl-normal {
+            background-color: var(--normal-bg);
+            color: var(--normal-text);
+            border-bottom: 2px solid var(--normal-border);
+        }
+
+        .hl-safe {
+            background-color: transparent;
+            color: inherit;
+            border-bottom: none;
+        }
+
+        /* フィルタ選択中で白のままランクを強調する場合 */
+        .hl-safe-filtered {
+            background-color: #f3efe8;
+            color: var(--text-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        /* 免除（通行手形）状態 */
+        .hl-exempt {
+            background-color: transparent !important;
+            color: inherit !important;
+            border: none !important;
+            border-bottom: 2px dashed var(--exempt-border) !important;
+        }
+
+        /* フィルタ非該当（一時的に装飾オフ） */
+        .hl-hidden {
+            background-color: transparent !important;
+            color: inherit !important;
+            border: none !important;
+            padding: 0;
+        }
+
+        /* 「この部分に問題点多いねえ！？枠」（密集エリア） */
+        .dense-zone {
+            background-color: rgba(211, 47, 47, 0.05);
+            border: 1.5px dashed #d32f2f;
+            border-radius: 4px;
+            padding: 2px 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .dense-zone::before {
+            content: "⚠ 問題点多いねえ！？";
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #d32f2f;
+            padding: 0 5px;
+            border-radius: 3px;
+            margin-right: 5px;
+            line-height: 1.4;
+            vertical-align: 1px;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .dense-zone.dense-zone-flash {
+            animation: denseFlash 0.9s ease-out;
+        }
+
+        @keyframes denseFlash {
+            0% {
+                background-color: rgba(211, 47, 47, 0.32);
+                box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.35);
+            }
+            100% {
+                background-color: rgba(211, 47, 47, 0.05);
+                box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+            }
+        }
+
+        .counter-badge {
+            font-size: 0.85rem;
+            color: var(--sub-light);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            background-color: rgba(209, 199, 183, 0.22);
+            padding: 7px 14px;
+            border-radius: 4px;
+        }
+
+        /* =========================================================
+           操作ボタン＆ダウンロードエリア
+           ========================================================= */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        button.btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            font-size: 0.96rem;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button.btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.btn-primary:active,
+        button.btn-secondary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button.btn-secondary {
+            background-color: var(--border-color);
+            color: var(--text-color);
+            border: none;
+            padding: 10px 22px;
+            font-size: 0.96rem;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+        }
+
+        button.btn-secondary:hover:not(:disabled) {
+            background-color: #c1b5a4;
+        }
+
+        button.btn-secondary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .dl-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 24px;
+        }
+
+        .button-dl {
+            background: none;
+            border: none;
+            color: var(--sub-light);
+            text-decoration: underline;
+            font-size: 0.85rem;
+            font-family: inherit;
+            padding: 5px 2px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .button-dl:hover {
+            color: var(--accent-color);
+        }
+
+        /* =========================================================
+           フッター
+           ========================================================= */
+        .footer {
+            margin-top: 36px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--sub-light);
+            width: 100%;
+            max-width: 1060px;
+        }
+
+        .footer p {
+            margin: 5px 0;
+        }
+
+        .footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* =========================================================
+           カスタム確認モーダル＆トースト通知（alert/confirm不使用）
+           ========================================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(62, 58, 53, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 22px 24px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            text-align: center;
+        }
+
+        .modal-message {
+            margin: 0 0 18px 0;
+            font-size: 0.98rem;
+            color: var(--text-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #3e3a35;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 1100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>tadome ― おめー末尾重複しすぎなんだよツール</h1>
+
+    <div class="container">
+        <!-- ルール説明ボックス -->
+        <div class="info-box">
+            <ul class="info-list">
+                <li>地の文の末尾（「。」や「！」「？」終わり）を自動解析し、偏りを4色（赤：危険35%〜または3連続、黄：注意20〜34%、緑：通常10〜19%、白：10%未満 ※「〜た」系は50%〜危険／35〜49%注意）で可視化します。</li>
+                <li>「」『』（）内の会話文・セリフはカウントから除外されます。</li>
+                <li><strong>「これわざとなので通してくださーい！」機能</strong>：エディタ上の語尾を<strong>ダブルクリック</strong>すると「免除（グレー点線下線）」になり、カウントから外れてゲージが減ります（再ダブルクリックで解除。シングルクリックは通常通りカーソル移動できます）。</li>
+                <li>左パネルのゲージをクリックすると、その語尾だけを本文中で絞り込み表示できます。</li>
+            </ul>
+        </div>
+
+        <!-- オプションバー -->
+        <div class="options-container">
+            <div class="options-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optMergeDattaTa">
+                    「〜だった」と「〜た」を合算してカウントする
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optStreakPenalty" checked>
+                    3連続以上の同じ語尾を強制「危険（赤）」にする
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="optExcludeTaigen">
+                    体言止め・その他をカウント対象から外す
+                </label>
+            </div>
+            <button type="button" id="resetExemptBtn" class="btn-reset-exempt" disabled>
+                免除（通行手形）をリセット
+                <span class="exempt-badge" id="exemptCountBadge">0</span>
+            </button>
+        </div>
+
+        <!-- メインワークスペース（2カラム） -->
+        <div class="workspace">
+            <!-- 左カラム：末尾バランス診断パネル -->
+            <div>
+                <div class="panel-header">末尾バランス診断パネル</div>
+                <div class="diagnosis-panel">
+                    <div id="statusBanner" class="status-banner">文章を入力してください（3文以上で診断）</div>
+
+                    <div class="stats-summary">
+                        <span>地の文: <strong id="statSentences">0</strong>文</span>
+                        <span>連続アラート: <strong id="statStreaks">0</strong>箇所</span>
+                        <span>免除中: <strong id="statExempt">0</strong>件</span>
+                    </div>
+
+                    <div class="legend-compact">
+                        <span class="legend-chip"><span class="legend-dot" style="background:var(--danger-border)"></span>赤(危険 35%~/3連続)</span>
+                        <span class="legend-chip"><span class="legend-dot" style="background:var(--warn-border)"></span>黄(注意 20-34%)</span>
+                        <span class="legend-chip"><span class="legend-dot" style="background:var(--normal-border)"></span>緑(通常 10-19%)</span>
+                        <span class="legend-chip"><span class="legend-dot" style="background:#ffffff"></span>白(問題なし ~9%)</span>
+                        <span class="legend-note">※「〜た」系のみ緩和（危険50%〜 / 注意35-49% / 通常20-34%）</span>
+                    </div>
+
+                    <button type="button" id="jumpDenseBtn" class="btn-jump-dense" disabled>
+                        <span id="jumpDenseText">⚠ 問題点多いねえ！？エリア：0箇所</span>
+                        <span>▼ 移動</span>
+                    </button>
+
+                    <div id="filterBanner" class="filter-banner" title="クリックで絞り込みを解除">
+                        <span id="filterBannerText">絞り込み中</span>
+                        <span>✕ 解除</span>
+                    </div>
+
+                    <div id="gaugeList" class="gauge-list">
+                        <div class="gauge-empty">地の文が入力されるとゲージが表示されます</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右カラム：本文エディタ -->
+            <div class="editor-column">
+                <div class="panel-header">
+                    <span>本文エディタ（直接編集・語尾ダブルクリックで免除可）</span>
+                    <span class="editor-header-right">
+                        <span id="autosaveIndicator" class="autosave-indicator">自動保存済</span>
+                        <button type="button" id="undoBtn" class="btn-undo-mini" disabled title="1つ前の本文・免除状態に戻す">↩ 1つ戻す</button>
+                    </span>
+                </div>
+                <div id="editor" class="editor-box" contenteditable="true" spellcheck="false" data-placeholder="ここに小説の本文を貼り付けるか、直接入力してください..."></div>
+                <div class="counter-badge" id="charCounter">
+                    <span>文字数(全): 0</span>
+                    <span>文字数(除): 0</span>
+                    <span>行数: 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作ボタンエリア -->
+        <div class="controls">
+            <button type="button" id="copyBtn" class="btn-primary">全文をコピー</button>
+            <button type="button" id="sampleBtn" class="btn-secondary">サンプル例文を入れる</button>
+            <button type="button" id="clearBtn" class="btn-secondary">クリア</button>
+        </div>
+
+        <!-- ダウンロードエリア（誤爆防止のため離して配置） -->
+        <div class="dl-container">
+            <button type="button" id="downloadBtn" class="button-dl">編集後のテキストデータをダウンロード (.txt)</button>
+        </div>
+    </div>
+
+    <!-- フッター -->
+    <footer class="footer">
+        <p>※ブラウザ上のみで完結するツールです。入力した文章が外部サーバーに送信されることは一切ありません。</p>
+        <p>Created on 2026/12/09 | 制作者: れっ＆リュシア (<a href="https://x.com/fried_more" target="_blank" rel="noopener noreferrer">@fried_more</a>)</p>
+    </footer>
+
+    <!-- カスタム確認モーダル -->
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <p id="confirmMessage" class="modal-message">本文をすべて消去してもよろしいですか？</p>
+            <div class="modal-actions">
+                <button type="button" id="confirmCancelBtn" class="btn-secondary">キャンセル</button>
+                <button type="button" id="confirmOkBtn" class="btn-primary">消去する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // =========================================================
+            // DOM要素の取得
+            // =========================================================
+            const editor = document.getElementById('editor');
+            const statusBanner = document.getElementById('statusBanner');
+            const statSentences = document.getElementById('statSentences');
+            const statStreaks = document.getElementById('statStreaks');
+            const statExempt = document.getElementById('statExempt');
+            const jumpDenseBtn = document.getElementById('jumpDenseBtn');
+            const jumpDenseText = document.getElementById('jumpDenseText');
+            const filterBanner = document.getElementById('filterBanner');
+            const filterBannerText = document.getElementById('filterBannerText');
+            const gaugeList = document.getElementById('gaugeList');
+            const charCounter = document.getElementById('charCounter');
+            const autosaveIndicator = document.getElementById('autosaveIndicator');
+            const undoBtn = document.getElementById('undoBtn');
+
+            const optMergeDattaTa = document.getElementById('optMergeDattaTa');
+            const optStreakPenalty = document.getElementById('optStreakPenalty');
+            const optExcludeTaigen = document.getElementById('optExcludeTaigen');
+            const resetExemptBtn = document.getElementById('resetExemptBtn');
+            const exemptCountBadge = document.getElementById('exemptCountBadge');
+
+            const copyBtn = document.getElementById('copyBtn');
+            const sampleBtn = document.getElementById('sampleBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            const confirmModal = document.getElementById('confirmModal');
+            const confirmOkBtn = document.getElementById('confirmOkBtn');
+            const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+            const toast = document.getElementById('toast');
+
+            // =========================================================
+            // アプリケーション状態・自動保存・Undo履歴・免除トラッキング
+            // =========================================================
+            const STORAGE_KEY_TEXT = 'ending_saved_text';
+            const STORAGE_KEY_EXEMPTS = 'ending_saved_exempts';
+            const MAX_HISTORY = 50;
+
+            let isComposing = false;
+            let activeFilter = null; // 絞り込み中のカテゴリID（nullは全表示）
+            const exemptKeys = new Set(); // 免除（「これわざとなので通してくださーい！」）キー一覧
+            let toastTimer = null;
+            let autosaveFadeTimer = null;
+
+            // Undo履歴スタック（{ text, exempts } の配列）
+            const historyStack = [];
+            let currentSnapshot = { text: '', exempts: [] };
+            let typingHistoryTimer = null;
+            let inputDebounceTimer = null;
+            let lastDenseJumpIndex = -1;
+            // 直前の全地の文リスト（編集時の免除引き継ぎ用）
+            let lastAllSentences = [];
+
+            function saveToLocalStorage(text) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_TEXT, text);
+                    localStorage.setItem(STORAGE_KEY_EXEMPTS, JSON.stringify(Array.from(exemptKeys)));
+                    autosaveIndicator.textContent = '自動保存済';
+                    autosaveIndicator.classList.add('visible');
+                    clearTimeout(autosaveFadeTimer);
+                    autosaveFadeTimer = setTimeout(() => {
+                        autosaveIndicator.classList.remove('visible');
+                    }, 2500);
+                } catch (e) {
+                    // LocalStorage利用不可環境では無視
+                }
+            }
+
+            function clearLocalStorageData() {
+                try {
+                    localStorage.removeItem(STORAGE_KEY_TEXT);
+                    localStorage.removeItem(STORAGE_KEY_EXEMPTS);
+                    autosaveIndicator.classList.remove('visible');
+                } catch (e) {}
+            }
+
+            function updateUndoButtonState() {
+                undoBtn.disabled = historyStack.length === 0;
+            }
+
+            function isSameSnapshot(a, b) {
+                if (a.text !== b.text) return false;
+                if (a.exempts.length !== b.exempts.length) return false;
+                for (let i = 0; i < a.exempts.length; i++) {
+                    if (a.exempts[i] !== b.exempts[i]) return false;
+                }
+                return true;
+            }
+
+            function pushHistorySnapshot(prevSnap) {
+                historyStack.push({
+                    text: prevSnap.text,
+                    exempts: [...prevSnap.exempts]
+                });
+                if (historyStack.length > MAX_HISTORY) {
+                    historyStack.shift();
+                }
+                updateUndoButtonState();
+            }
+
+            /**
+             * 状態変更を履歴に記録する
+             * immediate=true: 免除切替・貼り付け・例文・クリア等（即座に1手として積む）
+             * immediate=false: 連続タイピング（450msデバウンスで1手として積む）
+             */
+            function recordStateChange(newText, immediate = false) {
+                const nextSnap = {
+                    text: newText,
+                    exempts: Array.from(exemptKeys).sort()
+                };
+
+                if (immediate) {
+                    clearTimeout(typingHistoryTimer);
+                    typingHistoryTimer = null;
+                    if (!isSameSnapshot(currentSnapshot, nextSnap)) {
+                        pushHistorySnapshot(currentSnapshot);
+                        currentSnapshot = nextSnap;
+                    }
+                } else {
+                    if (!typingHistoryTimer) {
+                        const baseSnap = {
+                            text: currentSnapshot.text,
+                            exempts: [...currentSnapshot.exempts]
+                        };
+                        typingHistoryTimer = setTimeout(() => {
+                            typingHistoryTimer = null;
+                            const latestSnap = {
+                                text: extractPlainText(editor),
+                                exempts: Array.from(exemptKeys).sort()
+                            };
+                            if (!isSameSnapshot(baseSnap, latestSnap)) {
+                                pushHistorySnapshot(baseSnap);
+                                currentSnapshot = latestSnap;
+                            }
+                        }, 450);
+                    }
+                }
+            }
+
+            // =========================================================
+            // オプション設定のLocalStorage保存・復元
+            // =========================================================
+            const optionConfigs = [
+                { el: optMergeDattaTa, key: 'ending_opt_merge_datta_ta' },
+                { el: optStreakPenalty, key: 'ending_opt_streak_penalty' },
+                { el: optExcludeTaigen, key: 'ending_opt_exclude_taigen' }
+            ];
+
+            optionConfigs.forEach(({ el, key }) => {
+                try {
+                    const saved = localStorage.getItem(key);
+                    if (saved !== null) {
+                        el.checked = (saved === 'true');
+                    }
+                } catch (e) {
+                    // LocalStorage利用不可環境ではデフォルト値のまま動作
+                }
+                el.addEventListener('change', () => {
+                    clearTimeout(inputDebounceTimer);
+                    inputDebounceTimer = null;
+                    try {
+                        localStorage.setItem(key, String(el.checked));
+                    } catch (e) {}
+                    if (activeFilter === 'datta' && optMergeDattaTa.checked) {
+                        activeFilter = 'ta';
+                    }
+                    if (activeFilter === 'taigen' && optExcludeTaigen.checked) {
+                        activeFilter = null;
+                    }
+                    // オプション切替時は体言止め一時除外で免除キーを消さないよう prune=false
+                    analyzeAndRender(false, null, null, false, false);
+                });
+            });
+
+            // =========================================================
+            // ユーティリティ関数（トースト・HTMLエスケープ・厳密テキスト抽出・キャレット制御）
+            // =========================================================
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2200);
+            }
+
+            function escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, (ch) => {
+                    switch (ch) {
+                        case '&': return '&amp;';
+                        case '<': return '&lt;';
+                        case '>': return '&gt;';
+                        case "'": return '&#39;';
+                        case '"': return '&quot;';
+                        default: return ch;
+                    }
+                });
+            }
+
+            // ブロック要素判定（万が一ブラウザが挿入したDIV/P等を安全に1改行へ正規化するため）
+            const BLOCK_TAGS = new Set(['DIV', 'P', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+
+            /**
+             * innerTextを一切使用せず、DOMノードを直接走査して厳密なプレーンテキストを抽出する
+             * - data-sentinel="true" の <br> は完全に無視
+             * - 通常の <br> は \n 1つに変換
+             * - ブロック要素境界でも改行が二重にならないよう1対1で正規化
+             */
+            function extractPlainText(container) {
+                let result = '';
+
+                function walk(node) {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        result += node.nodeValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                        return;
+                    }
+                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                    const tag = node.tagName;
+                    if (tag === 'BR') {
+                        if (node.getAttribute('data-sentinel') === 'true') return;
+                        result += '\n';
+                        return;
+                    }
+
+                    const isBlock = BLOCK_TAGS.has(tag);
+                    if (isBlock && result.length > 0 && !result.endsWith('\n')) {
+                        result += '\n';
+                    }
+
+                    // ブラウザが作る空のブロック <div><br></div> を1改行にまとめる
+                    if (
+                        isBlock &&
+                        node.childNodes.length === 1 &&
+                        node.firstChild.nodeType === Node.ELEMENT_NODE &&
+                        node.firstChild.tagName === 'BR'
+                    ) {
+                        if (node.firstChild.getAttribute('data-sentinel') !== 'true') {
+                            result += '\n';
+                        }
+                        return;
+                    }
+
+                    for (let i = 0; i < node.childNodes.length; i++) {
+                        walk(node.childNodes[i]);
+                    }
+                }
+
+                for (let i = 0; i < container.childNodes.length; i++) {
+                    walk(container.childNodes[i]);
+                }
+
+                return result;
+            }
+
+            /**
+             * extractPlainText と完全に同じ走査ロジックで、指定DOM位置（node, offset）のテキストオフセットを算出
+             */
+            function getOffsetFromPoint(container, targetNode, targetOffset) {
+                let count = 0;
+                let found = false;
+
+                function walk(node) {
+                    if (found) return;
+
+                    if (node === targetNode) {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            const slice = node.nodeValue.slice(0, targetOffset);
+                            count += slice.replace(/\r\n/g, '\n').replace(/\r/g, '\n').length;
+                            found = true;
+                            return;
+                        }
+                        if (node.nodeType === Node.ELEMENT_NODE) {
+                            for (let i = 0; i < targetOffset && i < node.childNodes.length; i++) {
+                                walk(node.childNodes[i]);
+                                if (found) return;
+                            }
+                            found = true;
+                            return;
+                        }
+                    }
+
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        count += node.nodeValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n').length;
+                        return;
+                    }
+
+                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                    const tag = node.tagName;
+                    if (tag === 'BR') {
+                        if (node.getAttribute('data-sentinel') !== 'true') {
+                            count += 1;
+                        }
+                        return;
+                    }
+
+                    const isBlock = BLOCK_TAGS.has(tag);
+                    if (isBlock && count > 0) {
+                        count += 1;
+                    }
+
+                    for (let i = 0; i < node.childNodes.length; i++) {
+                        walk(node.childNodes[i]);
+                        if (found) return;
+                    }
+                }
+
+                walk(container);
+                return count;
+            }
+
+            // 現在の選択範囲（開始・終了オフセット）を取得
+            function getSelectionOffsets(container) {
+                const sel = window.getSelection();
+                if (!sel || sel.rangeCount === 0) return null;
+                const range = sel.getRangeAt(0);
+                if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) {
+                    return null;
+                }
+                const start = getOffsetFromPoint(container, range.startContainer, range.startOffset);
+                const end = range.collapsed
+                    ? start
+                    : getOffsetFromPoint(container, range.endContainer, range.endOffset);
+                return { start: Math.min(start, end), end: Math.max(start, end) };
+            }
+
+            // キャレット位置（先頭からの文字オフセット）を取得
+            function getCaretOffset(container) {
+                const offsets = getSelectionOffsets(container);
+                return offsets ? offsets.start : null;
+            }
+
+            // 保存した文字オフセットにキャレットを復元
+            function setCaretOffset(container, targetOffset) {
+                if (targetOffset === null || targetOffset === undefined) return;
+                const sel = window.getSelection();
+                if (!sel) return;
+
+                let currentOffset = 0;
+                const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+                let node = walker.nextNode();
+
+                while (node) {
+                    const len = node.nodeValue.length;
+                    if (currentOffset + len >= targetOffset) {
+                        const range = document.createRange();
+                        range.setStart(node, Math.max(0, targetOffset - currentOffset));
+                        range.collapse(true);
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                        return;
+                    }
+                    currentOffset += len;
+                    node = walker.nextNode();
+                }
+
+                // 末尾（sentinel <br> の直前）へ配置
+                const range = document.createRange();
+                const lastChild = container.lastChild;
+                if (lastChild && lastChild.nodeType === Node.ELEMENT_NODE && lastChild.getAttribute('data-sentinel') === 'true') {
+                    range.setStartBefore(lastChild);
+                } else {
+                    range.selectNodeContents(container);
+                    range.collapse(false);
+                }
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+
+            // =========================================================
+            // 語尾カテゴリ定義＆判定ロジック（長い一致優先＋自然な語境界抽出）
+            // =========================================================
+            function getCategoryLabel(catId, mergeDattaTa) {
+                const labels = {
+                    datta: '〜だった 系',
+                    ta: mergeDattaTa ? '〜た / 〜だった 系' : '〜た 系',
+                    noda: '〜のだ 系',
+                    darou: '〜だろう 系',
+                    teiru: '〜ている 系',
+                    nai_katta: '〜ない / 〜かった 系',
+                    dearu: '〜である / 〜だ 系',
+                    question: '〜か / 終助詞 系',
+                    ru: '〜る 系',
+                    verb_godan: '五段動詞（〜く/〜す 等）',
+                    adj: '〜い / 〜らしい 系',
+                    taigen: '体言止め・その他'
+                };
+                return labels[catId] || catId;
+            }
+
+            // 「い」で終わる名詞止め（形容詞やイ音便過去形「〜いだ」と誤爆させないための除外リスト）
+            const NOUN_ENDING_I_REGEX = /(?:匂い|思い|想い|願い|誓い|迷い|惑い|住まい|佇まい|振る舞い|振舞い|見舞い|仕舞い|手仕舞い|違い|間違い|勘違い|食い違い|行き違い|思い違い|すれ違い|出会い|出逢い|付き合い|争い|戦い|闘い|笑い|祝い|呪い|救い|報い|償い|問い|装い|扱い|使い|手伝い|気遣い|心遣い|言葉遣い|慣い|習い|狙い|語らい|ためらい|躊躇い|移ろい|潤い|勢い|酔い|類い|集い|憩い|度合い|色合い|風合い|気合い|釣り合い|折り合い|知り合い|見合い|具合|めまい|おしまい|しまい|くらい|ぐらい|におい|おもい|ねがい|ちかい|まよい|ちがい|ねらい|のろい|すくい|いきおい|たたずまい|ふるまい|すまい|さかい|つどい|たぐい)$/;
+
+            // ひらがな表記の形容詞判定
+            const HIRAGANA_ADJ_REGEX = /(?:いい|よい|すごい|ひどい|うまい|まずい|つらい|だるい|ゆるい|ぬるい|あまい|からい|にがい|すっぱい|しぶい|しょっぱい|あつい|さむい|すずしい|あたたかい|やわらかい|かたい|やわい|おもい|かるい|はやい|おそい|たかい|ひくい|ひろい|せまい|ふかい|あさい|とおい|ちかい|ながい|みじかい|おおきい|ちいさい|ふとい|ほそい|あかるい|くらい|しろい|くろい|あかい|あおい|きいろい|まるい|しかくい|ふるい|あたらしい|わかい|おさない|つよい|よわい|こわい|いたい|かゆい|ねむい|うれしい|かなしい|さびしい|さみしい|たのしい|くるしい|くやしい|はずかしい|うらやましい|なつかしい|やさしい|きびしい|はげしい|むずかしい|おかしい|あやしい|あぶない|きたない|うるさい|めずらしい|うつくしい|みにくい|すばらしい|おそろしい|おとなしい|あわただしい|いそがしい|すさまじい|おびただしい|はなはだしい|むなしい|はかない|せつない|やるせない|もったいない|くだらない|しょうがない|しかたない|たまらない|つまらない|ぎこちない|あどけない|そっけない|さりげない|なにげない|とんでもない|おおい|すくない|わるい|けわしい|まぶしい|まばゆい|くすぐったい|じれったい|もどかしい|わずらわしい|うっとうしい|すがすがしい|みずみずしい|なまなましい|たどたどしい|よそよそしい|なれなれしい|しらじらしい|わざとらしい)$/;
+
+            // 疑問の「か」ではなくナ形容詞語幹・名詞となる語（「滑らか」「穏やか」「柔らか」「暖か」等を網羅）
+            const NON_QUESTION_KA_REGEX = /(?:らか|やか|そか|のどか|あたたか|こまか|さだか|にわか|おろそか|おろか|ひそか|ほのか|かすか|わずか|はるか|たしか|しずか|あきらか|ゆたか|静か|微か|僅か|密か|豊か|愚か|遥か|明らか|確か|定か|俄か|暖か|温か|細か|疎か|誰か|何か|幾つか|いつか|どこか|どれか|ほか|外か|中か|下か|上か|前か|後か|奥か|隅か|端か)$/;
+
+            // 「まい」が名詞止め（住まい・佇まい等）であるケースを除外
+            const NON_DAROU_MAI_REGEX = /(?:[一-龥々]|す|たたず|ふる|おし|し|てじ|みせじ|あ|う)まい$/;
+
+            // 「〜て/でいる」の口語縮約「てる」ではなく通常の動詞（立てる・捨てる・当てる等）である語を除外
+            const NON_TEIRU_IRU_REGEX = /(?:用い|率い|強い|報い|老い|悔い|陥い)る$/;
+
+            // 数詞・形容詞連用形・副詞が五段動詞（〜つ / 〜く 等）に誤爆するのを防止
+            const NON_VERB_TSU_REGEX = /(?:一|二|三|四|五|六|七|八|九|幾|ひと|ふた|みっ|よっ|いつ|むっ|なな|やっ|ここの|いく)つ$/;
+            const NON_VERB_KU_REGEX = /(?:遠|近|多|早|速|遅|高|低|深|浅|広|狭|重|軽|強|弱|熱|暑|寒|暗|白|黒|赤|青|古|長|短|細|太|硬|固|堅|鋭|鈍|淡|濃|薄|厚|甘|辛|苦|痛|怖|恐|良|善|悪|無|丸|円|脆|儚|幼|拙|如|斯)く$/;
+            const NON_VERB_HIRA_GODAN_REGEX = /(?:ぼく|きみ|こと|もの|とき|ところ|わけ|はず|ため|うえ|した|まえ|うしろ|なか|そと|そば|わき|よこ|すみ|はし|おく|かげ|あと|さき|いま|すぐ|もう|まだ|ただ|まず|よく|ふと|そっと|じっと|きっと|ずっと|やっと|もっと|ちょっと|しく|すく|べく|ごとく|なく|かく)$/;
+
+            // ひらがな書きの撥音便過去形（「つかんだ」「たたんだ」等が「〜のだ」系に吸われるのを防止）
+            const HIRA_TA_NDA_REGEX = /(?:つか|たた|いた|えら|あそ|ころ|はこ|たの|つつ|ぬす|はさ|なや|うら|たくら|にら|ほほえ|あゆ|いど|むす|うか|さけ|およ|まな|よろこ|にじ|かす|しず|ゆる|うる|ふ|く|す|つ|う|よ|の|し|と|か)んだ$/;
+
+            /**
+             * 体言止め・その他に対して「語の途中で切れない自然なハイライト文字数」を計算する
+             */
+            function computeTaigenHighlightLen(trimmed) {
+                // 句読点・空白・括弧・ダッシュ等の直後から末尾までを最後の文節として切り出す
+                const chunkMatch = trimmed.match(/[^、，・―─…\s\u3000「」『』（）()【】［］\[\]]+$/);
+                const chunk = chunkMatch ? chunkMatch[0] : trimmed;
+                if (!chunk) return Math.min(trimmed.length, 2);
+
+                // 1. 末尾が漢字列（例：「濡れる音」→「音」、「降りしきる雨音」→「雨音」、「贋作」→「贋作」）
+                const kanjiTail = chunk.match(/[一-龥々]{1,6}$/);
+                if (kanjiTail) {
+                    return kanjiTail[0].length;
+                }
+
+                // 2. 末尾がカタカナ列（例：「ルーペ」「ビロード」）
+                const kataTail = chunk.match(/[ァ-ヶー]{1,8}$/);
+                if (kataTail) {
+                    return kataTail[0].length;
+                }
+
+                // 3. 漢字＋短い接尾辞・送り仮名（例：「年月の長さ」→「長さ」、「古い住まい」→「住まい」）
+                const kanjiOkuriTail = chunk.match(/[一-龥々]{1,3}[ぁ-ん]{1,2}$/);
+                if (kanjiOkuriTail) {
+                    return kanjiOkuriTail[0].length;
+                }
+
+                // 4. 英数字列
+                const alphaTail = chunk.match(/[a-zA-Z0-9ａ-ｚＡ-Ｚ０-９]+$/);
+                if (alphaTail) {
+                    return Math.min(alphaTail[0].length, 8);
+                }
+
+                // 5. ひらがなのみ：直近の助詞（のはがをにへでともや）の後ろで区切る
+                const afterParticle = chunk.match(/[のはがをにへでともや]([ぁ-ん]{1,5})$/);
+                if (afterParticle) {
+                    return afterParticle[1].length;
+                }
+
+                return Math.min(chunk.length, 4);
+            }
+
+            /**
+             * 文の本文（末尾の句点・感嘆符・疑問符を除いた文字列）から語尾カテゴリと自然なマッチ文字数を返す
+             */
+            function classifyEnding(bodyText, mergeDattaTa) {
+                const trimmed = bodyText.replace(/[\s\u3000]+$/, '');
+                if (!trimmed) return null;
+
+                // 1. datta（〜だった系）
+                const dattaMatch = trimmed.match(/(であった|だった)$/);
+                if (dattaMatch) {
+                    return {
+                        cat: mergeDattaTa ? 'ta' : 'datta',
+                        matchLen: dattaMatch[1].length
+                    };
+                }
+
+                // 2. noda（〜のだ系：撥音便の過去形「つかんだ」「温んだ」等を誤爆しない精密判定）
+                const nodaLong = trimmed.match(/(のである|なのだ|のだ)$/);
+                if (nodaLong) {
+                    return { cat: 'noda', matchLen: nodaLong[1].length };
+                }
+                if (trimmed.endsWith('んだ') && !HIRA_TA_NDA_REGEX.test(trimmed)) {
+                    // 連体形・助動詞・形容詞・五段動詞終止形に続く説明の「んだ」（例：するんだ、行くんだ、思うんだ、遠いんだ、なんだ）
+                    if (
+                        /(?:る|ない|たい|らしい|べき|はず|わけ|もの|こと|つもり|た|な)んだ$/.test(trimmed) ||
+                        /(?:いい|よい|しい|[一-龥々]い)んだ$/.test(trimmed) ||
+                        /[一-龥々][くぐすつぬぶむう]んだ$/.test(trimmed)
+                    ) {
+                        return { cat: 'noda', matchLen: 2 };
+                    }
+                }
+
+                // 3. darou（〜だろう系：「〜だったろう」「〜たろう」「〜のだろう」対応、「住まい」等の名詞止め除外）
+                const darouLong = trimmed.match(/(であったろう|だったろう|であろう|でしょう|のだろう|んだろう|だろう|たろう)$/);
+                if (darouLong) {
+                    return { cat: 'darou', matchLen: darouLong[1].length };
+                }
+                if (trimmed.endsWith('まい') && !NON_DAROU_MAI_REGEX.test(trimmed)) {
+                    const maiVerb = trimmed.match(/(?:ある|する|なる|いる|おる|できる|くる|いく|ゆく|られる|れる|せる|させる|[るくぐつぬぶむう])まい$/);
+                    if (maiVerb) {
+                        return { cat: 'darou', matchLen: 2 };
+                    }
+                }
+
+                // 4. teiru（〜ている系：「立てる・捨てる・当てる」や「用いる・報いる」等の通常動詞を除外）
+                const teiruMatch = trimmed.match(/(ている|でいる|ってる|んでる|いてる|してる)$/);
+                if (teiruMatch) {
+                    return { cat: 'teiru', matchLen: teiruMatch[1].length };
+                }
+                const teiruColloq = trimmed.match(/(?:見|来|寝|出|似|着)(てる)$/);
+                if (teiruColloq) {
+                    return { cat: 'teiru', matchLen: 2 };
+                }
+                if (trimmed.endsWith('いる') && !NON_TEIRU_IRU_REGEX.test(trimmed)) {
+                    if (/(?:^|[、，\s\u3000のはがをにへでともや])いる$/.test(trimmed)) {
+                        return { cat: 'teiru', matchLen: 2 };
+                    }
+                }
+
+                // 5. nai_katta（〜ない / 〜かった系）
+                const naiMatch = trimmed.match(/(なかった|かった|ない)$/);
+                if (naiMatch) {
+                    return { cat: 'nai_katta', matchLen: naiMatch[1].length };
+                }
+
+                // 6. ta（〜た系：〜ていた・〜でいた・撥音便「んだ」・イ音便「いだ」含む）
+                // ※「みたいだ」「くらいだ」「思いだ」「違いだ」等の名詞・助動詞＋「だ」は断定（dearu）へ流す
+                const taTeita = trimmed.match(/(ていた|でいた)$/);
+                if (taTeita) {
+                    return { cat: 'ta', matchLen: taTeita[1].length };
+                }
+                if (trimmed.endsWith('んだ')) {
+                    return { cat: 'ta', matchLen: 2 };
+                }
+                if (trimmed.endsWith('いだ')) {
+                    const beforeDa = trimmed.slice(0, -1);
+                    const isNounOrAuxDa =
+                        /(?:みたい|くらい|ぐらい)だ$/.test(trimmed) ||
+                        NOUN_ENDING_I_REGEX.test(beforeDa);
+                    if (!isNounOrAuxDa) {
+                        return { cat: 'ta', matchLen: 2 };
+                    }
+                }
+                const taMatch = trimmed.match(/(った|いた|した|た)$/);
+                if (taMatch) {
+                    return { cat: 'ta', matchLen: taMatch[1].length };
+                }
+
+                // 7. question（〜か / 終助詞系：「滑らか」「穏やか」「冷たさ」「明るさ」等の名詞・語幹を除外）
+                if (!NON_QUESTION_KA_REGEX.test(trimmed)) {
+                    const qLong = trimmed.match(/(だろうか|でしょうか|ものか|ことか|のか|ないか|たか|だか|るか|くか|すか|うか|つか|むか|ぶか|ぬか|ぐか|いか)$/);
+                    if (qLong) {
+                        return { cat: 'question', matchLen: qLong[1].length };
+                    }
+                    if (trimmed.endsWith('か') && /[ぁ-ん]か$/.test(trimmed)) {
+                        return { cat: 'question', matchLen: 1 };
+                    }
+                }
+                const finalParticleMain = trimmed.match(/(?:のだろう|だろう|のだ|んだ|ない|た|だ|る)(な|よ|ね|ぞ|ぜ|わ)$/);
+                if (finalParticleMain) {
+                    return { cat: 'question', matchLen: finalParticleMain[1].length };
+                }
+                const finalParticleSa = trimmed.match(/(?:のだろう|だろう|もの|こと|はず|わけ|ない)(さ)$/);
+                if (finalParticleSa) {
+                    return { cat: 'question', matchLen: 1 };
+                }
+
+                // 8. dearu（〜である / 〜だ系）
+                const dearuMatch = trimmed.match(/(である|ようだ|みたいだ|そうだ|はずだ|わけだ|ものだ|ことだ|くらいだ|ぐらいだ|だ)$/);
+                if (dearuMatch) {
+                    return { cat: 'dearu', matchLen: dearuMatch[1].length };
+                }
+
+                // 9. ru（〜る系：一段・ラ行五段・サ変・カ変終止形）
+                const ruMatch = trimmed.match(/(られる|れる|する|なる|ある|る)$/);
+                if (ruMatch) {
+                    return { cat: 'ru', matchLen: ruMatch[1].length };
+                }
+
+                // 10. adj（〜い / 〜らしい系：形容詞・推量 ※名詞止め「匂い・願い・住まい」等は除外）
+                const rashiiMatch = trimmed.match(/(らしい|みたい|っぽい|やすい|にくい|づらい|がたい|ほしい)$/);
+                if (rashiiMatch) {
+                    return { cat: 'adj', matchLen: rashiiMatch[1].length };
+                }
+                if (trimmed.endsWith('い') && !NOUN_ENDING_I_REGEX.test(trimmed)) {
+                    // 漢字＋しい（例：珍しい、美しい、恐ろしい、相応しい）
+                    const kanjiShii = trimmed.match(/([一-龥々]{1,2}[ぁ-ん]?しい)$/);
+                    if (kanjiShii) {
+                        return { cat: 'adj', matchLen: kanjiShii[1].length };
+                    }
+                    // 漢字＋送り仮名1文字＋い（例：冷たい、温かい、新しい）
+                    const kanjiOkuriI = trimmed.match(/([一-龥々][ぁ-ん]い)$/);
+                    if (kanjiOkuriI && !/[のはがをにへでともや]い$/.test(kanjiOkuriI[1])) {
+                        return { cat: 'adj', matchLen: kanjiOkuriI[1].length };
+                    }
+                    // 漢字1文字＋い（例：遠い、軽い、薄い、白い、早い、深い、重い）
+                    const kanjiSingleI = trimmed.match(/([一-龥々]い)$/);
+                    if (kanjiSingleI) {
+                        return { cat: 'adj', matchLen: 2 };
+                    }
+                    // ひらがな形容詞
+                    const hiraAdj = trimmed.match(HIRAGANA_ADJ_REGEX);
+                    if (hiraAdj) {
+                        return { cat: 'adj', matchLen: hiraAdj[0].length };
+                    }
+                }
+
+                // 11. verb_godan（五段動詞終止形：〜く/〜ぐ/〜す/〜つ/〜ぬ/〜ぶ/〜む/〜う）
+                // 補助動詞（〜ていく / 〜でいく / 〜てゆく / 〜ておく / 〜てしまう 等）
+                const auxGodan = trimmed.match(/(ていく|でいく|てゆく|でゆく|ておく|でおく|てしまう|でしまう)$/);
+                if (auxGodan) {
+                    return { cat: 'verb_godan', matchLen: auxGodan[1].length };
+                }
+                // 漢字語幹＋五段活用語尾（例：吐く、頷く、叩く、戻す、違う、突く、沈む、響く）
+                // ※数詞「一つ・幾つ」や形容詞連用形「遠く・近く・多く」等は除外
+                if (!NON_VERB_TSU_REGEX.test(trimmed) && !NON_VERB_KU_REGEX.test(trimmed)) {
+                    const kanjiGodan = trimmed.match(/([一-龥々][くぐすつぬぶむう])$/);
+                    if (kanjiGodan) {
+                        return { cat: 'verb_godan', matchLen: 2 };
+                    }
+                }
+                // 漢字＋送り仮名1文字＋五段活用語尾（例：向かう、漂う、佇む、戦う、従う、輝く、囁く、呟く、驚かす）
+                // ※形容詞連用形（〜しく / 〜たく / 〜なく / 〜らく）を除外
+                const kanjiOkuriGodan = trimmed.match(/([一-龥々][ぁ-ん][くぐすつぬぶむう])$/);
+                if (
+                    kanjiOkuriGodan &&
+                    !/[のはがをにへでともや][くぐすつぬぶむう]$/.test(kanjiOkuriGodan[1]) &&
+                    !/(?:しく|たく|なく|らく)$/.test(kanjiOkuriGodan[1])
+                ) {
+                    return { cat: 'verb_godan', matchLen: 3 };
+                }
+                // ひらがな五段動詞（非動詞の名詞・数詞・副詞を除外）
+                if (/[ぁ-ん][くぐすつぬぶむ]$/.test(trimmed) && !NON_VERB_TSU_REGEX.test(trimmed) && !NON_VERB_HIRA_GODAN_REGEX.test(trimmed)) {
+                    const hiraGodan = trimmed.match(/(?:[、，\s\u3000のはがをにへでともや]|^)([ぁ-ん]{2,5}[くぐすつぬぶむ])$/);
+                    if (hiraGodan && !/(?:しく|たく|なく|らく)$/.test(hiraGodan[1])) {
+                        return { cat: 'verb_godan', matchLen: hiraGodan[1].length };
+                    }
+                }
+                const hiraU = trimmed.match(/(しまう|おもう|ちがう|むかう|ただよう|わらう|ねがう|ちかう|うたがう|したがう|たたかう|うばう|すくう|ぬぐう|はらう|ならう|ひろう|まよう|かよう|うやまう|ふるう|あう|いう|かう|いく|ゆく|おく)$/);
+                if (hiraU) {
+                    return { cat: 'verb_godan', matchLen: hiraU[1].length };
+                }
+
+                // 12. taigen（体言止め・その他：自然な語境界でハイライト長を決定）
+                return {
+                    cat: 'taigen',
+                    matchLen: computeTaigenHighlightLen(trimmed)
+                };
+            }
+
+            // =========================================================
+            // カテゴリ別しきい値判定（「〜た」系のみ50%で危険に緩和）
+            // =========================================================
+            function getRankByPercent(cat, rawPercent) {
+                if (cat === 'ta') {
+                    if (rawPercent >= 50) return 'danger';
+                    if (rawPercent >= 35) return 'warn';
+                    if (rawPercent >= 20) return 'normal';
+                    return 'safe';
+                }
+                if (rawPercent >= 35) return 'danger';
+                if (rawPercent >= 20) return 'warn';
+                if (rawPercent >= 10) return 'normal';
+                return 'safe';
+            }
+
+            // 割合の表示文字列（1文以上かつ1%未満は素直に「1%未満」と表示）
+            function formatPercentText(count, rawPercent) {
+                if (count > 0 && rawPercent < 1) {
+                    return '1%未満';
+                }
+                return `${Math.round(rawPercent)}%`;
+            }
+
+            // =========================================================
+            // 免除キーの編集時引き継ぎ＆不要キー掃除（ガベージコレクション）
+            // =========================================================
+            function computeSentenceSimilarity(a, b) {
+                if (!a || !b) return 0;
+                if (a === b) return 1;
+                // 先頭共通長＋末尾共通長で軽量に類似度算出（長文でも超高速）
+                const maxLen = Math.max(a.length, b.length);
+                let prefix = 0;
+                const minLen = Math.min(a.length, b.length);
+                while (prefix < minLen && a[prefix] === b[prefix]) prefix++;
+
+                let suffix = 0;
+                while (suffix < minLen - prefix && a[a.length - 1 - suffix] === b[b.length - 1 - suffix]) suffix++;
+
+                return (prefix + suffix) / maxLen;
+            }
+
+            function reconcileExemptKeys(prevSentences, nextSentences, shouldPrune) {
+                const nextKeySet = new Set(nextSentences.map(s => s.exemptKey));
+
+                // 1. 既存の免除キーのうち、新しい本文にそのまま残っているものを確定
+                const matchedNextKeys = new Set();
+                const orphanKeys = [];
+
+                exemptKeys.forEach((key) => {
+                    if (nextKeySet.has(key)) {
+                        matchedNextKeys.add(key);
+                    } else {
+                        orphanKeys.push(key);
+                    }
+                });
+
+                // 2. 見つからなくなった免除キーについて、前回の文情報から編集後・ズレ後の文へ自動引き継ぎ
+                if (orphanKeys.length > 0 && prevSentences.length > 0 && nextSentences.length > 0) {
+                    const prevByKey = new Map();
+                    prevSentences.forEach(ps => prevByKey.set(ps.exemptKey, ps));
+
+                    orphanKeys.forEach((oldKey) => {
+                        const prevSent = prevByKey.get(oldKey);
+                        if (!prevSent) return;
+
+                        let bestCandidate = null;
+                        let bestScore = 0;
+
+                        for (let i = 0; i < nextSentences.length; i++) {
+                            const ns = nextSentences[i];
+                            if (matchedNextKeys.has(ns.exemptKey)) continue;
+
+                            const posDiff = Math.abs(ns.segStart - prevSent.segStart);
+                            // 同一文の出現番号ズレ（先の同一文が消えた等）
+                            if (ns.rawText === prevSent.rawText) {
+                                const score = 2.0 - Math.min(posDiff, 10000) / 10000;
+                                if (score > bestScore) {
+                                    bestScore = score;
+                                    bestCandidate = ns;
+                                }
+                                continue;
+                            }
+
+                            // 編集による微修正（位置が近く、文字列類似度が高く、かつ語尾カテゴリが同じ場合のみ引き継ぐ）
+                            if (posDiff <= 120 && ns.cat === prevSent.cat) {
+                                const sim = computeSentenceSimilarity(prevSent.rawText, ns.rawText);
+                                if (sim >= 0.55) {
+                                    const score = sim - posDiff / 1000;
+                                    if (score > bestScore) {
+                                        bestScore = score;
+                                        bestCandidate = ns;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (bestCandidate) {
+                            exemptKeys.delete(oldKey);
+                            exemptKeys.add(bestCandidate.exemptKey);
+                            matchedNextKeys.add(bestCandidate.exemptKey);
+                        }
+                    });
+                }
+
+                // 3. 完全に削除された文の古い免除キーを掃除（localStorageにゴミを残さない）
+                if (shouldPrune) {
+                    Array.from(exemptKeys).forEach((key) => {
+                        if (!nextKeySet.has(key)) {
+                            exemptKeys.delete(key);
+                        }
+                    });
+                }
+            }
+
+            // =========================================================
+            // 文字スキャン方式による地の文抽出＆解析（O(N) 1パス高速設計）
+            // =========================================================
+            function parseAndAnalyze(text, shouldPruneExempts = true) {
+                const mergeDattaTa = optMergeDattaTa.checked;
+                const useStreakPenalty = optStreakPenalty.checked;
+                const excludeTaigen = optExcludeTaigen.checked;
+
+                const openBrackets = { '「': '」', '『': '』', '（': '）', '(': ')' };
+                const closeBrackets = new Set(['」', '』', '）', ')']);
+                const endPunctRegex = /[。！？!?]/;
+                const meaningfulCharRegex = /[一-龥々ぁ-んァ-ヶーa-zA-Z0-9ａ-ｚＡ-Ｚ０-９]/;
+
+                const allSentences = []; // 体言止め除外前の全地の文（免除キー管理用）
+                let bracketDepth = 0;
+                let segStart = 0;
+                let i = 0;
+                const n = text.length;
+
+                while (i < n) {
+                    const ch = text[i];
+
+                    if (openBrackets[ch]) {
+                        bracketDepth++;
+                        i++;
+                        continue;
+                    }
+
+                    if (closeBrackets.has(ch)) {
+                        if (bracketDepth > 0) bracketDepth--;
+                        i++;
+                        continue;
+                    }
+
+                    if (bracketDepth === 0 && ch === '\n') {
+                        segStart = i + 1;
+                        i++;
+                        continue;
+                    }
+
+                    if (bracketDepth === 0 && endPunctRegex.test(ch)) {
+                        const punctStart = i;
+                        while (i < n && endPunctRegex.test(text[i])) {
+                            i++;
+                        }
+                        const punctEnd = i;
+
+                        const rawSentence = text.slice(segStart, punctEnd);
+                        const bodyPart = text.slice(segStart, punctStart);
+
+                        const bodyWithoutQuotes = bodyPart.replace(/「[^」]*」|『[^』]*』|（[^）]*）|\([^)]*\)/g, '');
+                        if (meaningfulCharRegex.test(bodyWithoutQuotes)) {
+                            const classification = classifyEnding(bodyPart, mergeDattaTa);
+                            if (classification) {
+                                const trailingSpacesMatch = bodyPart.match(/[\s\u3000]+$/);
+                                const trailingSpacesLen = trailingSpacesMatch ? trailingSpacesMatch[0].length : 0;
+                                const highlightStart = Math.max(segStart, punctStart - trailingSpacesLen - classification.matchLen);
+
+                                allSentences.push({
+                                    segStart,
+                                    highlightStart,
+                                    highlightEnd: punctEnd,
+                                    rawText: rawSentence.trim(),
+                                    cat: classification.cat,
+                                    isExempt: false,
+                                    isStreakDanger: false
+                                });
+                            }
+                        }
+
+                        segStart = punctEnd;
+                        continue;
+                    }
+
+                    i++;
+                }
+
+                // 全地の文に免除キーを付与
+                const occurrenceMap = new Map();
+                allSentences.forEach((s) => {
+                    const count = occurrenceMap.get(s.rawText) || 0;
+                    occurrenceMap.set(s.rawText, count + 1);
+                    s.exemptKey = `${s.rawText}__#${count}`;
+                });
+
+                // 編集時の免除引き継ぎ＆不要キーの自動掃除（全地の文ベースで行うため体言止め除外トグルでも消えない）
+                reconcileExemptKeys(lastAllSentences, allSentences, shouldPruneExempts);
+                lastAllSentences = allSentences.map(s => ({
+                    segStart: s.segStart,
+                    rawText: s.rawText,
+                    cat: s.cat,
+                    exemptKey: s.exemptKey
+                }));
+
+                // 体言止め除外オプション適用
+                const sentences = excludeTaigen
+                    ? allSentences.filter(s => s.cat !== 'taigen')
+                    : allSentences;
+
+                // 免除フラグ適用
+                let activeExemptCount = 0;
+                sentences.forEach((s) => {
+                    if (exemptKeys.has(s.exemptKey)) {
+                        s.isExempt = true;
+                        activeExemptCount++;
+                    }
+                });
+
+                // 3連続以上の同一カテゴリ判定（免除文で連続は途切れる）
+                let streakAlertGroups = 0;
+                if (useStreakPenalty) {
+                    let runStart = 0;
+                    while (runStart < sentences.length) {
+                        if (sentences[runStart].isExempt) {
+                            runStart++;
+                            continue;
+                        }
+                        const cat = sentences[runStart].cat;
+                        let runEnd = runStart + 1;
+                        while (
+                            runEnd < sentences.length &&
+                            !sentences[runEnd].isExempt &&
+                            sentences[runEnd].cat === cat
+                        ) {
+                            runEnd++;
+                        }
+                        if (runEnd - runStart >= 3) {
+                            streakAlertGroups++;
+                            for (let k = runStart; k < runEnd; k++) {
+                                sentences[k].isStreakDanger = true;
+                            }
+                        }
+                        runStart = runEnd;
+                    }
+                }
+
+                // カテゴリ別集計
+                const totalSentences = sentences.length;
+                const catCounts = new Map();
+                const catHasStreak = new Map();
+
+                sentences.forEach((s) => {
+                    if (!s.isExempt) {
+                        catCounts.set(s.cat, (catCounts.get(s.cat) || 0) + 1);
+                        if (s.isStreakDanger) {
+                            catHasStreak.set(s.cat, true);
+                        }
+                    }
+                });
+
+                // カテゴリごとの割合・ランク算出
+                const categoryStats = [];
+                const catRankMap = new Map();
+
+                catCounts.forEach((count, cat) => {
+                    const rawPercent = totalSentences > 0 ? (count / totalSentences) * 100 : 0;
+                    const percentText = formatPercentText(count, rawPercent);
+                    const hasStreak = catHasStreak.get(cat) || false;
+                    const rank = getRankByPercent(cat, rawPercent);
+
+                    catRankMap.set(cat, { rank, rawPercent, percentText, hasStreak });
+                    categoryStats.push({
+                        cat,
+                        label: getCategoryLabel(cat, mergeDattaTa),
+                        count,
+                        rawPercent,
+                        percentText,
+                        rank,
+                        hasStreak
+                    });
+                });
+
+                // 危険度・出現率が高い順に自動ソート
+                const rankWeight = { danger: 3, warn: 2, normal: 1, safe: 0 };
+                categoryStats.sort((a, b) => {
+                    if (b.rawPercent !== a.rawPercent) return b.rawPercent - a.rawPercent;
+                    if (rankWeight[b.rank] !== rankWeight[a.rank]) return rankWeight[b.rank] - rankWeight[a.rank];
+                    return b.count - a.count;
+                });
+
+                // =========================================================
+                // 「この部分に問題点多いねえ！？枠」（密集エリア）の検出（1パスO(N)）
+                // 条件a) 危険(赤：割合危険または3連続アラート)の非免除文が2文以上連続する塊
+                // 条件b) 同一段落に地の文3文以上あり、危険(赤)を含みつつ赤+黄が50%以上
+                // =========================================================
+                const getSentenceSeverity = (s) => {
+                    if (s.isExempt) return 0;
+                    if (s.isStreakDanger) return 2; // 赤
+                    const info = catRankMap.get(s.cat);
+                    if (!info) return 0;
+                    if (info.rank === 'danger') return 2; // 赤
+                    if (info.rank === 'warn') return 1; // 黄
+                    return 0;
+                };
+
+                // 段落（行）の範囲を算出
+                const lineRanges = [];
+                let linePos = 0;
+                const splitLines = text.split('\n');
+                for (let li = 0; li < splitLines.length; li++) {
+                    const start = linePos;
+                    const end = start + splitLines[li].length;
+                    lineRanges.push({ start, end, sentences: [] });
+                    linePos = end + 1;
+                }
+
+                // 各文を所属段落に1パスで割り当て
+                let linePtr = 0;
+                sentences.forEach((s, idx) => {
+                    s._idx = idx;
+                    s._sev = getSentenceSeverity(s);
+                    while (linePtr < lineRanges.length - 1 && s.segStart > lineRanges[linePtr].end) {
+                        linePtr++;
+                    }
+                    s._lineIdx = linePtr;
+                    lineRanges[linePtr].sentences.push(s);
+                });
+
+                const denseRawRanges = [];
+
+                // 条件a) 危険(赤)の非免除文が2文以上連続する塊
+                let dRunStart = 0;
+                while (dRunStart < sentences.length) {
+                    if (sentences[dRunStart]._sev < 2) {
+                        dRunStart++;
+                        continue;
+                    }
+                    let dRunEnd = dRunStart + 1;
+                    while (dRunEnd < sentences.length && sentences[dRunEnd]._sev >= 2) {
+                        dRunEnd++;
+                    }
+                    if (dRunEnd - dRunStart >= 2) {
+                        const byLine = new Map();
+                        for (let k = dRunStart; k < dRunEnd; k++) {
+                            const s = sentences[k];
+                            const li = s._lineIdx;
+                            if (!byLine.has(li)) {
+                                byLine.set(li, { start: s.segStart, end: s.highlightEnd, lineIdx: li });
+                            } else {
+                                byLine.get(li).end = s.highlightEnd;
+                            }
+                        }
+                        byLine.forEach((r) => denseRawRanges.push(r));
+                    }
+                    dRunStart = dRunEnd;
+                }
+
+                // 条件b) 同一段落に地の文3文以上、赤を1文以上含み、かつ赤+黄が50%以上
+                lineRanges.forEach((lr, li) => {
+                    if (lr.sentences.length >= 3) {
+                        let redCount = 0;
+                        let redOrWarnCount = 0;
+                        for (let k = 0; k < lr.sentences.length; k++) {
+                            if (lr.sentences[k]._sev >= 2) redCount++;
+                            if (lr.sentences[k]._sev >= 1) redOrWarnCount++;
+                        }
+                        if (redCount >= 1 && redOrWarnCount / lr.sentences.length >= 0.5) {
+                            const firstS = lr.sentences[0];
+                            const lastS = lr.sentences[lr.sentences.length - 1];
+                            denseRawRanges.push({
+                                start: firstS.segStart,
+                                end: lastS.highlightEnd,
+                                lineIdx: li
+                            });
+                        }
+                    }
+                });
+
+                // 重複・隣接する区間をマージ
+                denseRawRanges.sort((a, b) => a.start - b.start || a.end - b.end);
+                const denseZones = [];
+                for (const r of denseRawRanges) {
+                    if (denseZones.length === 0) {
+                        denseZones.push({ start: r.start, end: r.end, lineIdx: r.lineIdx });
+                    } else {
+                        const last = denseZones[denseZones.length - 1];
+                        if (r.lineIdx === last.lineIdx && r.start <= last.end) {
+                            last.end = Math.max(last.end, r.end);
+                        } else {
+                            denseZones.push({ start: r.start, end: r.end, lineIdx: r.lineIdx });
+                        }
+                    }
+                }
+
+                return {
+                    sentences,
+                    totalSentences,
+                    activeExemptCount,
+                    streakAlertGroups,
+                    categoryStats,
+                    catRankMap,
+                    denseZones
+                };
+            }
+
+            // =========================================================
+            // 安全なHTML生成（1パス O(N) で長文でも高速）
+            // =========================================================
+            function buildHighlightedHTML(text, analysis) {
+                const { sentences, catRankMap, denseZones } = analysis;
+                if (!text) return '';
+
+                const mergeDattaTa = optMergeDattaTa.checked;
+                let sentPtr = 0;
+
+                function renderSegmentWithMarks(rangeStart, rangeEnd) {
+                    const parts = [];
+                    let cur = rangeStart;
+
+                    while (sentPtr < sentences.length && sentences[sentPtr].highlightEnd <= rangeStart) {
+                        sentPtr++;
+                    }
+
+                    let idx = sentPtr;
+                    while (idx < sentences.length && sentences[idx].highlightStart < rangeEnd) {
+                        const s = sentences[idx];
+                        const hStart = Math.max(rangeStart, s.highlightStart);
+                        const hEnd = Math.min(rangeEnd, s.highlightEnd);
+
+                        if (hStart > cur) {
+                            parts.push(escapeHTML(text.slice(cur, hStart)));
+                        }
+
+                        const targetText = escapeHTML(text.slice(hStart, hEnd));
+                        const catInfo = catRankMap.get(s.cat) || { rank: 'safe', percentText: '0%' };
+                        const catLabel = getCategoryLabel(s.cat, mergeDattaTa);
+
+                        let hlClass = '';
+                        let titleText = '';
+
+                        if (activeFilter && activeFilter !== s.cat) {
+                            hlClass = 'hl-hidden';
+                            titleText = '';
+                        } else if (s.isExempt) {
+                            hlClass = 'hl-exempt';
+                            titleText = '免除中：ダブルクリックで解除';
+                        } else if (s.isStreakDanger) {
+                            hlClass = 'hl-danger';
+                            titleText = `3連続以上！（${catLabel}）ダブルクリックで免除`;
+                        } else if (catInfo.rank === 'danger') {
+                            hlClass = 'hl-danger';
+                            titleText = `危険 ${catInfo.percentText}（${catLabel}）ダブルクリックで免除`;
+                        } else if (catInfo.rank === 'warn') {
+                            hlClass = 'hl-warn';
+                            titleText = `注意 ${catInfo.percentText}（${catLabel}）ダブルクリックで免除`;
+                        } else if (catInfo.rank === 'normal') {
+                            hlClass = 'hl-normal';
+                            titleText = `通常 ${catInfo.percentText}（${catLabel}）ダブルクリックで免除`;
+                        } else {
+                            hlClass = (activeFilter === s.cat) ? 'hl-safe-filtered' : 'hl-safe';
+                            titleText = `問題なし ${catInfo.percentText}（${catLabel}）ダブルクリックで免除`;
+                        }
+
+                        parts.push(
+                            `<span class="ending-mark ${hlClass}" data-exempt-key="${escapeHTML(s.exemptKey)}" data-cat="${s.cat}" title="${escapeHTML(titleText)}">${targetText}</span>`
+                        );
+                        cur = hEnd;
+
+                        if (s.highlightEnd <= rangeEnd) {
+                            idx++;
+                            sentPtr = idx;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (cur < rangeEnd) {
+                        parts.push(escapeHTML(text.slice(cur, rangeEnd)));
+                    }
+                    return parts.join('');
+                }
+
+                const htmlParts = [];
+                let cursor = 0;
+
+                denseZones.forEach((zone, zIdx) => {
+                    if (zone.start > cursor) {
+                        htmlParts.push(renderSegmentWithMarks(cursor, zone.start));
+                    }
+                    const innerHTML = renderSegmentWithMarks(zone.start, zone.end);
+                    htmlParts.push(`<span class="dense-zone" data-zone-idx="${zIdx}">${innerHTML}</span>`);
+                    cursor = zone.end;
+                });
+
+                if (cursor < text.length) {
+                    htmlParts.push(renderSegmentWithMarks(cursor, text.length));
+                }
+
+                // 末尾が \n で終わる場合のみ、次行へカーソルを置けるよう sentinel <br> を1つだけ付与
+                if (text.endsWith('\n')) {
+                    htmlParts.push('<br data-sentinel="true">');
+                }
+
+                return htmlParts.join('');
+            }
+
+            // =========================================================
+            // 軽量カウンター即時更新（長文デバウンス中の表示用）
+            // =========================================================
+            function updateCharCounterOnly(text) {
+                const totalChars = text.length;
+                const noSpaceChars = text.replace(/[\s\u3000\xA0]/g, '').length;
+                const lineCount = text === '' ? 0 : text.split('\n').length;
+                charCounter.children[0].textContent = `文字数(全): ${totalChars.toLocaleString()}`;
+                charCounter.children[1].textContent = `文字数(除): ${noSpaceChars.toLocaleString()}`;
+                charCounter.children[2].textContent = `行数: ${lineCount.toLocaleString()}`;
+
+                // 本文が既に入力されている場合は誤爆防止のためサンプル例文ボタンを無効化
+                sampleBtn.disabled = (totalChars > 0);
+                sampleBtn.title = totalChars > 0
+                    ? '本文が入力されているため無効です（クリアすると押せます）'
+                    : '動作確認用のサンプル例文を入力します';
+            }
+
+            // =========================================================
+            // 左パネル（診断・ゲージ）およびカウンターの描画
+            // =========================================================
+            function renderDiagnosis(text, analysis) {
+                const { totalSentences, activeExemptCount, streakAlertGroups, categoryStats, denseZones } = analysis;
+
+                // 文字数カウンター＆サンプルボタン状態更新
+                updateCharCounterOnly(text);
+
+                // 統計サマリー＆免除リセットボタン更新
+                statSentences.textContent = totalSentences;
+                statStreaks.textContent = streakAlertGroups;
+                statExempt.textContent = activeExemptCount;
+                exemptCountBadge.textContent = activeExemptCount;
+                resetExemptBtn.disabled = (activeExemptCount === 0);
+
+                // 密集エリアジャンプボタン更新
+                const denseCount = denseZones.length;
+                jumpDenseText.textContent = `⚠ 問題点多いねえ！？エリア：${denseCount}箇所`;
+                jumpDenseBtn.disabled = (denseCount === 0);
+                if (denseCount === 0) {
+                    lastDenseJumpIndex = -1;
+                }
+
+                // ステータスバナー判定
+                const dangerCount = categoryStats.filter(c => c.rank === 'danger').length;
+                const warnCount = categoryStats.filter(c => c.rank === 'warn').length;
+
+                statusBanner.className = 'status-banner';
+                if (totalSentences < 3) {
+                    statusBanner.textContent = '文章を入力してください（3文以上で診断）';
+                } else if (dangerCount === 0 && warnCount === 0 && streakAlertGroups === 0) {
+                    statusBanner.classList.add('status-yoshi');
+                    statusBanner.innerHTML = `<span class="yoshi-stamp">👉 ヨシ！</span><span class="yoshi-sub">語尾のバランス良好です！</span>`;
+                } else if (dangerCount > 0 || streakAlertGroups > 0) {
+                    statusBanner.classList.add('status-danger');
+                    statusBanner.textContent = `⚠ 偏りあり（危険：${dangerCount}種 / 連続アラート：${streakAlertGroups}箇所）`;
+                } else {
+                    statusBanner.classList.add('status-warn');
+                    statusBanner.textContent = `⚡ やや偏りあり（注意：${warnCount}種）`;
+                }
+
+                // フィルタバナー更新
+                if (activeFilter) {
+                    filterBanner.classList.add('active');
+                    filterBannerText.textContent = `絞り込み中：${getCategoryLabel(activeFilter, optMergeDattaTa.checked)}`;
+                } else {
+                    filterBanner.classList.remove('active');
+                }
+
+                // ゲージ一覧描画
+                if (categoryStats.length === 0) {
+                    gaugeList.innerHTML = '<div class="gauge-empty">地の文が入力されるとゲージが表示されます</div>';
+                    return;
+                }
+
+                const rankTextMap = {
+                    danger: '危険',
+                    warn: '注意',
+                    normal: '通常',
+                    safe: '問題なし'
+                };
+
+                gaugeList.innerHTML = categoryStats.map((item) => {
+                    const isFiltered = activeFilter === item.cat;
+                    const isDimmed = activeFilter && activeFilter !== item.cat;
+                    const itemClass = `gauge-item${isFiltered ? ' is-filtered' : ''}${isDimmed ? ' is-dimmed' : ''}`;
+                    // 1%未満でもバーが完全に見えなくならないよう最小2%表示
+                    const barWidth = item.count > 0 ? Math.max(2, Math.min(100, item.rawPercent)) : 0;
+                    const streakMark = item.hasStreak ? ' 🔥連続' : '';
+
+                    return `
+                        <div class="${itemClass}" data-filter-cat="${item.cat}" title="クリックで本文中の「${escapeHTML(item.label)}」だけを絞り込み">
+                            <div class="gauge-top">
+                                <span class="gauge-label">${escapeHTML(item.label)}${streakMark}</span>
+                                <span class="gauge-meta">
+                                    <span>${item.count}文 (${item.percentText})</span>
+                                    <span class="rank-badge rank-${item.rank}">${rankTextMap[item.rank]}</span>
+                                </span>
+                            </div>
+                            <div class="gauge-bar-track">
+                                <div class="gauge-bar-fill fill-${item.rank}" style="width: ${barWidth}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // =========================================================
+            // メイン更新フロー（キャレット保護付き）
+            // =========================================================
+            function analyzeAndRender(
+                preserveCaret = true,
+                forcedCaretOffset = null,
+                forcedText = null,
+                shouldSave = true,
+                shouldPruneExempts = true
+            ) {
+                const text = forcedText !== null ? forcedText : extractPlainText(editor);
+                const caretOffset = forcedCaretOffset !== null
+                    ? forcedCaretOffset
+                    : (preserveCaret ? getCaretOffset(editor) : null);
+
+                const analysis = parseAndAnalyze(text, shouldPruneExempts);
+                const newHTML = buildHighlightedHTML(text, analysis);
+
+                if (editor.innerHTML !== newHTML) {
+                    editor.innerHTML = newHTML;
+                    if ((preserveCaret || forcedCaretOffset !== null) && caretOffset !== null) {
+                        setCaretOffset(editor, caretOffset);
+                    }
+                } else if (forcedCaretOffset !== null) {
+                    setCaretOffset(editor, forcedCaretOffset);
+                }
+
+                renderDiagnosis(text, analysis);
+                if (shouldSave) {
+                    saveToLocalStorage(text);
+                }
+            }
+
+            // 長文入力時の適応型デバウンススケジューラ
+            function scheduleInputAnalysis(text) {
+                clearTimeout(inputDebounceTimer);
+                updateCharCounterOnly(text);
+
+                const len = text.length;
+                const delay = len < 3000 ? 0 : (len < 15000 ? 120 : 250);
+
+                if (delay === 0) {
+                    analyzeAndRender(true, null, text, true, true);
+                } else {
+                    inputDebounceTimer = setTimeout(() => {
+                        inputDebounceTimer = null;
+                        if (!isComposing) {
+                            analyzeAndRender(true, null, null, true, true);
+                        }
+                    }, delay);
+                }
+            }
+
+            // =========================================================
+            // イベントリスナー登録
+            // =========================================================
+
+            // 日本語IME変換保護
+            editor.addEventListener('compositionstart', () => {
+                isComposing = true;
+            });
+
+            editor.addEventListener('compositionend', () => {
+                isComposing = false;
+                const text = extractPlainText(editor);
+                recordStateChange(text, false);
+                scheduleInputAnalysis(text);
+            });
+
+            editor.addEventListener('input', () => {
+                if (isComposing) return;
+                const text = extractPlainText(editor);
+                recordStateChange(text, false);
+                scheduleInputAnalysis(text);
+            });
+
+            // Enterキー押下時：ブラウザによる <div><br></div> 生成を阻止し、純粋な \n を1文字挿入
+            editor.addEventListener('keydown', (e) => {
+                if (!isComposing && e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(inputDebounceTimer);
+                    inputDebounceTimer = null;
+                    const text = extractPlainText(editor);
+                    const sel = getSelectionOffsets(editor);
+                    const start = sel ? sel.start : text.length;
+                    const end = sel ? sel.end : text.length;
+                    const nextText = text.slice(0, start) + '\n' + text.slice(end);
+                    recordStateChange(nextText, false);
+                    analyzeAndRender(true, start + 1, nextText, true, true);
+                }
+            });
+
+            // ペースト時：プレーンテキストのみ取得・改行正規化し、現在のオフセットへ直接挿入
+            editor.addEventListener('paste', (e) => {
+                e.preventDefault();
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                const cb = e.clipboardData || window.clipboardData;
+                const rawPlain = cb ? (cb.getData('text/plain') || '') : '';
+                const plain = rawPlain.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                const text = extractPlainText(editor);
+                const sel = getSelectionOffsets(editor);
+                const start = sel ? sel.start : text.length;
+                const end = sel ? sel.end : text.length;
+                const nextText = text.slice(0, start) + plain + text.slice(end);
+                recordStateChange(nextText, true);
+                analyzeAndRender(true, start + plain.length, nextText, true, true);
+            });
+
+            // 「これわざとなので通してくださーい！」（語尾のダブルクリックで免除トグル）
+            // ※通常クリックはカーソル配置・編集を邪魔しない
+            editor.addEventListener('dblclick', (e) => {
+                const mark = e.target.closest('.ending-mark');
+                if (!mark) return;
+                if (mark.classList.contains('hl-hidden')) return;
+
+                e.preventDefault();
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount > 0) {
+                    sel.collapseToEnd();
+                }
+
+                const key = mark.getAttribute('data-exempt-key');
+                if (!key) return;
+
+                if (exemptKeys.has(key)) {
+                    exemptKeys.delete(key);
+                    showToast('免除を解除しました');
+                } else {
+                    exemptKeys.add(key);
+                    showToast('「わざと（免除）」に設定しました');
+                }
+                recordStateChange(extractPlainText(editor), true);
+                analyzeAndRender(false, null, null, true, false);
+            });
+
+            // 密集エリアへ順番にジャンプ＆フラッシュ
+            jumpDenseBtn.addEventListener('click', () => {
+                const zones = editor.querySelectorAll('.dense-zone');
+                if (zones.length === 0) return;
+
+                lastDenseJumpIndex = (lastDenseJumpIndex + 1) % zones.length;
+                const target = zones[lastDenseJumpIndex];
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                target.classList.remove('dense-zone-flash');
+                void target.offsetWidth;
+                target.classList.add('dense-zone-flash');
+            });
+
+            // 小さめ「↩ 1つ戻す（Undo）」ボタン
+            undoBtn.addEventListener('click', () => {
+                if (historyStack.length === 0) return;
+                clearTimeout(typingHistoryTimer);
+                typingHistoryTimer = null;
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+
+                const prev = historyStack.pop();
+                exemptKeys.clear();
+                prev.exempts.forEach(k => exemptKeys.add(k));
+                currentSnapshot = { text: prev.text, exempts: [...prev.exempts] };
+
+                updateUndoButtonState();
+                analyzeAndRender(false, null, prev.text, true, false);
+                showToast('1つ前の状態に戻しました');
+            });
+
+            // 左パネル：ゲージクリックで絞り込みフィルタをトグル
+            gaugeList.addEventListener('click', (e) => {
+                const item = e.target.closest('.gauge-item');
+                if (!item) return;
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                const cat = item.getAttribute('data-filter-cat');
+                activeFilter = (activeFilter === cat) ? null : cat;
+                analyzeAndRender(false, null, null, false, false);
+            });
+
+            // フィルタバナー押下で解除
+            filterBanner.addEventListener('click', () => {
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                activeFilter = null;
+                analyzeAndRender(false, null, null, false, false);
+            });
+
+            // 免除リセットボタン
+            resetExemptBtn.addEventListener('click', () => {
+                if (exemptKeys.size === 0) return;
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                exemptKeys.clear();
+                recordStateChange(extractPlainText(editor), true);
+                showToast('すべての免除（通行手形）をリセットしました');
+                analyzeAndRender(false, null, null, true, false);
+            });
+
+            // サンプル例文ボタン
+            sampleBtn.addEventListener('click', () => {
+                if (extractPlainText(editor).length > 0) return;
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                const sampleText = [
+                    '　雨の降る夜だった。男は古びたアパートの階段を上った。足音がやけに大きく響いた。手の中の鍵は冷たかった。',
+                    '「誰かいるのか？」',
+                    '　返事はない。廊下の奥には暗い影が伸びている。きっと気のせいだろう。そう思いたかったのだ。',
+                    '　ドアノブに手をかける。静寂。降りしきる雨音。男は深く息を吸い込んだ。'
+                ].join('\n');
+
+                exemptKeys.clear();
+                activeFilter = null;
+                recordStateChange(sampleText, true);
+                analyzeAndRender(false, null, sampleText, true, true);
+                showToast('サンプル例文を読み込みました');
+            });
+
+            // 全文コピーボタン（Clipboard API＋execCommandフォールバック）
+            copyBtn.addEventListener('click', () => {
+                const text = extractPlainText(editor);
+                if (!text) {
+                    showToast('コピーする文章がありません');
+                    return;
+                }
+
+                const onCopySuccess = () => {
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'コピーしました！';
+                    copyBtn.style.backgroundColor = 'var(--highlight-green)';
+                    copyBtn.style.color = '#3e3a35';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                        copyBtn.style.backgroundColor = '';
+                        copyBtn.style.color = '';
+                    }, 2000);
+                };
+
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.top = '0';
+                    ta.style.left = '-9999px';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        const ok = document.execCommand('copy');
+                        if (ok) onCopySuccess();
+                        else showToast('コピーに失敗しました');
+                    } catch (err) {
+                        showToast('コピーに失敗しました');
+                    }
+                    document.body.removeChild(ta);
+                };
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(onCopySuccess).catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
+            });
+
+            // クリアボタン（カスタム確認モーダル）
+            clearBtn.addEventListener('click', () => {
+                if (!extractPlainText(editor)) return;
+                confirmModal.classList.add('open');
+            });
+
+            confirmCancelBtn.addEventListener('click', () => {
+                confirmModal.classList.remove('open');
+            });
+
+            confirmModal.addEventListener('click', (e) => {
+                if (e.target === confirmModal) {
+                    confirmModal.classList.remove('open');
+                }
+            });
+
+            confirmOkBtn.addEventListener('click', () => {
+                confirmModal.classList.remove('open');
+                clearTimeout(inputDebounceTimer);
+                inputDebounceTimer = null;
+                exemptKeys.clear();
+                activeFilter = null;
+                lastAllSentences = [];
+                recordStateChange('', true);
+                editor.innerHTML = '';
+                clearLocalStorageData();
+                analyzeAndRender(false, null, '', false, true);
+                showToast('本文と保存データをクリアしました');
+            });
+
+            // テキストダウンロードボタン（冒頭15文字自動命名＋フォールバック）
+            downloadBtn.addEventListener('click', () => {
+                const text = extractPlainText(editor);
+                if (!text) {
+                    showToast('ダウンロードする文章がありません');
+                    return;
+                }
+
+                const firstLine = text.split('\n').find(line => line.trim() !== '') || '';
+                const sanitizedTitle = firstLine
+                    .trim()
+                    .slice(0, 15)
+                    .replace(/[\\/:*?"<>|\s\u3000]/g, '');
+
+                let filename = '';
+                if (sanitizedTitle) {
+                    filename = `${sanitizedTitle}.txt`;
+                } else {
+                    const now = new Date();
+                    const pad = (n) => String(n).padStart(2, '0');
+                    const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+                    filename = `tadome_${dateStr}.txt`;
+                }
+
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // =========================================================
+            // 起動時：LocalStorageから本文＆免除状態を復元（古いゴミキーも自動掃除）
+            // =========================================================
+            let initialText = '';
+            try {
+                const savedText = localStorage.getItem(STORAGE_KEY_TEXT);
+                if (savedText !== null) {
+                    initialText = savedText;
+                }
+                const savedExempts = localStorage.getItem(STORAGE_KEY_EXEMPTS);
+                if (savedExempts) {
+                    const parsed = JSON.parse(savedExempts);
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(k => exemptKeys.add(k));
+                    }
+                }
+            } catch (e) {}
+
+            const initialExemptCount = exemptKeys.size;
+            analyzeAndRender(false, null, initialText, false, true);
+            if (exemptKeys.size !== initialExemptCount) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_EXEMPTS, JSON.stringify(Array.from(exemptKeys)));
+                } catch (e) {}
+            }
+
+            currentSnapshot = {
+                text: initialText,
+                exempts: Array.from(exemptKeys).sort()
+            };
+            updateUndoButtonState();
+        });
+    </script>
+</body>
+</html>
