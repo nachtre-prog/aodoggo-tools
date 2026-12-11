@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Re:port — Web Tools &amp; Apps</title>
+  <style>
+    :root {
+      --bg-base: #F2F3F5;
+      --bg-card: #FFFFFF;
+      --bg-tool-preview: #F9F6F0;
+      --text-main: #1E293B;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+      --accent-enji: #9E3B33;
+      --accent-enji-hover: #822E27;
+      --accent-blue: #2B4C7E;
+      --accent-gold: #B08D57;
+      --border-light: #E2E8F0;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Times New Roman", serif;
+      letter-spacing: 0.04em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid rgba(176, 141, 87, 0.35);
+      background-color: rgba(242, 243, 245, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+
+    .site-logo {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-logo::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent-enji);
+      transform: rotate(45deg);
+      border: 1px solid var(--accent-gold);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 26px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      align-items: center;
+    }
+
+    nav a {
+      position: relative;
+      padding-bottom: 4px;
+      color: var(--text-sub);
+    }
+
+    nav a:hover {
+      color: var(--accent-enji);
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1.5px;
+      background-color: var(--accent-enji);
+      transition: width 0.25s ease;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    /* Hero Section (Tools-only compact header) */
+    .hero {
+      padding: 52px 0 44px;
+      border-bottom: 1px solid rgba(176, 141, 87, 0.3);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--accent-blue);
+      background-color: rgba(43, 76, 126, 0.08);
+      border: 1px solid rgba(43, 76, 126, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: 2.05rem;
+      line-height: 1.38;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .hero-title span {
+      color: var(--accent-enji);
+    }
+
+    .hero-desc {
+      color: var(--text-sub);
+      font-size: 0.96rem;
+      margin-bottom: 24px;
+      max-width: 640px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 22px;
+      font-size: 0.92rem;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-enji);
+      color: #FFFFFF;
+      border-color: var(--accent-enji);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-enji-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(176, 141, 87, 0.08);
+    }
+
+    .btn-sm {
+      padding: 7px 16px;
+      font-size: 0.85rem;
+    }
+
+    /* Sections */
+    section.content-section {
+      padding: 52px 0 20px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(176, 141, 87, 0.45);
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .en {
+      font-size: 0.82rem;
+      color: var(--accent-enji);
+      font-family: sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* 3-item grid line */
+    .cards-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    /* Tool Card (4:3 Thumbnail with Title-Only in Kinari+Enji Square Box) */
+    .tool-card {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(176, 141, 87, 0.65);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(30, 41, 59, 0.1);
+    }
+
+    .tool-thumb-43 {
+      display: flex;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: var(--bg-tool-preview);
+      border-bottom: 1px solid rgba(176, 141, 87, 0.35);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tool-square-box {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFDF9;
+      border: 2px solid #B56C60;
+      box-shadow: inset 0 0 0 1px rgba(181, 108, 96, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      pointer-events: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tool-thumb-43:hover .tool-square-box {
+      background-color: #FBF5EC;
+      border-color: var(--accent-enji);
+    }
+
+    .tool-square-title {
+      font-family: "Yu Mincho", serif;
+      font-size: 1.02rem;
+      font-weight: bold;
+      color: #3E3A35;
+      line-height: 1.45;
+      transition: color 0.2s ease;
+    }
+
+    .tool-thumb-43:hover .tool-square-title {
+      color: var(--accent-enji);
+    }
+
+    .tool-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .tool-desc-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .tool-desc-title a {
+      display: block;
+    }
+
+    .tool-desc-title a:hover {
+      color: var(--accent-enji);
+      text-decoration: underline;
+    }
+
+    .tool-desc {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tool-open-btn {
+      align-self: flex-start;
+    }
+
+    /* About Box */
+    .about-box {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(176, 141, 87, 0.55);
+      border-radius: 6px;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .about-col h3 {
+      font-size: 1.05rem;
+      color: var(--accent-enji);
+      margin-bottom: 8px;
+      border-left: 3px solid var(--accent-gold);
+      padding-left: 10px;
+    }
+
+    .about-col p, .about-col li {
+      font-size: 0.89rem;
+      color: var(--text-sub);
+    }
+
+    .about-col ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    /* Footer */
+    footer {
+      background-color: #E8EAEE;
+      border-top: 1px solid rgba(176, 141, 87, 0.45);
+      padding: 28px 0;
+      margin-top: 56px;
+      color: var(--text-sub);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav a {
+      color: var(--text-sub);
+    }
+
+    .footer-nav a:hover {
+      color: var(--accent-enji);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 860px) {
+      .cards-3col,
+      .grid-3x2 {
+        grid-template-columns: 1fr;
+      }
+      .about-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 600px) and (max-width: 860px) {
+      .cards-3col,
+      .grid-3x2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="site-logo serif">Re:port</a>
+      <nav>
+        <ul>
+          <li><a href="#tools">ツール一覧</a></li>
+          <li><a href="#about">利用について</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section (Tools Focus) -->
+    <section class="hero">
+      <div class="hero-badge">Browser-Based Web Tools &amp; Apps</div>
+      <h1 class="hero-title">創作や日々の観察を助ける、<br><span>ブラウザ完結型</span>のWebツール集。</h1>
+      <p class="hero-desc">
+        インストール不要・ブラウザ上でそのまま動作する創作支援ツールや観察アプリを公開しています。入力データや設定はすべてお使いの端末（ブラウザ内）で処理されます。
+      </p>
+      <div class="hero-actions">
+        <a href="#tools" class="btn btn-primary">ツールを見る</a>
+        <a href="#about" class="btn btn-outline">動作環境・免責事項</a>
+      </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools" class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">ツール <span class="en">Web Tools &amp; Apps</span></h2>
+      </div>
+      <div class="cards-3col" id="toolsTopList"></div>
+    </section>
+
+    <!-- About & Guidelines -->
+    <section id="about" class="content-section">
+      <div class="section-header">
+        <h2 class="section-title">About &amp; Notes <span class="en">Information</span></h2>
+      </div>
+      <div class="about-box">
+        <div class="about-col">
+          <h3>公開ツールについて</h3>
+          <p>
+            個人制作のWebアプリ・創作支援ツールをまとめています。バグ修正や機能追加は随時行っています。
+          </p>
+          <ul>
+            <li>制作者 X (旧Twitter): <a href="https://x.com/fried_more" target="_blank" rel="noopener noreferrer" style="color:var(--accent-enji); text-decoration:underline;">@fried_more</a></li>
+          </ul>
+        </div>
+        <div class="about-col">
+          <h3>動作環境・免責事項</h3>
+          <ul>
+            <li>すべてブラウザ上で動作し、入力内容が制作者側のサーバーへ送信されることはありません（外部API設定時を除く）。</li>
+            <li>ブラウザのキャッシュ削除等で保存データが消える場合があるため、各ツール内のJSON書き出し機能でのバックアップを推奨します。</li>
+            <li>ツールの利用により生じた損害等について制作者は責任を負いかねます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">
+        <div>© 2026 Re:port / R-E(れっ)</div>
+        <div class="footer-nav">
+          <a href="#tools">ツール一覧</a>
+          <a href="#about">利用について</a>
+          <a href="https://x.com/fried_more" target="_blank" rel="noopener noreferrer">X (@fried_more)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 同じフォルダの works_data.js からツールデータを読み込む -->
+  <script src="works_data.js"></script>
+  <script>
+    const PAGE_SIZE = 6; // 3列 x 2行 = 6作品
+
+    const rawWorks = window.PORTFOLIO_WORKS || {};
+    const toolsList = Array.isArray(rawWorks.tools) ? rawWorks.tools : [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderToolCard(item) {
+      const safeThumbTitle = escapeHtml(item.thumbTitle || item.title || 'ツール');
+      const safeTitle = escapeHtml(item.title || '無題ツール');
+      const safeDesc = escapeHtml(item.description || '');
+      const safeUrl = escapeHtml(item.url || '#');
+
+      return `
+        <article class="tool-card">
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="tool-thumb-43" aria-label="${safeTitle}">
+            <div class="tool-square-box">
+              <div class="tool-square-title">${safeThumbTitle}</div>
+            </div>
+          </a>
+          <div class="tool-body">
+            <h3 class="tool-desc-title"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></h3>
+            <p class="tool-desc">${safeDesc}</p>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm tool-open-btn">ツールを開く</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAllTools() {
+      const topEl = document.getElementById('toolsTopList');
+      topEl.innerHTML = toolsList.length
+        ? toolsList.map(renderToolCard).join('')
+        : '<p style="color:var(--text-muted);">公開中のツールはまだありません。</p>';
+    }
+
+    renderAllTools();
+  </script>
+</body>
+</html>
