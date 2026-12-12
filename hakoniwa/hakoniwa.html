@@ -489,6 +489,13 @@
             white-space: nowrap;
         }
 
+        .inline-talk-btn.is-continuing {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: #fdf8f6;
+            font-weight: bold;
+        }
+
         .inline-talk-btn:hover:not(:disabled) {
             color: var(--text-color);
             border-color: var(--accent-color);
@@ -500,6 +507,32 @@
             cursor: not-allowed;
             background-color: #f0ece3;
             color: var(--sub-text);
+        }
+
+        /* 話しかけるモーダル内の直前セリフ引用ボックス */
+        .talk-quote-box {
+            display: none;
+            background-color: var(--bg-color);
+            border-left: 3px solid var(--accent-color);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: var(--text-color);
+        }
+
+        .talk-quote-box.active {
+            display: block;
+        }
+
+        .talk-quote-label {
+            font-size: 0.74rem;
+            color: var(--sub-text);
+            font-weight: bold;
+            margin-bottom: 3px;
         }
 
         /* 右上：システムボタン（2x2グリッド） */
@@ -829,13 +862,97 @@
             border: 1px solid var(--border-color);
             border-radius: 6px;
             font-size: 0.86rem;
-            line-height: 1.5;
+            line-height: 1.55;
+        }
+
+        .log-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 3px;
+            flex-wrap: wrap;
         }
 
         .log-item-date {
             font-size: 0.75rem;
             color: var(--sub-text);
-            margin-bottom: 2px;
+        }
+
+        .log-item-body {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .diary-item-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .diary-mini-btn {
+            background-color: var(--box-bg);
+            border: 1px solid var(--border-color);
+            color: var(--sub-text);
+            border-radius: 5px;
+            padding: 2px 8px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .diary-mini-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-color);
+            background-color: var(--soft-bg);
+        }
+
+        .diary-mini-btn.danger-confirm {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .diary-mini-btn.save-btn {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: bold;
+            padding: 4px 11px;
+            font-size: 0.76rem;
+        }
+
+        .diary-mini-btn.save-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .diary-mini-btn.cancel-btn {
+            padding: 4px 10px;
+            font-size: 0.76rem;
+        }
+
+        .diary-edit-area {
+            width: 100%;
+            min-height: 58px;
+            margin-top: 4px;
+            padding: 6px 9px;
+            border: 1px solid var(--accent-color);
+            border-radius: 6px;
+            background-color: var(--box-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        .diary-edit-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 6px;
         }
 
         /* データ管理モーダル下部のクレジット表記 */
@@ -1205,7 +1322,7 @@
                         <option value="cool">2. クール・無口（学者、達観、静かなど）</option>
                         <option value="friendly">3. 気さく・親しい（普通の青年、相棒、同級生など）</option>
                         <option value="rough">4. 粗雑・ぶっきらぼう（俺様、不良、ツンデレなど）</option>
-                        <option value="energetic">5. 元気・無邪気（活発、妹・弟、子供など）</option>
+                        <option value="energetic">5. 元気・無邪気（活発、無邪気、後輩キャラなど）</option>
                         <option value="gentle">6. おっとり・上品（お嬢様、穏やかな女性など）</option>
                         <option value="elder">7. 老人・達観（師匠、ご隠居、仙人など）</option>
                     </select>
@@ -1222,11 +1339,11 @@
                 </div>
                 <div class="form-grid-2">
                     <div class="form-group">
-                        <label for="inpLikes">好きなもの（カンマ区切り）</label>
+                        <label for="inpLikes">好きなもの（読点またはカンマ区切り）</label>
                         <input type="text" id="inpLikes" placeholder="紅茶, 読書, 結晶">
                     </div>
                     <div class="form-group">
-                        <label for="inpDislikes">苦手なもの（カンマ区切り）</label>
+                        <label for="inpDislikes">苦手なもの（読点またはカンマ区切り）</label>
                         <input type="text" id="inpDislikes" placeholder="騒音, 人混み">
                     </div>
                 </div>
@@ -1317,7 +1434,7 @@
     </div>
 </div>
 
-<!-- モーダル2B：📝 観察日記（プレイヤー側の記録） -->
+<!-- モーダル2B：📝 観察日記（プレイヤー側の記録・修正＆削除対応） -->
 <div class="modal-overlay" id="modalDiary">
     <div class="modal-card">
         <div class="modal-header">
@@ -1343,25 +1460,35 @@
     </div>
 </div>
 
-<!-- モーダル3：💬 話しかける（交流モーダル） -->
+<!-- モーダル3：💬 話しかける（交流モーダル・話の続き機能対応） -->
 <div class="modal-overlay" id="modalTalk">
     <div class="modal-card">
         <div class="modal-header">
-            <h3>💬 住人に声をかける（1時間に1回）</h3>
+            <h3 id="uiTalkModalTitle">💬 住人に声をかける</h3>
             <button type="button" class="close-btn" data-close="modalTalk">✕</button>
         </div>
         <div class="modal-body">
+            <div class="talk-quote-box" id="uiTalkContextQuoteBox">
+                <div class="talk-quote-label" id="uiTalkQuoteLabel">直前の発言・様子</div>
+                <div id="uiTalkQuoteText"></div>
+            </div>
             <div class="form-section">
-                <h4 class="form-section-title">さりげなく声をかける（定型アクション）</h4>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <h4 class="form-section-title" id="uiTalkQuickSectionTitle">さりげなく声をかける（定型アクション）</h4>
+                <div id="uiTalkQuickInitial" style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="choice-btn" data-quick-talk="調子はどう？">「調子はどう？」</button>
                     <button type="button" class="choice-btn" data-quick-talk="今なにしてるの？">「今なにしてるの？」</button>
                     <button type="button" class="choice-btn" data-quick-talk="無理せずゆっくりしてね">「無理せずゆっくりしてね」</button>
                     <button type="button" class="choice-btn" data-quick-talk="邪魔しないように見守る">（邪魔しないようにそっと見守る）</button>
                 </div>
+                <div id="uiTalkQuickContinue" style="display:none; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="choice-btn" data-quick-talk="それで、どうなったの？">「それで、どうなったの？」</button>
+                    <button type="button" class="choice-btn" data-quick-talk="なるほど、たしかに">「なるほど、たしかに」</button>
+                    <button type="button" class="choice-btn" data-quick-talk="ふふ、そうなんだね">「ふふ、そうなんだね」</button>
+                    <button type="button" class="choice-btn" data-quick-talk="満足して静かに見守りに戻る">（満足して静かに見守りに戻る）</button>
+                </div>
             </div>
             <div class="form-section">
-                <h4 class="form-section-title">自由な言葉で話しかける</h4>
+                <h4 class="form-section-title" id="uiTalkFreeSectionTitle">自由な言葉で話しかける</h4>
                 <div style="display:flex; gap:8px;">
                     <input type="text" id="inpTalkMessage" placeholder="かける言葉を入力（Enterでも送信可能・空欄でもOK）..." style="flex:1; padding:7px 10px; border:1px solid var(--border-color); border-radius:6px; font-family:inherit;">
                     <button type="button" class="btn-primary" id="btnSendTalk">声をかける</button>
@@ -1460,6 +1587,20 @@
                 <h4 class="form-section-title">📋 アップデート履歴</h4>
                 <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem; color:var(--text-color); line-height:1.55;">
                     <div style="background-color:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px 12px;">
+                        <div style="font-weight:bold; color:var(--accent-color); margin-bottom:4px;">2026/12/12 アップデート</div>
+                        <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                            <li><strong>話の続き機能：</strong>「💬 話しかける」で直前の独り言や返答を踏まえた会話のキャッチボール（1時間帯につき最大3往復まで）ができるようになりました</li>
+                            <li><strong>友人機能の強化：</strong>設定した友人・知人がAIセリフや日常描写・思い出により自然に登場しやすくなり、話しかけで友人の名前を出した際の反応にも対応しました</li>
+                            <li><strong>好きなものの分類精度向上：</strong>「焼き魚」「カメラ」「ひとり時間」などの言葉がより自然な情景描写になるよう改善しました</li>
+                        </ul>
+                    </div>
+                    <div style="background-color:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px 12px;">
+                        <div style="font-weight:bold; color:var(--accent-color); margin-bottom:4px;">2026/11/25 アップデート</div>
+                        <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+                            <li><strong>観察日記：</strong>これまでの観察日記の内容をあとから修正・削除できるようになりました</li>
+                        </ul>
+                    </div>
+                    <div style="background-color:var(--bg-color); border:1px solid var(--border-color); border-radius:8px; padding:10px 12px;">
                         <div style="font-weight:bold; color:var(--accent-color); margin-bottom:4px;">2026/11/23 メジャーアップデート</div>
                         <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
                             <li><strong>独り言：</strong>もっと賢くなりました（好きなものの自動判別や時間帯・状況に応じた反応を強化）</li>
@@ -1500,8 +1641,9 @@
  * 『うちの子観察箱』箱庭観察アプリ（完全版）
  * - 24時間円環スケジュール計算（ほぼ1日中寝ている過眠キャラ・終日睡眠・睡眠なし24時間稼働・完全夜行性対応）
  * - 夜行性（18時起床など）での独立朝食枠と夕食枠の衝突回避を実装
- * - 旧セーブデータの進行状況・日記・思い出の安全な引き継ぎ＆旧出勤スケジュールの自動補正を実装
- * - 新規住人追加時の初期観察日記を「（キャラ名）の暮らしの観察を始めた。」に部分置換で安全に同期
+ * - 1つの時間帯につき最大3往復（初回＋話の続き2回）の会話継続・文脈引き継ぎ機能を実装
+ * - 観察日記の修正（インライン編集）・削除（誤操作防止2段階確認）機能を実装
+ * - 好きなものの自動分類ロジックを設定スタジオ側と完全同期（短語誤爆防止・飲食/小物優先判定）
  * - JSONインポート時に初期アルマと同IDの別名キャラは即座に新規追加し、同ID・同名の上書き時は確認UIを表示
  * - LLMプロンプトに「日本語以外の言語の混入禁止」の厳格な制約を追加
  * - 初期状態は「オフラインモード（provider: 'offline'）」から開始
@@ -1525,6 +1667,8 @@ const HABIT_DISPLAY_THRESHOLD = 5;
 const HABIT_WEIGHT_CAP = 20; 
 const LLM_TIMEOUT_MS = 60000; 
 const MAX_FRIENDS_COUNT = 10;
+const DEFAULT_MAX_TALKS_PER_HOUR = 3;
+const MAX_DIARY_ENTRIES = 1000;
 
 const WORLD_PRESETS = {
     standard: { seasons: ['春', '夏', '秋', '冬'], weathers: ['晴れ', '曇り', '雨', '雪'], label: '🌈 通常の四季・天気' },
@@ -1537,40 +1681,65 @@ const WORLD_PRESETS = {
 /**
  * 好きなもの（fav）を「飲食」「手に取る小物」「生き物」「眺める・空間・概念」「汎用」に自動分類し、
  * 文脈に合った自然な日本語表現を返すヘルパー関数
- * mode:
- *  - 'with': 〜を片手に / 〜を手にとって / 〜に心を落ち着かせながら
- *  - 'prepare': 〜を用意して / お気に入りの〜を取り出して / 〜を心地よく感じながら
- *  - 'enjoy': 〜を楽しみながら / 〜を眺めながら / 〜に心を和ませながら
  */
 function classifyFavoriteCategory(word) {
     const w = String(word || '').trim();
     if (!w) return 'default';
 
-    // 1. 行為・活動ワード（「お菓子作り」「読書」などが小物や飲食に誤分類されないよう最優先で汎用へ）
+    // 1. 行為・慣用・状態ワード（「お菓子作り」「読書」「猫舌」「サメ肌」「ひと息」などを最優先で汎用表現へ）
     if (/(作り|づくり|料理|調理|読書|散歩|昼寝|睡眠|研究|観察|収集|採集|掃除|洗濯|運動|筋トレ|修行|訓練|練習|勉強|学習|仕事|作業|編み物|裁縫|刺繍|園芸|ガーデニング|釣り|狩り|冒険|旅|旅行|買い物|ショッピング|ゲーム|チェス|歌唱|演奏|ダンス|踊り|執筆|創作)$/.test(w)) {
         return 'default';
     }
-    // 2. 生き物・ペット・人間・人外（海の生き物や人外キャラの「人間」好き・逆の「人外」好き需要にも対応）
-    if (/(人間|にんげん|ニンゲン|人外|じんがい|ジンガイ|ヒト|ひと|人類|魔族|魔物|妖精|エルフ|悪魔|天使|竜|ドラゴン|精霊|幽霊|おばけ|妖怪|獣人|眷属|モンスター|猫|ネコ|ねこ|犬|イヌ|いぬ|鳥|インコ|文鳥|うさぎ|ウサギ|ハムスター|動物|ペット|使い魔|スライム|深海魚|熱帯魚|金魚|魚|さかな|サカナ|クラゲ|くらげ|海月|イルカ|クジラ|鯨|サメ|鮫|ペンギン|アザラシ|ラッコ|カワウソ|ウミウシ|ヒトデ|亀|カメ|トカゲ|カエル|虫|蝶)/.test(w)) {
-        return 'living';
+    if (/^(猫舌|サメ肌|ひと息|ひとやすみ|一息|一休み|人間関係|一人暮らし|ひとり暮らし)$/.test(w)) {
+        return 'default';
     }
-    // 3. 飲食・嗜好品（「朝のコーヒー」「月見だんご」「夜食」「海藻」などを空間より先に判定。「水晶」誤爆防止のため単漢字「水」は除外）
-    if (/^(水|お水|冷水|白湯|天然水|炭酸水|ミネラルウォーター|海苔|のり)$/.test(w) || /(お茶|紅茶|緑茶|中国茶|ハーブティー|茶葉|コーヒー|珈琲|カフェオレ|カフェラテ|ココア|ミルク|牛乳|豆乳|ジュース|ソーダ|サイダー|レモネード|お酒|ワイン|ビール|エール|カクテル|ウイスキー|日本酒|焼酎|お菓子|焼き菓子|和菓子|洋菓子|駄菓子|クッキー|ビスケット|スコーン|ケーキ|タルト|パイ|マカロン|マフィン|ドーナツ|チョコ|チョコレート|パフェ|プリン|ゼリー|アイス|アイスクリーム|キャンディ|飴|ガム|グミ|せんべい|団子|だんご|大福|饅頭|まんじゅう|羊羹|パン|サンドイッチ|トースト|ベーグル|ご飯|ごはん|白米|おにぎり|弁当|お弁当|夜食|朝食|昼食|夕食|軽食|おやつ|甘味|甘いもの|甘いおやつ|スープ|味噌汁|麺|パスタ|ラーメン|うどん|そば|ピザ|グラタン|カレー|シチュー|ステーキ|ハンバーグ|唐揚げ|天ぷら|寿司|刺身|海鮮|シーフード|海藻|海ぶどう|わかめ|昆布|こんぶ|魚介|肉料理|魚料理|野菜|サラダ|果物|フルーツ|りんご|林檎|苺|いちご|ぶどう|みかん|桃|バナナ|蜂蜜|はちみつ|ジャム)/.test(w)) {
+
+    // 2. 飲食・嗜好品（焼き魚・魚介スープ・海藻などを生き物判定より先にチェック。「水晶」誤爆防止のため単漢字「水」は完全一致のみ）
+    if (/^(水|お水|冷水|白湯|天然水|炭酸水|ミネラルウォーター|海苔|のり|魚肉)$/.test(w) || /(焼き魚|煮魚|干し魚|干物|お魚|魚料理|魚介|海鮮|シーフード|寿司|刺身|しゃけ|鮭|サーモン|マグロ|鮪|カツオ|鰹|サバ|鯖|アジ|鯵|サンマ|秋刀魚|イワシ|鰯|ウナギ|鰻|アナゴ|穴子|エビ|海老|カニ|蟹|イカ|烏賊|タコ|蛸|貝|ホタテ|帆立|アサリ|シジミ|牡蠣|カキ|明太子|たらこ|いくら|キャビア|海藻|海ぶどう|わかめ|昆布|こんぶ|ひじき|もずく|お茶|紅茶|緑茶|中国茶|ハーブティー|茶葉|コーヒー|珈琲|カフェオレ|カフェラテ|ココア|ミルク|牛乳|豆乳|ジュース|ソーダ|サイダー|レモネード|お酒|ワイン|ビール|エール|カクテル|ウイスキー|日本酒|焼酎|お菓子|焼き菓子|和菓子|洋菓子|駄菓子|クッキー|ビスケット|スコーン|ケーキ|タルト|パイ|マカロン|マフィン|ドーナツ|チョコ|チョコレート|パフェ|プリン|ゼリー|アイス|アイスクリーム|キャンディ|飴|ガム|グミ|せんべい|団子|だんご|大福|饅頭|まんじゅう|羊羹|パン|サンドイッチ|トースト|ベーグル|ご飯|ごはん|白米|おにぎり|弁当|お弁当|夜食|朝食|昼食|夕食|軽食|おやつ|甘味|甘いもの|甘いおやつ|スープ|味噌汁|麺|パスタ|ラーメン|うどん|そば|ピザ|グラタン|カレー|シチュー|ステーキ|ハンバーグ|唐揚げ|天ぷら|肉料理|野菜|サラダ|果物|フルーツ|りんご|林檎|苺|いちご|ぶどう|みかん|桃|バナナ|蜂蜜|はちみつ|ジャム)/.test(w)) {
         return 'drink_food';
     }
-    // 4. 手にとって使う・眺める小物・道具・収集品（「水晶」「光る石」などを空間より先に判定）
-    if (/(水晶|光る石|鉱石|原石|宝石|黒曜石|琥珀|結晶|魔導書|古書|専門書|参考書|本|小説|漫画|雑誌|辞書|図鑑|魔導具|ガラクタ|標本|ぬいぐるみ|人形|手紙|切手|コイン|古銭|ペン|万年筆|羽根ペン|文具|ノート|手帳|日記帳|道具|工具|実験器具|器具|楽器|ギター|ピアノ|バイオリン|オルゴール|笛|カメラ|時計|懐中時計|砂時計|眼鏡|アクセサリー|指輪|首飾り|ネックレス|イヤリング|ピアス|ブローチ|髪飾り|カード|タロット|パズル|スマホ|携帯電話|毛糸|布|武器|剣|短剣|ナイフ|銃|杖|ランタン|ランプ|キャンドル|蝋燭|雑貨|骨董|アンティーク|食器|ティーカップ|マグカップ)/.test(w)) {
+
+    // 3. 手にとって使う・眺める小物・道具・収集品（カメラ・カメオ・虫眼鏡・蝶ネクタイ・天使の羽根などを生き物より先に判定）
+    if (/(カメラ|カメオ|虫眼鏡|虫かご|蝶ネクタイ|天使の羽根|羽根|水晶|光る石|鉱石|原石|宝石|黒曜石|琥珀|結晶|魔導書|古書|専門書|参考書|本|小説|漫画|雑誌|辞書|図鑑|魔導具|ガラクタ|標本|ぬいぐるみ|人形|手紙|切手|コイン|古銭|ペン|万年筆|羽根ペン|文具|ノート|手帳|日記帳|道具|工具|実験器具|器具|楽器|ギター|ピアノ|バイオリン|オルゴール|笛|時計|懐中時計|砂時計|眼鏡|アクセサリー|指輪|首飾り|ネックレス|イヤリング|ピアス|ブローチ|髪飾り|カード|タロット|パズル|スマホ|携帯電話|毛糸|布|武器|剣|短剣|ナイフ|銃|杖|ランタン|ランプ|キャンドル|蝋燭|雑貨|骨董|アンティーク|食器|ティーカップ|マグカップ)/.test(w)) {
         return 'handheld';
     }
-    // 5. 空間・眺めるもの・自然・環境・概念（「海」は単体一致または海辺・深海などの景色語に限定）
-    if (/(場所|部屋|空間|静か|静寂|星空|夜空|青空|夕空|朝焼け|夕焼け|夕暮れ|雲|月明かり|満月|三日月|太陽|夕日|朝日|日差し|陽射し|木漏れ日|雨音|雨上がり|雪景色|そよ風|夜風|潮風|嵐|天気|音楽|歌声|環境音|景色|風景|夜景|窓辺|窓|庭|庭園|花壇|花束|草花|植物|観葉植物|ドライフラワー|ハーブ|樹木|森林|森|海辺|深海|海岸|砂浜|水平線|夜の海|朝の海|夕暮れの海|夏の海|冬の海|青い海|海景色|海の音|波音|川辺|湖畔|山並み|自然|絵画|美術|芸術|写真|香り|匂い|アロマ|お香|香水|日向|日陰|暗がり|闇|孤独|一人|ひとり|平和|休日|自由時間|朝の空気|夜の空気|春|夏|秋|冬)/.test(w) || /^(空|海|月|星|雨|雪|風|花|木|光|影|朝|昼|夕|夕方|夜|深夜|音|歌)$/.test(w)) {
+
+    // 4. 空間・眺めるもの・自然・環境・概念（ひとり時間・鳥居・犬小屋・竜巻などを生き物より先に判定）
+    if (/(ひとり時間|一人の時間|鳥居|犬小屋|竜巻|場所|部屋|空間|静か|静寂|星空|夜空|青空|夕空|朝焼け|夕焼け|夕暮れ|雲|月明かり|満月|三日月|太陽|夕日|朝日|日差し|陽射し|木漏れ日|雨音|雨上がり|雪景色|そよ風|夜風|潮風|嵐|天気|音楽|歌声|環境音|景色|風景|夜景|窓辺|窓|庭|庭園|花壇|花束|草花|植物|観葉植物|ドライフラワー|ハーブ|樹木|森林|森|海辺|深海|海岸|砂浜|水平線|夜の海|朝の海|夕暮れの海|夏の海|冬の海|青い海|海景色|海の音|波音|川辺|湖畔|山並み|自然|絵画|美術|芸術|写真|香り|匂い|アロマ|お香|香水|日向|日陰|暗がり|闇|孤独|平和|休日|自由時間|朝の空気|夜の空気)/.test(w) || /^(空|海|月|星|雨|雪|風|花|木|光|影|朝|昼|夕|夕方|夜|深夜|音|歌|春|夏|秋|冬)$/.test(w)) {
         return 'scenery_space';
     }
+
+    // 5. 生き物・ペット・人間・人外（単漢字・短語は完全一致または明確な生き物語に限定し部分一致誤爆を防止）
+    if (/^(人|ひと|ヒト|魚|さかな|サカナ|亀|カメ|鮫|サメ|鳥|とり|トリ|猫|ねこ|ネコ|犬|いぬ|イヌ|竜|りゅう|リュウ|虫|むし|ムシ|蝶|ちょう|チョウ|貝|かい|カイ)$/.test(w) || /(人間|にんげん|ニンゲン|人外|じんがい|ジンガイ|人類|人魚|魔族|魔物|妖精|エルフ|悪魔|天使|ドラゴン|精霊|幽霊|おばけ|妖怪|獣人|眷属|モンスター|インコ|文鳥|うさぎ|ウサギ|ハムスター|動物|ペット|使い魔|スライム|深海魚|熱帯魚|金魚|クラゲ|くらげ|海月|イルカ|クジラ|鯨|ペンギン|アザラシ|ラッコ|カワウソ|ウミウシ|ヒトデ|トカゲ|カエル|子猫|仔猫|子犬|仔犬|野良猫|黒猫|白猫|小鳥|海亀|ウミガメ|リクガメ)/.test(w)) {
+        return 'living';
+    }
+
     return 'default';
 }
 
-function formatFavoritePhrase(favWord, mode = 'with') {
+/**
+ * 好きなもの（favWord）が登録済みの友人・知人（名前・愛称含む）に該当するか判定する
+ */
+function isFavoriteRegisteredFriend(favWord, profile) {
+    const w = String(favWord || '').trim();
+    if (!w || !profile || !Array.isArray(profile.friends)) return false;
+    return profile.friends.some(f => {
+        if (!f) return false;
+        const aliases = getFriendAliases(f);
+        return aliases.includes(w) || (f.name && f.name.trim() === w);
+    });
+}
+
+function formatFavoritePhrase(favWord, mode = 'with', profile = null) {
     const fav = String(favWord || 'お茶').trim() || 'お茶';
+
+    // 好きなものに友人・知人の名前が入っている場合は人向けの自然な表現にする
+    if (isFavoriteRegisteredFriend(fav, profile)) {
+        if (mode === 'prepare') return `${fav}のことを思い浮かべて`;
+        if (mode === 'enjoy') return `${fav}に思いを馳せながら`;
+        return `${fav}のことをふと思い浮かべながら`;
+    }
+
     const cat = classifyFavoriteCategory(fav);
 
     if (cat === 'drink_food') {
@@ -1597,6 +1766,37 @@ function formatFavoritePhrase(favWord, mode = 'with') {
     if (mode === 'prepare') return `お気に入りの${fav}に心を和ませて`;
     if (mode === 'enjoy') return `${fav}に心を和ませながら`;
     return `${fav}に心を和ませながら`;
+}
+
+/**
+ * 例文がト書き形式（例：（すやすやと寝息を立てている））かどうか判定する
+ */
+function isStageDirectionSample(sample) {
+    const s = String(sample || '').trim();
+    return /^（[^）]+）$|^\([^)]+\)$/.test(s);
+}
+
+/**
+ * オフライン例文と地の文を自然に結合する（ト書き例文の二重括弧や不要な「…付与を防止）
+ */
+function formatSampleWithNarration(sample, narration = '', options = {}) {
+    const s = String(sample || '').trim();
+    const n = String(narration || '').trim();
+    if (!s) return n;
+
+    if (isStageDirectionSample(s)) {
+        // 睡眠中のト書き例文（例：（すやすやと寝息を立てている））は単体で自然な地の文として表示
+        if (options.isSleepPrefix) {
+            return s;
+        }
+        return n ? `${s}\n${n}` : s;
+    }
+
+    if (options.isSleepPrefix) {
+        const cleaned = s.replace(/^[…\.・]+/, '').trim() || s;
+        return n ? `「…${cleaned}」\n${n}` : `「…${cleaned}」`;
+    }
+    return n ? `「${s}」\n${n}` : `「${s}」`;
 }
 
 const SPEECH_PRESETS = {
@@ -1661,7 +1861,7 @@ const SPEECH_PRESETS = {
         ]
     },
     energetic: {
-        tone: '一人称は「あたし」または「僕」。子供っぽく、元気いっぱいで感情豊か。\n語尾は「〜だよね！」「〜するぞー！」「えへへ」。\n好奇心旺盛で、楽しいことが大好き。',
+        tone: '一人称は「あたし」または「僕」。無邪気で、元気いっぱいで感情豊か。\n語尾は「〜だよね！」「〜するぞー！」「えへへ」。\n好奇心旺盛で、楽しいことが大好き。',
         samples: [
             '「おっはよー！！今日もいーっぱい遊ぶぞー！」',
             '「わーい！お休みだー！何して遊ぼうかな！」',
@@ -1738,9 +1938,14 @@ const MEAL_PRESETS = {
     none: { breakfast: false, breakHour: null, dinner: false, label: '🤖 食事・休憩なし（人外・没頭）' }
 };
 
+function sanitizeImageDataUrl(val) {
+    if (typeof val !== 'string' || !val) return '';
+    const cleaned = val.replace(/\s+/g, '');
+    return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(cleaned) ? cleaned : '';
+}
+
 function isSafeImageDataUrl(val) {
-    if (typeof val !== 'string' || !val) return false;
-    return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(val.trim());
+    return sanitizeImageDataUrl(val) !== '';
 }
 
 function getTimePeriodByHour(hour) {
@@ -1756,10 +1961,10 @@ function resolveRoomBackgroundState(profile, hour) {
     const customImgs = (profile.roomImages && typeof profile.roomImages === 'object') ? profile.roomImages : {};
 
     const slotMap = {
-        day: isSafeImageDataUrl(profile.roomImageData) ? profile.roomImageData.trim() : '',
-        morning: isSafeImageDataUrl(customImgs.morning) ? customImgs.morning.trim() : '',
-        evening: isSafeImageDataUrl(customImgs.evening) ? customImgs.evening.trim() : '',
-        night: isSafeImageDataUrl(customImgs.night) ? customImgs.night.trim() : ''
+        day: sanitizeImageDataUrl(profile.roomImageData),
+        morning: sanitizeImageDataUrl(customImgs.morning),
+        evening: sanitizeImageDataUrl(customImgs.evening),
+        night: sanitizeImageDataUrl(customImgs.night)
     };
 
     if (slotMap[period]) {
@@ -1822,6 +2027,7 @@ function createEmptyHabits(hobbies, existing = null) {
 
 function createDefaultCharacterAlma() {
     const hobbies = ['読書', '魔法研究', 'ガラクタ収集', 'お菓子作り', '昼寝'];
+    const initialSpeech = '「…おはよ。休日の朝はまだ少し眠いな。目を覚ますついでに、甘いクッキーでも焼くとしよう。」';
     return {
         profile: {
             id: 'char_alma_default',
@@ -1885,9 +2091,14 @@ function createDefaultCharacterAlma() {
             currentHobby: 'お菓子作り',
             hobbyBlockHours: 1,
             hobbyTargetHours: 3,
-            currentSpeech: '「…おはよ。休日の朝はまだ少し眠いな。目を覚ますついでに、甘いクッキーでも焼くとしよう。」',
+            currentSpeech: initialSpeech,
             pendingThought: null,
-            lastTalkedTimeKey: ''
+            lastTalkedTimeKey: '',
+            talkCountInHour: 0,
+            maxTalksInHour: DEFAULT_MAX_TALKS_PER_HOUR,
+            conversationLog: [{ role: 'char', text: initialSpeech }],
+            usedOfflineSamplesInHour: [],
+            usedOfflineSamplesTimeKey: ''
         },
         habits: createEmptyHabits(hobbies),
         memories: [
@@ -1908,6 +2119,7 @@ function createDefaultCharacterAlma() {
 
 function createBlankCharacter(newId, defaultName = '新しい住人') {
     const hobbies = ['読書', '散歩'];
+    const initialSpeech = `（${defaultName}は部屋で静かに読書をして過ごしているようだ）`;
     return {
         profile: {
             id: newId,
@@ -1957,9 +2169,14 @@ function createBlankCharacter(newId, defaultName = '新しい住人') {
             currentHobby: '読書',
             hobbyBlockHours: 1,
             hobbyTargetHours: 3,
-            currentSpeech: `（${defaultName}は部屋で静かに読書をして過ごしているようだ）`,
+            currentSpeech: initialSpeech,
             pendingThought: null,
-            lastTalkedTimeKey: ''
+            lastTalkedTimeKey: '',
+            talkCountInHour: 0,
+            maxTalksInHour: DEFAULT_MAX_TALKS_PER_HOUR,
+            conversationLog: [{ role: 'char', text: initialSpeech }],
+            usedOfflineSamplesInHour: [],
+            usedOfflineSamplesTimeKey: ''
         },
         habits: createEmptyHabits(hobbies),
         memories: [
@@ -1987,6 +2204,87 @@ function getFriendDisplayName(friend) {
     if (!raw) return '';
     const stripped = raw.replace(/[（(][\s\S]*$/, '').trim();
     return stripped || raw;
+}
+
+/**
+ * 友人の呼び名候補（フルネーム・関係欄の愛称「〇〇」・中黒区切りパーツ等）を取得する
+ */
+function getFriendAliases(friend) {
+    const aliases = [];
+    const pushUnique = (str) => {
+        const s = String(str || '').trim();
+        if (!s) return;
+        if (s.length < 2 && /^[ぁ-んァ-ヶーa-zA-Z0-9]$/.test(s)) return;
+        if (!aliases.includes(s)) aliases.push(s);
+    };
+
+    const displayName = getFriendDisplayName(friend);
+    pushUnique(displayName);
+    if (friend && typeof friend.name === 'string') {
+        pushUnique(friend.name.trim());
+    }
+
+    // 関係欄に「愛称「〇〇」」「あだ名「〇〇」」「呼び名「〇〇」」「「〇〇」と呼」等があれば愛称として抽出
+    const rel = (friend && typeof friend.relation === 'string') ? friend.relation : '';
+    if (rel) {
+        const nickRegex = /(?:愛称|あだ名|渾名|通称|呼び名|呼称)[は：:\s]*[「『"“']([^」』"”']{1,20})[」』"”']|[「『]([^」』]{1,16})[」』]\s*(?:と呼|って呼)/g;
+        let m;
+        while ((m = nickRegex.exec(rel)) !== null) {
+            pushUnique(m[1] || m[2]);
+        }
+    }
+
+    // フルネームに中黒（・）やスペースが含まれる場合、2文字以上のパーツも候補として認識
+    if (displayName && /[・･\s　]/.test(displayName)) {
+        displayName.split(/[・･\s　]+/).forEach(part => {
+            const p = part.trim();
+            if (p.length >= 2) {
+                pushUnique(p);
+            }
+        });
+    }
+
+    return aliases.sort((a, b) => b.length - a.length);
+}
+
+/**
+ * 観察者の発言テキスト内に登録済みの友人・知人の名前（愛称含む）が含まれているか検出する
+ */
+function findMentionedFriend(message, profile) {
+    const text = String(message || '').trim();
+    if (!text || !profile || !Array.isArray(profile.friends)) return null;
+
+    const candidates = [];
+    profile.friends.forEach(f => {
+        if (!f) return;
+        const displayName = getFriendDisplayName(f);
+        if (!displayName) return;
+        const aliases = getFriendAliases(f);
+        aliases.forEach(alias => {
+            candidates.push({
+                alias,
+                name: displayName,
+                rawName: f.name ? f.name.trim() : displayName,
+                relation: f.relation ? f.relation.trim() : '',
+                aliases
+            });
+        });
+    });
+
+    candidates.sort((a, b) => b.alias.length - a.alias.length);
+
+    for (const item of candidates) {
+        if (text.includes(item.alias)) {
+            return {
+                name: item.name,
+                matchedAlias: item.alias,
+                aliases: item.aliases,
+                rawName: item.rawName,
+                relation: item.relation
+            };
+        }
+    }
+    return null;
 }
 
 /**
@@ -2070,7 +2368,6 @@ function drawWeatherForWorld(season, worldSettings, currentWeather = null) {
 
     const pool = list.map(w => {
         let weight = weightsMap[w] ?? 10;
-        // 冬以外の季節でも、冬が存在しない世界観で雪がチェックされている場合や、雪・霧のみの構成では雪が降るようにする
         if (w === '雪' && weight === 0) {
             if (!allowedSeasons.includes('冬') || list.every(item => item === '雪' || item === '霧')) {
                 weight = 12;
@@ -2319,7 +2616,9 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
             ? String(rawProf.tone ?? rawProf.speechTone).trim()
             : '',
         speechSamples: parseSpeechSamples(rawProf.speechSamples ?? rawProf.samples),
-        likes: cleanStrArray(rawProf.likes, ['お茶'], 20),
+        likes: (rawProf.likes === undefined || rawProf.likes === null)
+            ? ['お茶']
+            : cleanStrArray(rawProf.likes, [], 20),
         dislikes: (rawProf.dislikes !== undefined && rawProf.dislikes !== null && String(rawProf.dislikes).trim() !== '')
             ? cleanStrArray(rawProf.dislikes, [], 20)
             : [],
@@ -2330,12 +2629,12 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
         mealSettings: { breakfast, breakHour, dinner },
         worldSettings: worldSettings,
         friends: friends,
-        faceImageData: isSafeImageDataUrl(rawProf.faceImageData) ? rawProf.faceImageData.trim() : '',
-        roomImageData: isSafeImageDataUrl(rawProf.roomImageData) ? rawProf.roomImageData.trim() : '',
+        faceImageData: sanitizeImageDataUrl(rawProf.faceImageData),
+        roomImageData: sanitizeImageDataUrl(rawProf.roomImageData),
         roomImages: {
-            morning: isSafeImageDataUrl(rawRoomImgs.morning) ? rawRoomImgs.morning.trim() : '',
-            evening: isSafeImageDataUrl(rawRoomImgs.evening) ? rawRoomImgs.evening.trim() : '',
-            night: isSafeImageDataUrl(rawRoomImgs.night) ? rawRoomImgs.night.trim() : ''
+            morning: sanitizeImageDataUrl(rawRoomImgs.morning),
+            evening: sanitizeImageDataUrl(rawRoomImgs.evening),
+            night: sanitizeImageDataUrl(rawRoomImgs.night)
         },
         enableDayNightEffect: rawProf.enableDayNightEffect !== false
     };
@@ -2369,6 +2668,34 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
         ? rawState.weather
         : drawWeatherForWorld(resolvedSeason, worldSettings);
 
+    const lastTalkedTimeKey = typeof rawState.lastTalkedTimeKey === 'string' ? rawState.lastTalkedTimeKey : '';
+    const tempTimeKey = `${year}-${month}-${day}-${hour}`;
+    const hasTalkCountField = Number.isFinite(Number(rawState.talkCountInHour));
+    let talkCountInHour = hasTalkCountField
+        ? Math.max(0, Math.min(DEFAULT_MAX_TALKS_PER_HOUR, Math.floor(Number(rawState.talkCountInHour))))
+        : (lastTalkedTimeKey === tempTimeKey ? 1 : 0);
+    let maxTalksInHour = Number.isFinite(Number(rawState.maxTalksInHour))
+        ? Math.max(1, Math.min(DEFAULT_MAX_TALKS_PER_HOUR, Math.floor(Number(rawState.maxTalksInHour))))
+        : DEFAULT_MAX_TALKS_PER_HOUR;
+    if (lastTalkedTimeKey !== tempTimeKey) {
+        talkCountInHour = 0;
+        maxTalksInHour = DEFAULT_MAX_TALKS_PER_HOUR;
+    }
+
+    const conversationLog = Array.isArray(rawState.conversationLog)
+        ? rawState.conversationLog
+            .filter(item => item && typeof item === 'object' && (item.role === 'char' || item.role === 'user') && typeof item.text === 'string' && item.text.trim())
+            .map(item => ({ role: item.role, text: String(item.text).trim() }))
+            .slice(-10)
+        : [];
+
+    const usedOfflineSamplesInHour = Array.isArray(rawState.usedOfflineSamplesInHour)
+        ? rawState.usedOfflineSamplesInHour.map(s => String(s || '')).filter(Boolean).slice(-10)
+        : [];
+    const usedOfflineSamplesTimeKey = typeof rawState.usedOfflineSamplesTimeKey === 'string'
+        ? rawState.usedOfflineSamplesTimeKey
+        : (lastTalkedTimeKey === tempTimeKey ? tempTimeKey : '');
+
     const state = {
         year,
         season: resolvedSeason,
@@ -2386,7 +2713,12 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
         hobbyTargetHours: Number.isFinite(Number(rawState.hobbyTargetHours)) ? Math.max(2, Math.min(5, Math.floor(Number(rawState.hobbyTargetHours)))) : 3,
         currentSpeech: initialSpeech,
         pendingThought: null,
-        lastTalkedTimeKey: typeof rawState.lastTalkedTimeKey === 'string' ? rawState.lastTalkedTimeKey : ''
+        lastTalkedTimeKey,
+        talkCountInHour,
+        maxTalksInHour,
+        conversationLog,
+        usedOfflineSamplesInHour,
+        usedOfflineSamplesTimeKey
     };
 
     const habits = createEmptyHabits(hobbies, (raw && typeof raw.habits === 'object') ? raw.habits : null);
@@ -2398,7 +2730,8 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
                 dayKey: String(m.dayKey || m.dateStr || ''),
                 dateStr: String(m.dateStr || m.dayKey || ''),
                 text: String(m.text).trim(),
-                lockedByInteraction: Boolean(m.lockedByInteraction)
+                lockedByInteraction: Boolean(m.lockedByInteraction),
+                hasFriendMemory: Boolean(m.hasFriendMemory)
             }))
             .slice(0, 60)
         : blank.memories;
@@ -2410,7 +2743,7 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
                 dateStr: String(d.dateStr || ''),
                 text: String(d.text).trim()
             }))
-            .slice(0, 200)
+            .slice(0, MAX_DIARY_ENTRIES)
         : blank.diary;
 
     syncInitialObservationDiaryName(diary, baseName);
@@ -2423,6 +2756,10 @@ function normalizeAndSanitizeCharacter(raw, fallbackId = '') {
         state.currentSpeech = generateContextualMonologue(profile, state);
     }
 
+    if (state.conversationLog.length === 0 && state.currentSpeech) {
+        state.conversationLog = [{ role: 'char', text: extractSpokenOrSummaryText(state.currentSpeech) }];
+    }
+
     return charResult;
 }
 
@@ -2432,6 +2769,55 @@ function getTimeKey(state) {
 
 function getDayKey(state) {
     return `${state.year}年目 ${state.season} ${state.month}月${state.day}日 (${state.dayOfWeek})`;
+}
+
+/**
+ * 表示中のセリフ・地の文から引用しやすいテキストを抽出する
+ */
+function extractSpokenOrSummaryText(speechText) {
+    const raw = String(speechText || '').trim();
+    if (!raw) return '';
+    const firstLine = raw.split('\n')[0].trim();
+    return firstLine || raw;
+}
+
+/**
+ * 現在の時間帯における会話回数・残り回数の状態を取得する
+ */
+function getTalkStateForCurrentHour(state) {
+    const currentKey = getTimeKey(state);
+    if (state.lastTalkedTimeKey !== currentKey) {
+        return {
+            count: 0,
+            max: DEFAULT_MAX_TALKS_PER_HOUR,
+            remaining: DEFAULT_MAX_TALKS_PER_HOUR,
+            isExhausted: false
+        };
+    }
+    const max = Math.max(1, Math.min(DEFAULT_MAX_TALKS_PER_HOUR, Number(state.maxTalksInHour) || DEFAULT_MAX_TALKS_PER_HOUR));
+    const count = Math.max(0, Math.min(max, Number(state.talkCountInHour) || 0));
+    const remaining = Math.max(0, max - count);
+    return {
+        count,
+        max,
+        remaining,
+        isExhausted: remaining <= 0
+    };
+}
+
+/**
+ * 会話状態と会話ログをリセットする（時間が進んだときや行動が変わったとき）
+ */
+function resetHourlyConversationState(state, initialSpeech = null, options = {}) {
+    state.lastTalkedTimeKey = '';
+    state.talkCountInHour = 0;
+    state.maxTalksInHour = DEFAULT_MAX_TALKS_PER_HOUR;
+    if (!options.keepUsedSamples) {
+        state.usedOfflineSamplesInHour = [];
+        state.usedOfflineSamplesTimeKey = getTimeKey(state);
+    }
+    const seedText = extractSpokenOrSummaryText(initialSpeech !== null ? initialSpeech : state.currentSpeech);
+    state.conversationLog = seedText ? [{ role: 'char', text: seedText }] : [];
 }
 
 function isCharacterHoliday(profile, dayOfWeek) {
@@ -2448,10 +2834,39 @@ function rollHobbyTargetHours(hasScheduledWork) {
     return 2 + Math.floor(Math.random() * 2);
 }
 
-function upsertDailyMemory(charObj, newText, isPriorityEvent = false) {
+/**
+ * 思い出ログ用に、現在の行動から自然な名詞句を返すヘルパー
+ */
+function getActionNounForMemory(state, profile) {
+    if (!state) return '作業';
+    switch (state.actionType) {
+        case 'hobby':
+            return state.currentHobby || '自由時間';
+        case 'meal':
+            return '食事・休憩';
+        case 'morning':
+            return '朝の支度';
+        case 'return':
+            return '帰宅後の一息';
+        case 'sleep':
+            return '就寝';
+        case 'work': {
+            const style = profile && profile.lifeStyle;
+            if (style === '学生') return '授業・学業';
+            if (style === '主婦・主夫') return '家事';
+            if (style === 'フリーランス') return '仕事';
+            return '勤務';
+        }
+        default:
+            return state.currentHobby || '作業';
+    }
+}
+
+function upsertDailyMemory(charObj, newText, isPriorityEvent = false, options = {}) {
     const { state } = charObj;
     if (!Array.isArray(charObj.memories)) charObj.memories = [];
     const dayKey = getDayKey(state);
+    const isFriendEvent = Boolean(options && options.isFriendEvent);
     const existingIndex = charObj.memories.findIndex(m => (m.dayKey || m.dateStr) === dayKey);
 
     if (existingIndex !== -1) {
@@ -2466,17 +2881,24 @@ function upsertDailyMemory(charObj, newText, isPriorityEvent = false) {
             entry.dateStr = dayKey;
             entry.dayKey = dayKey;
             entry.lockedByInteraction = true;
+            if (isFriendEvent) entry.hasFriendMemory = true;
         } else if (!entry.lockedByInteraction) {
+            // 友人にまつわる思い出がすでに記録されている日は、通常の趣味ログで上書きされないよう保護
+            if (entry.hasFriendMemory && !isFriendEvent) {
+                return;
+            }
             entry.text = newText;
             entry.dateStr = dayKey;
             entry.dayKey = dayKey;
+            if (isFriendEvent) entry.hasFriendMemory = true;
         }
     } else {
         charObj.memories.unshift({
             dayKey: dayKey,
             dateStr: dayKey,
             text: newText,
-            lockedByInteraction: Boolean(isPriorityEvent)
+            lockedByInteraction: Boolean(isPriorityEvent),
+            hasFriendMemory: isFriendEvent
         });
         if (charObj.memories.length > 60) {
             charObj.memories.pop();
@@ -2720,14 +3142,48 @@ function buildObservationNoteText(habits, currentDayOfWeek) {
 }
 
 /**
- * オフライン・フォールバック時の時間帯・状況・季節・天気キーワード反応
+ * オフライン・フォールバック時の時間帯・状況・季節・天気キーワード反応（同じ時間帯の既出セリフ除外・友人名/愛称優先にも対応）
  */
-function pickContextualSample(profile, state, contextType = 'monologue', strictOnly = false) {
+function pickContextualSample(profile, state, contextType = 'monologue', strictOnly = false, friendKeywords = '') {
     const rawSamples = Array.isArray(profile.speechSamples) ? profile.speechSamples : [];
-    const samples = rawSamples
+    const allSamples = rawSamples
         .map(s => String(s || '').replace(/^[「『"“”']+/, '').replace(/[」』"“”']+$/, '').trim())
         .filter(Boolean);
-    if (samples.length === 0) return '';
+    if (allSamples.length === 0) return '';
+
+    const currentKey = getTimeKey(state);
+    if (state.usedOfflineSamplesTimeKey !== currentKey) {
+        state.usedOfflineSamplesTimeKey = currentKey;
+        state.usedOfflineSamplesInHour = [];
+    }
+    const usedList = Array.isArray(state.usedOfflineSamplesInHour) ? state.usedOfflineSamplesInHour : [];
+    const unusedSamples = allSamples.filter(s => !usedList.includes(s));
+    const samples = unusedSamples.length > 0 ? unusedSamples : allSamples;
+
+    const chooseAndRecord = (arr) => {
+        if (!arr || arr.length === 0) return '';
+        const picked = arr[Math.floor(Math.random() * arr.length)];
+        if (!Array.isArray(state.usedOfflineSamplesInHour)) state.usedOfflineSamplesInHour = [];
+        state.usedOfflineSamplesTimeKey = currentKey;
+        if (!state.usedOfflineSamplesInHour.includes(picked)) {
+            state.usedOfflineSamplesInHour.push(picked);
+        }
+        return picked;
+    };
+
+    // 特定の友人が話題に上っている場合、その友人の名前・愛称を含む例文があれば最優先で選択
+    const friendKwList = Array.isArray(friendKeywords)
+        ? friendKeywords.filter(Boolean)
+        : (friendKeywords ? [String(friendKeywords)] : []);
+    if (friendKwList.length > 0) {
+        const matchedFriend = samples.filter(s => friendKwList.some(kw => s.includes(kw)));
+        if (matchedFriend.length > 0) {
+            return chooseAndRecord(matchedFriend);
+        }
+        if (contextType !== 'talk_friend' && strictOnly) {
+            return '';
+        }
+    }
 
     const hour = state.hour;
     const season = state.season || '春';
@@ -2741,50 +3197,43 @@ function pickContextualSample(profile, state, contextType = 'monologue', strictO
     if (contextType === 'talk_sleep') {
         const sleepKeywords = ['眠', '寝', 'むにゃ', 'すや', 'あと5分', 'おやすみ', '夢', '布団', '毛布', 'ふわぁ'];
         const matchedSleep = samples.filter(s => sleepKeywords.some(kw => s.includes(kw)));
-        if (matchedSleep.length > 0) {
-            return matchedSleep[Math.floor(Math.random() * matchedSleep.length)];
-        }
-        return '';
+        return matchedSleep.length > 0 ? chooseAndRecord(matchedSleep) : '';
     }
 
     if (contextType === 'talk_request_pat') {
         const directPatKeywords = ['撫', 'なで', 'よしよし', 'ぽん', 'ポン', '頭'];
         const directMatched = samples.filter(s => directPatKeywords.some(kw => s.includes(kw)));
-        if (directMatched.length > 0) {
-            return directMatched[Math.floor(Math.random() * directMatched.length)];
-        }
+        if (directMatched.length > 0) return chooseAndRecord(directMatched);
         const patReqKeywords = ['仕方ない', '世話が焼ける', '今回だけ', 'ほれ', '無理をするでない', '悪くねえ', 'ふふ', '嬉しい'];
         const matched = samples.filter(s => patReqKeywords.some(kw => s.includes(kw)));
-        return matched.length > 0 ? matched[Math.floor(Math.random() * matched.length)] : '';
+        return matched.length > 0 ? chooseAndRecord(matched) : '';
     }
 
     if (contextType === 'talk_give_pat') {
         const directTouchKeywords = ['撫', 'なで', '触', 'さわ', 'めっ', 'くすぐ', 'よしよし', 'ぽん', 'ポン', '頭'];
         const directMatched = samples.filter(s => directTouchKeywords.some(kw => s.includes(kw)));
-        if (directMatched.length > 0) {
-            return directMatched[Math.floor(Math.random() * directMatched.length)];
-        }
+        if (directMatched.length > 0) return chooseAndRecord(directMatched);
         const patGiveKeywords = ['嬉しい', 'ふふ', 'えへへ', '別に', '構わない', '世話', '悪くねえ', 'ほっほ', '落ち着く'];
         const matched = samples.filter(s => patGiveKeywords.some(kw => s.includes(kw)));
-        return matched.length > 0 ? matched[Math.floor(Math.random() * matched.length)] : '';
+        return matched.length > 0 ? chooseAndRecord(matched) : '';
     }
 
     if (contextType === 'talk_meal_share') {
         const shareKeywords = ['味見', 'どうぞ', 'ほらよ', 'いかが', 'スコーン', 'クッキー', 'お菓子', 'お茶', '紅茶', 'おいしい', '美味しい', '甘い'];
         const matched = samples.filter(s => shareKeywords.some(kw => s.includes(kw)));
-        return matched.length > 0 ? matched[Math.floor(Math.random() * matched.length)] : '';
+        return matched.length > 0 ? chooseAndRecord(matched) : '';
     }
 
     if (contextType === 'talk_meal_taste') {
         const tasteKeywords = ['おいしい', '美味しい', '甘い', '味見', '食事', 'ご飯', 'ごはん', '飯', 'お菓子', 'クッキー', 'スコーン', 'お茶', '紅茶', '香り', '温かい', '糖分'];
         const matched = samples.filter(s => tasteKeywords.some(kw => s.includes(kw)));
-        return matched.length > 0 ? matched[Math.floor(Math.random() * matched.length)] : '';
+        return matched.length > 0 ? chooseAndRecord(matched) : '';
     }
 
     if (contextType === 'talk_care_gift') {
         const careKeywords = ['ありがとう', 'ありがたい', '嬉しい', 'ほらよ', 'お茶', '紅茶', '休憩', '無理', '一息', '座る', '座り', '落ち着く', '悪くねえ'];
         const matched = samples.filter(s => careKeywords.some(kw => s.includes(kw)));
-        return matched.length > 0 ? matched[Math.floor(Math.random() * matched.length)] : '';
+        return matched.length > 0 ? chooseAndRecord(matched) : '';
     }
 
     const seasonPriorityMap = {
@@ -2826,7 +3275,13 @@ function pickContextualSample(profile, state, contextType = 'monologue', strictO
 
     if (contextType === 'talk_busy' || state.actionType === 'work') {
         priorityKeywords = ['手が離せ', '忙し', '集中', '取り込', '仕事', '作業', '調合', '講義', '後ほど', '後で', '邪魔', '今ね'];
-        avoidKeywords.push('おやすみ', 'もう寝', 'おはよ');
+        avoidKeywords.push('おやすみ', 'もう寝', 'おはよ', '朝は', 'ただいま', '帰宅', '帰', '夕食');
+    } else if (contextType === 'talk_friend') {
+        priorityKeywords = ['ふふ', 'あはは', 'ほっほ', '嬉しい', '楽しい', '面白い', '懐かしい', 'お茶', '紅茶', 'お話し', 'ええ', '悪くねえ'];
+        avoidKeywords.push('手が離せ', '話しかけんな', '話しかけないで', '邪魔しないで', 'おはよ', 'おやすみ', 'もう寝');
+    } else if (contextType === 'talk_continue') {
+        priorityKeywords = ['ええ', 'そう', 'ほう', '面白い', '楽しい', 'なるほど', 'ふふ', 'あはは', 'ほっほ', '悪くねえ', 'お茶', '紅茶', '順調', 'お話し'];
+        avoidKeywords.push('手が離せ', '話しかけんな', '話しかけないで', '邪魔しないで', 'おはよ', 'おやすみ', 'もう寝');
     } else if (contextType === 'talk_free') {
         if (isLateNight) {
             priorityKeywords = ['夜', 'こんな時間', 'まだ起きて', '静か', 'お茶', '紅茶', 'お菓子', '座る', '座り', '君か', 'いらして', '来た'];
@@ -2863,28 +3318,23 @@ function pickContextualSample(profile, state, contextType = 'monologue', strictO
     if (priorityKeywords.length > 0) {
         const matched = basePool.filter(s => priorityKeywords.some(kw => kw && s.includes(kw)));
         if (matched.length > 0) {
-            return matched[Math.floor(Math.random() * matched.length)];
+            return chooseAndRecord(matched);
         }
     }
 
     if (strictOnly) return '';
-    return basePool[Math.floor(Math.random() * basePool.length)];
+    return chooseAndRecord(basePool);
 }
 
 /**
  * 自由入力テキストから隠しふれあい・食事・労いなどの意図を解析する
- * - request_pat: 住人へのお願い（「頭を撫でて」「よしよしして」「褒めて」等）
- * - give_pat: 観察者からのふれあい（「頭を撫でる」「なでなで」「ポンポン」等）
- * - meal_share: おすそ分けのお願い（「一口ちょうだい」「分けて」「味見させて」等）
- * - meal_taste: 食事・飲み物への質問や感想（「おいしい？」「おいしそう」「何食べてるの？」等）
- * - care_gift: 温かい差し入れや労い（「お疲れ様」「ありがとう」「お茶を淹れる」等）
  */
 function detectTalkIntent(message, actionType) {
     const text = String(message || '').trim();
     if (!text) return 'general';
 
     // 1. 観察者が住人を撫でる・触れようとする明示的表現（「頭を撫でてあげる」「撫でてもいい？」「撫でさせて」等を最優先で判定）
-    if (/(頭を?|背中を?)?(なで|撫で|なでなで|撫で撫で|よしよし|ポンポン|ぽんぽん|頭を?ぽん|頭を?ポン)(て|って|して)?(あげる|あげよう|あげたい|もいい|てもいい|させて|させてもら|しにき|しに来|ようか|てやる)/.test(text)) {
+    if (/(頭を?|背中を?)?(なで|撫で|なでなで|撫で撫で|よしよし|ポンポン|ぽんぽん|頭を?ぽん|頭を?ポン)(て|って|して)?(あげる|あげよう|あげたい|もいい|てもいい|いい|させて|させてもら|しにき|しに来|ようか|てやる)/.test(text)) {
         return 'give_pat';
     }
 
@@ -2900,7 +3350,7 @@ function detectTalkIntent(message, actionType) {
 
     // 4. 食事のおすそ分け（「分けて」「ちょうだい」は食事中または飲食・おすそ分けワードを伴う場合のみに限定）
     if (
-        /(一口|ひとくち|１口|1口|あーん|あ〜ん|味見させて|食べさせて|少しください|少しくれ|おすそわけ|おすそ分け)/.test(text) ||
+        /(一口|ひとくち|１口|1口|味見させて|食べさせて|少しください|少しくれ|おすそわけ|おすそ分け)/.test(text) ||
         ((actionType === 'meal' || /(一口|ひとくち|少し|ちょっと|半分|それ|お菓子|ごはん|ご飯|パン|ケーキ|クッキー|食べ|飲)/.test(text)) && /(わけて|分けて|ちょうだい|頂戴)/.test(text))
     ) {
         return 'meal_share';
@@ -2978,60 +3428,94 @@ function generateContextualMonologue(profile, state) {
         return lines[Math.floor(Math.random() * lines.length)];
     }
 
-    const sample = pickContextualSample(profile, state, 'monologue');
-    const favPrepare = formatFavoritePhrase(fav, 'prepare');
-    const favWith = formatFavoritePhrase(fav, 'with');
-    const favEnjoy = formatFavoritePhrase(fav, 'enjoy');
+    const getMonologueSample = () => pickContextualSample(profile, state, 'monologue');
+    const favPrepare = formatFavoritePhrase(fav, 'prepare', profile);
+    const favWith = formatFavoritePhrase(fav, 'with', profile);
+    const favEnjoy = formatFavoritePhrase(fav, 'enjoy', profile);
+    const validFriends = Array.isArray(profile.friends) ? profile.friends.filter(f => f && getFriendDisplayName(f)) : [];
+    const pickFriendContext = () => {
+        const f = validFriends[Math.floor(Math.random() * validFriends.length)];
+        const friendName = getFriendDisplayName(f);
+        const friendAliases = getFriendAliases(f);
+        const friendSample = pickContextualSample(profile, state, 'monologue', true, friendAliases) || getMonologueSample();
+        return { friendName, friendSample };
+    };
 
     if (state.actionType === 'morning') {
+        const sample = getMonologueSample();
         const timeWord = (state.hour >= 5 && state.hour <= 10) ? `${season}の朝の空気の中、` : '目を覚まして、';
         if (sample) {
-            return `「${sample}」\n（${timeWord}${favPrepare}身支度を整えているようだ）`;
+            return formatSampleWithNarration(sample, `（${timeWord}${favPrepare}身支度を整えているようだ）`);
         }
         return `（${timeWord}${name}は身支度を整えているようだ）`;
     }
 
     if (state.actionType === 'meal') {
+        if (validFriends.length > 0 && Math.random() < 0.30) {
+            const { friendName, friendSample } = pickFriendContext();
+            const mealFriendNarrations = [
+                `（${friendName}とよく話す美味しいもののことを思い出しながら、${state.currentAction}ようだ）`,
+                `（今度${friendName}と一緒に食べたいなと考えつつ、${state.currentAction}ようだ）`,
+                `（${favEnjoy}、${friendName}の近況をふと思い浮かべて${state.currentAction}ようだ）`
+            ];
+            const narration = mealFriendNarrations[Math.floor(Math.random() * mealFriendNarrations.length)];
+            return formatSampleWithNarration(friendSample, narration);
+        }
+        const sample = getMonologueSample();
         if (sample) {
-            return `「${sample}」\n（${favEnjoy}、${state.currentAction}ようだ）`;
+            return formatSampleWithNarration(sample, `（${favEnjoy}、${state.currentAction}ようだ）`);
         }
         return `（${name}は${favPrepare}、${state.currentAction}ようだ）`;
     }
 
     if (state.actionType === 'work') {
+        const sample = getMonologueSample();
         if (sample) {
-            return `「${sample}」\n（${workplace}での予定に集中して取り組んでいるようだ）`;
+            return formatSampleWithNarration(sample, `（${workplace}での予定に集中して取り組んでいるようだ）`);
         }
         return `（現在は${state.currentAction}の時間だ。集中して取り組んでいる様子がうかがえる）`;
     }
 
     if (state.actionType === 'return') {
+        if (validFriends.length > 0 && Math.random() < 0.30) {
+            const { friendName, friendSample } = pickFriendContext();
+            const returnFriendNarrations = [
+                `（今日の予定を終えて部屋に戻り、${friendName}に話したい出来事を思い浮かべながら一息ついている）`,
+                `（帰宅して${favPrepare}ほっと一息つきつつ、${friendName}は元気だろうかと思いを巡らせている）`,
+                `（一日の予定を終えて帰宅し、今度${friendName}を誘ってみようかと考えながらくつろいでいる）`
+            ];
+            const narration = returnFriendNarrations[Math.floor(Math.random() * returnFriendNarrations.length)];
+            return formatSampleWithNarration(friendSample, narration);
+        }
+        const sample = getMonologueSample();
         if (sample) {
-            return `「${sample}」\n（今日の予定を終えて帰宅し、${favPrepare}一息ついている）`;
+            return formatSampleWithNarration(sample, `（今日の予定を終えて帰宅し、${favPrepare}一息ついている）`);
         }
         return `（今日の予定を終えて部屋に戻り、${favPrepare}ほっと一息ついているようだ）`;
     }
 
     if (state.actionType === 'hobby') {
         const hobby = state.currentHobby || '休息';
-        const friends = Array.isArray(profile.friends) ? profile.friends.filter(f => f && getFriendDisplayName(f)) : [];
-        const useFriendEpisode = friends.length > 0 && Math.random() < 0.2;
-        if (useFriendEpisode) {
-            const friend = friends[Math.floor(Math.random() * friends.length)];
-            const friendName = getFriendDisplayName(friend);
-            if (sample) {
-                return `「${sample}」\n（${seasonAtmosphere}${friendName}のことをふと思い浮かべつつ、${hobby}をして過ごしている）`;
-            }
-            return `（${seasonAtmosphere}${name}は${friendName}との出来事を思い出しながら、${hobby}をして穏やかに過ごしているようだ）`;
+        if (validFriends.length > 0 && Math.random() < 0.35) {
+            const { friendName, friendSample } = pickFriendContext();
+            const hobbyFriendNarrations = [
+                `（${seasonAtmosphere}${friendName}のことをふと思い浮かべつつ、${hobby}をして過ごしている）`,
+                `（${seasonAtmosphere}今度${friendName}に話してみようと考えながら、${hobby}を楽しんでいるようだ）`,
+                `（${seasonAtmosphere}${name}は${friendName}との出来事を思い出しながら、${hobby}をして穏やかに過ごしているようだ）`
+            ];
+            const narration = hobbyFriendNarrations[Math.floor(Math.random() * hobbyFriendNarrations.length)];
+            return formatSampleWithNarration(friendSample, narration);
         }
 
+        const sample = getMonologueSample();
         if (sample) {
-            return `「${sample}」\n（${seasonAtmosphere}${favWith}、${hobby}をして穏やかな時間を過ごしている）`;
+            return formatSampleWithNarration(sample, `（${seasonAtmosphere}${favWith}、${hobby}をして穏やかな時間を過ごしている）`);
         }
         return `（${seasonAtmosphere}${name}は${favEnjoy}、${hobby}をして静かに過ごしているようだ）`;
     }
 
-    return sample ? `「${sample}」` : `（${name}は穏やかに過ごしている）`;
+    const fallbackSample = getMonologueSample();
+    return fallbackSample ? formatSampleWithNarration(fallbackSample) : `（${name}は穏やかに過ごしている）`;
 }
 
 function maybeCreateThoughtEvent(profile, state) {
@@ -3047,8 +3531,7 @@ function maybeCreateThoughtEvent(profile, state) {
         const h1 = hobbies[0];
         const h2 = hobbies[1] || '休息';
         const l1 = likes[0];
-        const l1Prepare = formatFavoritePhrase(l1, 'prepare');
-
+        const l1Prepare = formatFavoritePhrase(l1, 'prepare', profile);
         state.pendingThought = {
             prompt: `（${name}は少し考え事をしているようだ。このまま『${h1}』を続けるか、それとも${l1Prepare}『${h2}』にするか迷っているように見える）`,
             options: [
@@ -3193,17 +3676,23 @@ function applyScheduleForCurrentHour(charObj, isHourlyStep = false) {
 
         const likes = (profile.likes && profile.likes.length > 0) ? profile.likes : ['お茶'];
         const fav = likes[Math.floor(Math.random() * likes.length)];
-        const favEnjoy = formatFavoritePhrase(fav, 'enjoy');
+        const favEnjoy = formatFavoritePhrase(fav, 'enjoy', profile);
         const timeLabel = isHoliday ? '休日の自由な時間に' : '空いた時間に';
         const friends = Array.isArray(profile.friends) ? profile.friends.filter(f => f && getFriendDisplayName(f)) : [];
 
-        if (friends.length > 0 && Math.random() < 0.22) {
+        if (friends.length > 0 && Math.random() < 0.32) {
             const friend = friends[Math.floor(Math.random() * friends.length)];
             const friendName = getFriendDisplayName(friend);
+            const friendMemories = [
+                `${timeLabel}、${friendName}のことを思い浮かべつつ${chosenHobby}をして静かに過ごした。`,
+                `${timeLabel}、${chosenHobby}をしながら、今度${friendName}に話したいことを考えて穏やかに過ごした。`,
+                `${timeLabel}、${friendName}との出来事を懐かしく思い出しながら、${chosenHobby}をして過ごした。`
+            ];
             upsertDailyMemory(
                 charObj,
-                `${timeLabel}、${friendName}のことを思い浮かべつつ${chosenHobby}をして静かに過ごした。`,
-                false
+                friendMemories[Math.floor(Math.random() * friendMemories.length)],
+                false,
+                { isFriendEvent: true }
             );
         } else {
             upsertDailyMemory(
@@ -3223,6 +3712,7 @@ function advanceOneHourStep(charObj) {
     const { profile, state } = charObj;
     const prevAction = state.currentAction;
     const prevDay = state.day;
+    const hadTalkInPrevHour = (state.lastTalkedTimeKey === getTimeKey(state) && (state.talkCountInHour || 0) > 0);
 
     state.hour += 1;
     if (state.hour >= 24) {
@@ -3248,9 +3738,14 @@ function advanceOneHourStep(charObj) {
 
     applyScheduleForCurrentHour(charObj, true);
 
-    if (state.currentAction !== prevAction || state.day !== prevDay) {
+    if (state.currentAction !== prevAction || state.day !== prevDay || hadTalkInPrevHour) {
+        resetHourlyConversationState(state, '');
         state.currentSpeech = generateContextualMonologue(profile, state);
+        resetHourlyConversationState(state, state.currentSpeech, { keepUsedSamples: true });
         state.needsLLMUpdate = true;
+    } else {
+        resetHourlyConversationState(state, state.currentSpeech, { keepUsedSamples: true });
+        state.usedOfflineSamplesTimeKey = getTimeKey(state);
     }
 }
 
@@ -3269,6 +3764,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let resetConfirmStep = false;
     let hasNotifiedGeminiAuthIssue = false;
     let lastLlmErrorToastTime = 0;
+
+    // 観察日記の編集・削除確認用の一時状態
+    let editingDiaryIndex = null;
+    let deletingDiaryConfirmIndex = null;
 
     function notifyLlmErrorOncePerCooldown(message, forceToast = false) {
         const now = Date.now();
@@ -3553,9 +4052,19 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('uiDialogueText').innerHTML = lines.map(l => `<p>${escapeHtml(l)}</p>`).join('');
 
         const talkBtn = document.getElementById('btnInlineTalk');
-        const alreadyTalkedThisHour = (state.lastTalkedTimeKey === getTimeKey(state));
-        talkBtn.disabled = alreadyTalkedThisHour;
-        talkBtn.textContent = alreadyTalkedThisHour ? '💬 声かけ済 (1時間に1回)' : '💬 話しかける';
+        const talkStatus = getTalkStateForCurrentHour(state);
+        talkBtn.classList.remove('is-continuing');
+        if (talkStatus.isExhausted) {
+            talkBtn.disabled = true;
+            talkBtn.textContent = '💬 会話済（次の時間へ）';
+        } else if (talkStatus.count > 0) {
+            talkBtn.disabled = false;
+            talkBtn.classList.add('is-continuing');
+            talkBtn.textContent = `💬 話を続ける (あと${talkStatus.remaining}回)`;
+        } else {
+            talkBtn.disabled = false;
+            talkBtn.textContent = '💬 話しかける';
+        }
 
         document.getElementById('uiStatusName').textContent = profile.name;
         const subParts = [profile.job, profile.workplace, profile.affiliation ? `（${profile.affiliation}）` : ''].filter(Boolean);
@@ -3570,6 +4079,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dinnerHour = resolveDailyDinnerHour(sch, meal, hasScheduledWork);
         const fmt = h => h === null ? '--:--' : `${String(h).padStart(2, '0')}:00`;
 
+        const standaloneBreakfastHour = resolveStandaloneBreakfastHour(sch, meal, hasScheduledWork);
         const schItems = [];
 
         if (sch.wake === null) {
@@ -3578,10 +4088,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const isSleepless = (sch.sleep === null);
             const wakeRef = sch.wake;
             const schEvents = [];
+            const sleeplessHasBreakfast = (isSleepless && meal.breakfast && !(hasScheduledWork && isHourInWorkRange(sch.wake, sch.start, sch.end)));
 
             if (!isSleepless) {
-                schEvents.push({ hour: sch.wake, label: meal.breakfast ? '起床・朝食' : '起床', order: 0 });
-            } else if (meal.breakfast) {
+                const wakeLabel = (meal.breakfast && standaloneBreakfastHour === null) ? '起床・朝食' : '起床';
+                schEvents.push({ hour: sch.wake, label: wakeLabel, order: 0 });
+                if (standaloneBreakfastHour !== null) {
+                    schEvents.push({ hour: standaloneBreakfastHour, label: '朝食', order: hoursSince(standaloneBreakfastHour, wakeRef) });
+                }
+            } else if (sleeplessHasBreakfast) {
                 schEvents.push({ hour: sch.wake, label: '朝食', order: 0 });
             }
 
@@ -3598,7 +4113,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (meal.breakHour !== null && meal.breakHour !== undefined && !isHourSleeping(meal.breakHour, sch.wake, sch.sleep)) {
-                if (isSleepless || meal.breakHour !== sch.wake) {
+                const endModCheck = (hasScheduledWork && sch.end !== null) ? (sch.end % 24) : null;
+                const conflictsWithWake = (!isSleepless && meal.breakHour === sch.wake) || (sleeplessHasBreakfast && meal.breakHour === sch.wake);
+                const conflictsWithEnd = (endModCheck !== null && meal.breakHour === endModCheck);
+                if (!conflictsWithWake && !conflictsWithEnd) {
                     const brkLabel = (meal.breakHour >= 11 && meal.breakHour <= 14) ? '昼食・休憩' : '休憩・軽食';
                     schEvents.push({ hour: meal.breakHour, label: brkLabel, order: hoursSince(meal.breakHour, wakeRef) });
                 }
@@ -3707,7 +4225,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchWithTimeout(url, options, externalController = null, timeoutMs = LLM_TIMEOUT_MS) {
         const controller = externalController || new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        controller._isTimeout = false;
+        const timer = setTimeout(() => {
+            controller._isTimeout = true;
+            controller.abort();
+        }, timeoutMs);
         try {
             return await fetch(url, { ...options, signal: controller.signal });
         } finally {
@@ -3821,7 +4343,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return { text: null, errorReason: 'empty_response', errorMessage: '⚠️ AIからの応答が取得できなかったため、例文セリフを維持しました' };
         } catch (e) {
             if (e && e.name === 'AbortError') {
-                return { text: null, errorReason: 'aborted', errorMessage: '⚠️ AI通信が中断またはタイムアウトしました' };
+                if (abortController && abortController._isTimeout) {
+                    const msgTimeout = '⚠️ Gemini APIの応答がタイムアウトしました（60秒）。例文セリフで表示します';
+                    notifyLlmErrorOncePerCooldown(msgTimeout);
+                    return { text: null, errorReason: 'timeout', errorMessage: msgTimeout };
+                }
+                return { text: null, errorReason: 'aborted', errorMessage: '⚠️ AI通信が中断されました' };
             }
             const msgNet = '⚠️ Gemini APIへの通信に失敗しました。ネットワーク接続をご確認ください';
             notifyLlmErrorOncePerCooldown(msgNet);
@@ -3876,7 +4403,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return { text: null, errorReason: 'empty_response', errorMessage: '⚠️ ローカルLLMの応答が空でした' };
         } catch (e) {
             if (e && e.name === 'AbortError') {
-                return { text: null, errorReason: 'aborted', errorMessage: '⚠️ ローカルLLMの応答がタイムアウトまたは中断されました' };
+                if (abortController && abortController._isTimeout) {
+                    const msgTimeout = '⚠️ ローカルLLMの応答がタイムアウトしました（60秒）。モデル負荷やサーバー状態をご確認ください';
+                    notifyLlmErrorOncePerCooldown(msgTimeout);
+                    return { text: null, errorReason: 'timeout', errorMessage: msgTimeout };
+                }
+                return { text: null, errorReason: 'aborted', errorMessage: '⚠️ ローカルLLMの応答が中断されました' };
             }
             const msgLocal = '⚠️ ローカルLLMに接続できません。LM Studio等のサーバー起動と『Enable CORS』の設定をご確認ください';
             notifyLlmErrorOncePerCooldown(msgLocal);
@@ -3947,33 +4479,48 @@ document.addEventListener('DOMContentLoaded', () => {
 【最重要：口調・一人称・文末語尾の指定】
 ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話す。'}${samplesBlock}
 
-【絶対に守るべき出力ルール】
-1. 文末の徹底（体言止め・尻切れの禁止）：
-   - 「穏やかな朝に読書を楽しむ」「ええ、良い朝」のような体言止めや、文末の敬語・語尾を省略した表現は絶対に禁止です。
-   - 独り言であっても、必ず上記の【口調・一人称・文末語尾の指定】および【発話の例文】の語尾を使って、文の最後まで完全に言い切ってください。
+【出力ルール】
+1. 文末の徹底（体言止め・尻切れを避ける）：
+   - 「穏やかな朝に読書を楽しむ」「ええ、良い朝」のような体言止めや、文末の敬語・語尾を省略した表現は避けてください。
+   - 独り言であっても、上記の【口調・一人称・文末語尾の指定】および【発話の例文】の語尾を使って、文の最後まで完全に言い切ってください。
 2. 性格・内面の反映：
    - 単なる状況報告だけにせず、【性格・人物像】ならではの視点や思考・感情が自然に滲み出る1〜2文（40〜90文字程度）にしてください。
 3. 形式：
    - ト書き（（微笑む）などの括弧書き）や名前表記、外側の鉤括弧「」は付けず、キャラクターが口にしたセリフの文章のみを出力してください。
-4. 言語制限（最重要・日本語以外の言語の混入禁止）：
-   - 出力には必ず「自然な日本語」のみを使用してください。
-   - 英語（英単語・アルファベット文）、中国語（簡体字・繁体字特有の文字や中国語文法）、韓国語（ハングル）、ロシア語など、日本語以外の言語や文字の混入は固く禁じます。`;
+4. 使用言語（日本語のみ）：
+   - 出力には自然な日本語のみを使用してください。
+   - 英語・中国語・韓国語など、日本語以外の言語や文字は混ぜないでください。`;
 
             const recentMemories = (memories || []).slice(0, 2).map(m => m.text).join(' / ');
             const weatherName = state.weather || '晴れ';
             const isLateNight = (state.hour >= 22 || state.hour <= 4);
             const talkIntent = options.talkIntent || 'general';
-
+            const mentionedFriend = options.mentionedFriend || null;
+            const isContinuation = Boolean(options.isContinuation);
+            const convHistory = Array.isArray(options.conversationHistory) ? options.conversationHistory : [];
+            let pickedFriendForMonologue = null;
+            let pickedFriendAliasesForMonologue = [];
             let userPrompt = `【現在の状況】
 - 日時・季節・天気: ${state.year}年目 ${state.season}（${state.month}月${state.day}日・${state.dayOfWeek}曜日） ${state.hour}:00 / 天気：${weatherName}
 - 現在の行動: ${simulatedAction}
 - 最近の出来事: ${recentMemories || '普段通りの日常'}\n\n`;
 
+            if (convHistory.length > 0 && (type === 'talk' || type === 'talk_sleep')) {
+                const charDisplayName = profile.name || 'あなた';
+                const formattedHistory = convHistory.slice(-8).map(turn => {
+                    if (turn.role === 'user') {
+                        return `- 観察者: 「${turn.text}」`;
+                    }
+                    return `- ${charDisplayName}: ${turn.text}`;
+                }).join('\n');
+                userPrompt += `【直近の会話の流れ（必ずこの文脈の続きとして自然に返答すること）】\n${formattedHistory}\n\n`;
+            }
+
             let intentDirective = '';
             if (talkIntent === 'request_pat') {
                 intentDirective = '観察者（プレイヤー）から「頭を撫でてほしい／労ってほしい」とお願いされました。主語を間違えず、あなたの性格・口調・関係性に応じて、照れながら応じる・呆れつつ優しく手を伸ばす・不器用ながら頭を撫でてあげるなど、キャラクターらしい反応をしてください。';
             } else if (talkIntent === 'give_pat') {
-                intentDirective = '観察者（プレイヤー）があなたの頭をそっと撫でてきました。主語を間違えず、あなたの性格・口調・関係性に応じて、一瞬驚いて固まる・むすっとしつつも大人しく撫でられる・嬉しそうに目を細めるなど、キャラクターらしい反応をしてください。';
+                intentDirective = '観察者（プレイヤー）があなたの頭をそっと撫でてきました。主語を間違えず、あなたの性格・口調・関係性に応じて、少し照れた様子を見せる・少し驚いて目を丸くする・嬉しそうに目を細めるなど、キャラクターらしい反応をしてください。';
             } else if (talkIntent === 'meal_share') {
                 intentDirective = state.actionType === 'meal'
                     ? '現在あなたは食事・休憩中です。観察者（プレイヤー）から「一口ちょうだい／分けてほしい」と声をかけられました。あなたの性格や口調らしく、呆れつつ一口分けてあげる・照れながら差し出す・自分の分だからと軽くたしなめつつも少し譲るなど、食事の場面に合った自然な返答をしてください。'
@@ -3986,26 +4533,61 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 intentDirective = '観察者（プレイヤー）から温かい労いの言葉や差し入れを受け取りました。あなたの性格・口調らしく、感謝や少し照れた様子、ほっとした気持ちなどを自然に返答してください。';
             }
 
+            if (mentionedFriend && type === 'talk') {
+                const relNote = mentionedFriend.relation ? `（関係・特徴：${mentionedFriend.relation}）` : '';
+                const friendTalkDirective = `観察者（プレイヤー）はあなたの友人・知人である「${mentionedFriend.name}」${relNote}の話題を出しました。プロフィールにある関係性やあなたの性格を踏まえ、「${mentionedFriend.name}」について自然に反応・返答してください。`;
+                intentDirective = intentDirective ? `${intentDirective}\n${friendTalkDirective}` : friendTalkDirective;
+            }
+
             if (type === 'talk_sleep') {
                 const sleepPatNote = talkIntent === 'give_pat'
-                    ? '頭をそっと撫でられた気配に少し安心したような、'
+                    ? 'そばで誰かが静かに見守ってくれている気配に安心したような、'
                     : '';
-                userPrompt += `現在あなたは「就寝中（熟睡している状態）」です。観察者（プレイヤー）からそっと「${userMessage || '様子を見る'}」と働きかけられました。起きてしっかり会話することは絶対にせず、${sleepPatNote}意識がはっきりしないまま夢うつつに漏らす【10〜25文字程度の非常に短い寝言や寝ぼけたうめき声】のみを、あなたの口調のまま自然な日本語で出力してください。（※英語や中国語など日本語以外の言語・文字は絶対に混ぜないでください）`;
+                if (isContinuation) {
+                    userPrompt += `あなたは「就寝中（熟睡している状態）」で、さきほど寝ぼけて短い寝言を漏らした直後です。観察者（プレイヤー）がさらにそっと「${userMessage || '様子を見る'}」と働きかけてきました。目を覚まして会話はせず、${sleepPatNote}まだ夢うつつの中でさっきの寝言の続きのように漏らす【10〜20文字程度の非常に短い寝言や小さなつぶやき】のみを、あなたの口調のまま自然な日本語のみで出力してください。`;
+                } else {
+                    userPrompt += `現在あなたは「就寝中（熟睡している状態）」です。観察者（プレイヤー）からそっと「${userMessage || '様子を見る'}」と働きかけられました。目を覚まして会話はせず、${sleepPatNote}意識がはっきりしないまま夢うつつに漏らす【10〜25文字程度の非常に短い寝言や小さなつぶやき】のみを、あなたの口調のまま自然な日本語のみで出力してください。`;
+                }
             } else if (type === 'talk') {
+                const continuationRule = isContinuation
+                    ? 'これは会話の続きです。直前の自分の発言や観察者の言葉をしっかり受け止め、話題が自然に繋がる返答を1〜2文で出力してください。初対面のような挨拶のやり直しや、直前と同じ内容の繰り返しは避けてください。'
+                    : '';
+
                 if (state.actionType === 'work' || state.actionType === 'morning') {
                     const busyIntentLine = intentDirective ? `\nまた、今回の働きかけの意図は次の通りです：${intentDirective}` : '';
-                    userPrompt += `観察者（プレイヤー）から「${userMessage || '今大丈夫？'}」と声をかけられましたが、あなたは現在「${simulatedAction}」の最中で本来は手が離せません。${busyIntentLine}
-基本的には「今は忙しいから後にしてほしい」と断る立場ですが、あなたの性格・相手との関係性・そして今回かけられた言葉の内容（一言で済む労いや「頭を撫でて」「頭を撫でる」のような短いふれあい等）を踏まえて、「忙しいけれど、そのくらいなら一瞬だけ手を止めて折れてあげてもいいかな」と思えるかどうかをキャラクター自身として判断してください。
+                    if (isContinuation && options.wasBusyRefusedBefore) {
+                        userPrompt += `あなたは現在「${simulatedAction}」の最中で手が離せず、1回目に「今は忙しい」と伝えた直後ですが、観察者（プレイヤー）から続けて「${userMessage || 'まだ用がある？'}」と話しかけられました。${busyIntentLine}
+${continuationRule}
+「……まだ何か用か？本当に今は取り込んでいるんだが」のように少し困りつつも、あなたの口調らしく短く返して会話を切り上げてください。体言止めを使わずに自然な日本語のみで1〜2文で返答してください。`;
+                    } else {
+                        userPrompt += `観察者（プレイヤー）から「${userMessage || '今大丈夫？'}」と声をかけられましたが、あなたは現在「${simulatedAction}」の最中で本来は手が離せません。${busyIntentLine}
+${continuationRule ? continuationRule + '\n' : ''}基本的には「今は忙しいから後にしてほしい」と断る立場ですが、あなたの性格・相手との関係性・そして今回かけられた言葉の内容（一言で済む労いや「頭を撫でて」「頭を撫でる」のような短いふれあい等）を踏まえて、「忙しいけれど、そのくらいなら一瞬だけ手を止めて折れてあげてもいいかな」と思えるかどうかをキャラクター自身として判断してください。
 - 折れる場合：作業の手を一瞬だけ止め、呆れや照れ、あるいは優しさを滲ませながら短く応じてください。
 - 断る場合：冷たく突き放すのではなく、あなたの口調らしく「今は手が離せないから後にしてほしい」と伝えてください。
-指定された口調・例文の話し方を厳守し、体言止めを使わずに自然な日本語のみで1〜2文で返答してください。（※英語や中国語など日本語以外の言語・文字は絶対に混ぜないでください）`;
+指定された口調・例文の話し方を厳守し、体言止めを使わずに自然な日本語のみで1〜2文で返答してください。`;
+                    }
                 } else {
                     const lateNightNote = isLateNight ? '現在は深夜の静かな時間帯であることも踏まえ、' : '';
                     const intentLine = intentDirective ? `${intentDirective}\n` : '';
-                    userPrompt += `観察者（プレイヤー）から「${userMessage || '調子はどう？'}」と声をかけられました。\n${intentLine}${lateNightNote}現在の季節（${state.season}）・天気（${weatherName}）や行動（${simulatedAction}）、あなたの性格を踏まえ、指定された口調・例文の話し方で文末までしっかり言い切る形で、自然な日本語のみで1〜2文で返答してください。（※英語や中国語など日本語以外の言語・文字は絶対に混ぜないでください）`;
+                    const contLine = continuationRule ? `${continuationRule}\n` : '';
+                    userPrompt += `観察者（プレイヤー）から「${userMessage || '調子はどう？'}」と声をかけられました。\n${contLine}${intentLine}${lateNightNote}現在の季節（${state.season}）・天気（${weatherName}）や行動（${simulatedAction}）、あなたの性格を踏まえ、指定された口調・例文の話し方で文末までしっかり言い切る形で、自然な日本語のみで1〜2文で返答してください。`;
                 }
             } else {
-                userPrompt += `現在、季節は「${state.season}」、外の天気は「${weatherName}」で、あなたは「${simulatedAction}」をしています。あなたの性格が滲み出るような思考や感想を、指定された一人称・口調・例文の話し方を厳守して自然な日本語のみで1〜2文で話してください。独り言であっても決して体言止めや常体に崩さず、指定の語尾で文末まで完全に言い切ってください。（※英語や中国語など日本語以外の言語・文字は絶対に混ぜないでください）`;
+                let friendMonologueDirective = '';
+                if (friendsList.length > 0) {
+                    const friendChance = (state.actionType === 'hobby' || state.actionType === 'meal' || state.actionType === 'return') ? 0.32 : 0.15;
+                    if (Math.random() < friendChance) {
+                        const chosenFriend = friendsList[Math.floor(Math.random() * friendsList.length)];
+                        const chosenFriendName = getFriendDisplayName(chosenFriend);
+                        if (chosenFriendName) {
+                            pickedFriendForMonologue = chosenFriendName;
+                            pickedFriendAliasesForMonologue = getFriendAliases(chosenFriend);
+                            const relNote = chosenFriend.relation ? `（関係・特徴：${chosenFriend.relation}）` : '';
+                            friendMonologueDirective = `\nまた今回は、あなたの友人・知人である「${chosenFriendName}」${relNote}のことをふと思い出したり、近況ややり取り・次に会ったときの話などを現在の行動（${simulatedAction}）に自然に絡めたりしながら話してください。`;
+                        }
+                    }
+                }
+                userPrompt += `現在、季節は「${state.season}」、外の天気は「${weatherName}」で、あなたは「${simulatedAction}」をしています。あなたの性格が滲み出るような思考や感想を、指定された一人称・口調・例文の話し方を厳守して自然な日本語のみで1〜2文で話してください。独り言であっても体言止めや常体に崩さず、指定の語尾で文末まで完全に言い切ってください。${friendMonologueDirective}`;
             }
 
             const genResult = await requestLlmGeneration(sysPrompt, userPrompt, abortController);
@@ -4021,10 +4603,26 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
             if (generatedText && generatedText.length > 0) {
                 if (type === 'talk_sleep') {
                     const cleanedSleepGen = generatedText.replace(/^[…\.・]+/, '').trim() || generatedText;
-                    state.currentSpeech = `「…${cleanedSleepGen}」\n（${profile.name || '住人'}は寝ぼけているのか小さくつぶやいたが、すぐまた静かな寝息を立て始めた）`;
+                    const suffixText = isContinuation
+                        ? `（もう一度そっと様子を見ると、${profile.name || '住人'}は寝ぼけたまま小さく寝言を漏らし、やがて深い寝息に戻った）`
+                        : `（${profile.name || '住人'}は寝ぼけているのか小さくつぶやいたが、すぐまた静かな寝息を立て始めた）`;
+                    state.currentSpeech = `「…${cleanedSleepGen}」\n${suffixText}`;
                 } else if (!isTest || state.actionType !== 'sleep') {
                     state.currentSpeech = `「${generatedText}」`;
                 }
+
+                if (type === 'monologue' && !isTest) {
+                    state.conversationLog = [{ role: 'char', text: `「${generatedText}」` }];
+                    if (pickedFriendForMonologue && pickedFriendAliasesForMonologue.some(alias => generatedText.includes(alias))) {
+                        upsertDailyMemory(
+                            charObj,
+                            `${getActionNounForMemory(state, profile)}の最中、ふと${pickedFriendForMonologue}のことを思い浮かべて穏やかに過ごした。`,
+                            false,
+                            { isFriendEvent: true }
+                        );
+                    }
+                }
+
                 if (getActiveChar().profile.id === targetCharId) {
                     renderAll();
                 }
@@ -4111,6 +4709,29 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 charObj.state.currentAction = `${opt.hobby}をして過ごしている`;
                 charObj.state.currentSpeech = opt.reply;
                 charObj.state.pendingThought = null;
+
+                // 悩み選択の応答を起点に「話を続ける（あと2回）」へスムーズに繋がるようにする
+                const currentKey = getTimeKey(charObj.state);
+                if (charObj.state.lastTalkedTimeKey !== currentKey) {
+                    charObj.state.lastTalkedTimeKey = currentKey;
+                    charObj.state.talkCountInHour = 1;
+                    charObj.state.maxTalksInHour = DEFAULT_MAX_TALKS_PER_HOUR;
+                    charObj.state.usedOfflineSamplesInHour = [];
+                    charObj.state.usedOfflineSamplesTimeKey = currentKey;
+                    charObj.state.conversationLog = [
+                        { role: 'char', text: thought.prompt },
+                        { role: 'user', text: opt.label },
+                        { role: 'char', text: opt.reply }
+                    ];
+                } else {
+                    if (!Array.isArray(charObj.state.conversationLog)) charObj.state.conversationLog = [];
+                    charObj.state.conversationLog.push({ role: 'user', text: opt.label });
+                    charObj.state.conversationLog.push({ role: 'char', text: opt.reply });
+                }
+
+                const charLogIdx = charObj.state.conversationLog.length - 1;
+                const historySnapshot = charObj.state.conversationLog.slice(0, Math.max(0, charLogIdx - 1));
+
                 upsertDailyMemory(
                     charObj,
                     `何をして過ごすか迷っていたとき、ちょっとした助言をもらって${opt.hobby}をして過ごした。`,
@@ -4120,8 +4741,12 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 saveStorage();
                 renderAll();
 
-                const res = await updateSpeechWithLLM(charObj, 'talk', opt.label);
-                if (res.ok) {
+                const res = await updateSpeechWithLLM(charObj, 'talk', opt.label, {
+                    isContinuation: true,
+                    conversationHistory: historySnapshot
+                });
+                if (res.ok && res.text && charObj.state.conversationLog[charLogIdx]) {
+                    charObj.state.conversationLog[charLogIdx].text = res.text;
                     saveStorage();
                     renderAll();
                 }
@@ -4138,107 +4763,192 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         const { profile, state } = charObj;
         const name = profile.name || '住人';
 
-        const currentTimeKey = getTimeKey(state);
-        if (state.lastTalkedTimeKey === currentTimeKey) {
-            showToast('声をかけられるのは1時間に1回までです');
+        if (isGeneratingLLM) {
+            showToast('今は言葉を紡いでいる最中です。少しだけお待ちください');
             return;
         }
-        state.lastTalkedTimeKey = currentTimeKey;
+
+        const currentTimeKey = getTimeKey(state);
+        const talkStatus = getTalkStateForCurrentHour(state);
+        if (talkStatus.isExhausted) {
+            showToast('この時間帯は十分に会話を交わしました。時間を進めるとまた話しかけられます');
+            return;
+        }
+
+        clearThoughtChoicesUI();
+
+        const isContinuation = (talkStatus.count > 0);
+        if (!isContinuation) {
+            const initialSeed = extractSpokenOrSummaryText(state.currentSpeech);
+            state.lastTalkedTimeKey = currentTimeKey;
+            state.talkCountInHour = 0;
+            state.maxTalksInHour = DEFAULT_MAX_TALKS_PER_HOUR;
+            if (state.usedOfflineSamplesTimeKey !== currentTimeKey) {
+                state.usedOfflineSamplesTimeKey = currentTimeKey;
+                state.usedOfflineSamplesInHour = [];
+            }
+            state.conversationLog = initialSeed ? [{ role: 'char', text: initialSeed }] : [];
+        }
+
+        if (!Array.isArray(state.conversationLog)) {
+            state.conversationLog = [];
+        }
 
         const trimmed = (inputMessage || '').trim();
+        const userTurnText = trimmed || (isContinuation ? '（頷いて続きを促す）' : '調子はどう？');
         const talkIntent = detectTalkIntent(trimmed, state.actionType);
+        const mentionedFriend = findMentionedFriend(trimmed, profile);
         const likes = (profile.likes && profile.likes.length > 0) ? profile.likes : ['お茶'];
         const fav = likes[Math.floor(Math.random() * likes.length)];
-        const favWith = formatFavoritePhrase(fav, 'with');
+        const favWith = formatFavoritePhrase(fav, 'with', profile);
         const isLateNight = (state.hour >= 22 || state.hour <= 4);
         const isUsingLlm = (llmConfig.provider !== 'offline');
 
-        if (trimmed === '邪魔しないように見守る') {
+        // 1. 「見守りに戻る / 邪魔しないように見守る」を選んだ場合は綺麗に会話を切り上げて終了
+        if (trimmed === '邪魔しないように見守る' || trimmed === '満足して静かに見守りに戻る') {
+            state.conversationLog.push({ role: 'user', text: `（${trimmed}）` });
+            let closingSpeech = '';
             if (state.actionType === 'sleep') {
-                state.currentSpeech = `（静かな寝息を立てている${name}を起こさないよう、毛布の端をそっと直して見守った）`;
+                closingSpeech = `（静かな寝息を立てている${name}を起こさないよう、毛布の端をそっと直して見守った）`;
                 upsertDailyMemory(
                     charObj,
                     `夜は穏やかに深く眠りについた。誰かがそばで優しく見守ってくれていた気がする。`,
                     true
                 );
-            } else {
-                state.currentSpeech = `（視線に気づいて少しこちらを見たあと、${name}は穏やかに微笑んで元の作業に戻った）`;
+            } else if (isContinuation) {
+                closingSpeech = `（会話がひと段落つくと、${name}は満足そうに小さく頷いて元の「${state.currentAction}」に戻った）`;
                 upsertDailyMemory(
                     charObj,
-                    `${state.currentAction}の間、誰かに静かに見守られていた気がする。穏やかな一日だった。`,
+                    `${getActionNounForMemory(state, profile)}の合間に言葉を交わしたあと、穏やかな空気のまま静かに見守られて過ごした。`,
+                    true
+                );
+            } else {
+                closingSpeech = `（視線に気づいて少しこちらを見たあと、${name}は穏やかに微笑んで元の作業に戻った）`;
+                upsertDailyMemory(
+                    charObj,
+                    `${getActionNounForMemory(state, profile)}の間、誰かに静かに見守られていた気がする。穏やかな一日だった。`,
                     true
                 );
             }
+            state.currentSpeech = closingSpeech;
+            state.conversationLog.push({ role: 'char', text: extractSpokenOrSummaryText(closingSpeech) });
+            state.talkCountInHour = state.maxTalksInHour;
             saveStorage();
             renderAll();
-        } else if (state.actionType === 'sleep') {
-            // 就寝中は「完全に眠っていて話さない（熟睡）」と「半分寝ぼけた短い寝言」の2パターンに分岐
-            const isDeepMidnight = (state.hour >= 0 && state.hour <= 4);
-            const silentProbability = isDeepMidnight ? 0.58 : 0.50;
-            const isSilentDeepSleep = Math.random() < silentProbability;
+            return;
+        }
 
-            if (isSilentDeepSleep) {
-                if (talkIntent === 'give_pat') {
-                    state.currentSpeech = `（深く眠っている${name}の頭をそっと撫でた。目を覚ます気配はないが、規則正しい寝息が少しだけ穏やかになったように見えた）`;
-                    upsertDailyMemory(
-                        charObj,
-                        `深く眠りについていた。夢の中で誰かにそっと頭を撫でられたような温もりがあった気がする。`,
-                        true
-                    );
-                } else {
-                    const silentNarrations = [
-                        `（${name}は深く眠っていて、声をかけても反応がない。規則正しい寝息だけが聞こえる）`,
-                        `（静まり返った部屋に${name}の寝息だけが響いている。起こすのはやめてそっとしておこう）`,
-                        `（${name}は毛布にくるまってぐっすり眠っている。返事は返ってこなかった）`
-                    ];
-                    state.currentSpeech = silentNarrations[Math.floor(Math.random() * silentNarrations.length)];
-                    upsertDailyMemory(
-                        charObj,
-                        `朝まで目を覚ますことなく、静かにぐっすりと眠りについた。`,
-                        true
-                    );
-                }
-                // 熟睡パターンではLLMを呼ばず眠りを尊重する
-                saveStorage();
-                renderAll();
-            } else {
-                const sleepSample = pickContextualSample(profile, state, 'talk_sleep', true);
-                if (sleepSample) {
-                    const cleanedSleepSample = sleepSample.replace(/^[…\.・]+/, '').trim() || sleepSample;
-                    const sleepSuffix = talkIntent === 'give_pat'
-                        ? `（頭を撫でられた${name}は寝ぼけたように小さくつぶやいたが、すぐまた静かな寝息を立て始めた）`
-                        : `（${name}は寝ぼけているのか小さくつぶやいたが、すぐまた眠りに落ちてしまった）`;
-                    state.currentSpeech = `「…${cleanedSleepSample}」\n${sleepSuffix}`;
-                } else if (talkIntent === 'give_pat') {
-                    state.currentSpeech = `（頭をそっと撫でられ、${name}は寝ぼけたまま小さく身じろぎして何かむにゃむにゃとつぶやいたが、すぐまた眠りに落ちてしまった）`;
-                } else {
-                    const halfAsleepNarrations = [
-                        `（${name}は寝ぼけているのか、小さく身じろぎして何かむにゃむにゃとつぶやいたが、すぐまた眠りに落ちてしまった）`,
-                        `（声をかけると、${name}は半分寝ぼけたようにわずかに眉を動かして寝返りを打ったが、そのまま深い眠りに戻った）`
-                    ];
-                    state.currentSpeech = halfAsleepNarrations[Math.floor(Math.random() * halfAsleepNarrations.length)];
-                }
+        // 会話回数を1進める
+        state.talkCountInHour += 1;
+        state.conversationLog.push({ role: 'user', text: userTurnText });
 
-                upsertDailyMemory(
-                    charObj,
-                    `ぐっすり眠っていた。夢うつつの中で、誰かにそっと声をかけられたような気配がした。`,
-                    true
-                );
-                saveStorage();
-                renderAll();
+        // 2. 就寝中（sleep）に話しかけたとき
+        if (state.actionType === 'sleep') {
+            if (!isContinuation) {
+                const isDeepMidnight = (state.hour >= 0 && state.hour <= 4);
+                const silentProbability = isDeepMidnight ? 0.58 : 0.50;
+                const isSilentDeepSleep = Math.random() < silentProbability;
 
-                const res = await updateSpeechWithLLM(charObj, 'talk_sleep', trimmed || '様子を見る', { talkIntent });
-                if (res.ok) {
+                if (isSilentDeepSleep) {
+                    // 熟睡無反応パターンは1回で終了（眠りを尊重）
+                    state.maxTalksInHour = 1;
+                    state.talkCountInHour = 1;
+                    let silentSpeech = '';
+                    if (talkIntent === 'give_pat') {
+                        silentSpeech = `（深く眠っている${name}の毛布をそっと整えて見守った。目を覚ます気配はないが、規則正しい寝息が少しだけ穏やかになったように見えた）`;
+                        upsertDailyMemory(
+                            charObj,
+                            `深く眠りについていた。そばで誰かが優しく見守ってくれていたような温もりがあった気がする。`,
+                            true
+                        );
+                    } else {
+                        const silentNarrations = [
+                            `（${name}は深く眠っていて、声をかけても反応がない。規則正しい寝息だけが聞こえる）`,
+                            `（静まり返った部屋に${name}の寝息だけが響いている。起こすのはやめてそっとしておこう）`,
+                            `（${name}は毛布にくるまってぐっすり眠っている。返事は返ってこなかった）`
+                        ];
+                        silentSpeech = silentNarrations[Math.floor(Math.random() * silentNarrations.length)];
+                        upsertDailyMemory(
+                            charObj,
+                            `朝まで目を覚ますことなく、静かにぐっすりと眠りについた。`,
+                            true
+                        );
+                    }
+                    state.currentSpeech = silentSpeech;
+                    state.conversationLog.push({ role: 'char', text: extractSpokenOrSummaryText(silentSpeech) });
                     saveStorage();
                     renderAll();
+                    return;
+                } else {
+                    // 寝ぼけパターンは最大2回（もう1回だけそっと様子を見られる）
+                    state.maxTalksInHour = 2;
                 }
             }
-        } else if (state.actionType === 'work' || state.actionType === 'morning') {
-            // 昼間の多忙時：オフライン時は短いふれあい・労いなら一瞬だけ折れて応じ、LLM時は「そのくらいなら折れるかな」と思考させる
+
+            const sleepSample = pickContextualSample(profile, state, 'talk_sleep', true);
+            let sleepSpeech = '';
+            if (sleepSample) {
+                const sleepSuffix = isContinuation
+                    ? `（もう一度そっと様子を見ると、${name}は寝ぼけたまま小さく寝言を漏らし、やがて深い寝息に戻った）`
+                    : (talkIntent === 'give_pat'
+                        ? `（そばで見守る気配に、${name}は寝ぼけたように小さくつぶやいたが、すぐまた静かな寝息を立て始めた）`
+                        : `（${name}は寝ぼけているのか小さくつぶやいたが、すぐまた眠りに落ちてしまった）`);
+                sleepSpeech = formatSampleWithNarration(sleepSample, sleepSuffix, { isSleepPrefix: true });
+            } else if (isContinuation) {
+                sleepSpeech = `（もう一度そっと様子を見ると、${name}は小さく寝返りを打って寝言を漏らしたあと、やがて深い寝息に戻った）`;
+            } else if (talkIntent === 'give_pat') {
+                sleepSpeech = `（毛布を整えて静かに見守っていると、${name}は寝ぼけたまま小さく身じろぎして何かむにゃむにゃとつぶやいたが、すぐまた眠りに落ちてしまった）`;
+            } else {
+                const halfAsleepNarrations = [
+                    `（${name}は寝ぼけているのか、小さく身じろぎして何かむにゃむにゃとつぶやいたが、すぐまた眠りに落ちてしまった）`,
+                    `（声をかけると、${name}は半分寝ぼけたようにわずかに眉を動かして寝返りを打ったが、そのまま深い眠りに戻った）`
+                ];
+                sleepSpeech = halfAsleepNarrations[Math.floor(Math.random() * halfAsleepNarrations.length)];
+            }
+
+            state.currentSpeech = sleepSpeech;
+            state.conversationLog.push({ role: 'char', text: extractSpokenOrSummaryText(sleepSpeech) });
+            const charLogIdx = state.conversationLog.length - 1;
+            const historySnapshot = state.conversationLog.slice(0, Math.max(0, charLogIdx - 1));
+
+            upsertDailyMemory(
+                charObj,
+                `ぐっすり眠っていた。夢うつつの中で、誰かにそっと声をかけられたような気配がした。`,
+                true
+            );
+            saveStorage();
+            renderAll();
+
+            const res = await updateSpeechWithLLM(charObj, 'talk_sleep', userTurnText, {
+                talkIntent,
+                isContinuation,
+                conversationHistory: historySnapshot
+            });
+            if (res.ok && res.text && state.conversationLog[charLogIdx]) {
+                state.conversationLog[charLogIdx].text = res.text;
+                saveStorage();
+                renderAll();
+            }
+            return;
+        }
+
+        // 3. 仕事・授業・朝の支度中（多忙時 work / morning）に話しかけたとき
+        if (state.actionType === 'work' || state.actionType === 'morning') {
+            const isSofteningIntent = (talkIntent === 'request_pat' || talkIntent === 'give_pat' || talkIntent === 'care_gift');
+
+            if (!isContinuation) {
+                // 1回目でふれあい・労いなら最大3回、通常の雑談で断った場合は最大2回（あと1回念押しして終了）
+                state.maxTalksInHour = isSofteningIntent ? DEFAULT_MAX_TALKS_PER_HOUR : 2;
+            }
+
+            const wasBusyRefusedBefore = (isContinuation && state.maxTalksInHour === 2 && !isSofteningIntent);
+            const busyNoun = getActionNounForMemory(state, profile);
+            let busySpeech = '';
+
             if (talkIntent === 'request_pat') {
                 const patSample = pickContextualSample(profile, state, 'talk_request_pat', true);
                 const narration = `（${name}は「${state.currentAction}」の手をほんの一瞬だけ止め、少し呆れたように息をつきつつも、そっと手を伸ばして頭を撫でてくれた）`;
-                state.currentSpeech = patSample ? `「${patSample}」\n${narration}` : narration;
+                busySpeech = formatSampleWithNarration(patSample, narration);
                 upsertDailyMemory(
                     charObj,
                     `忙しい合間だったが、頼まれてほんの少しだけ手を止め、頭を撫でて応じた。`,
@@ -4246,149 +4956,250 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 );
             } else if (talkIntent === 'give_pat') {
                 const patSample = pickContextualSample(profile, state, 'talk_give_pat', true);
-                const narration = `（${state.currentAction}の最中だったが、そっと伸ばされた手のひらに${name}は一瞬だけ動きを止め、少し照れくさそうに受け入れたあと再び作業へ戻った）`;
-                state.currentSpeech = patSample ? `「${patSample}」\n${narration}` : narration;
+                const narration = `（${busyNoun}の最中だったが、労いの仕草に${name}は一瞬だけ動きを止め、少し照れくさそうに微笑んでから再び作業へ戻った）`;
+                busySpeech = formatSampleWithNarration(patSample, narration);
                 upsertDailyMemory(
                     charObj,
-                    `${state.currentAction}の途中にそっと頭を撫でられ、ほんの一瞬だけ肩の力が抜けた。`,
+                    `${busyNoun}の途中にそっと労われて、ほんの一瞬だけ肩の力が抜けた。`,
                     true
                 );
             } else if (talkIntent === 'care_gift') {
                 const careSample = pickContextualSample(profile, state, 'talk_care_gift', true);
                 const narration = `（${name}は「${state.currentAction}」の手をほんの一瞬だけ止め、温かい気遣いに少し表情を和らげて短く応じてくれた）`;
-                state.currentSpeech = careSample ? `「${careSample}」\n${narration}` : narration;
+                busySpeech = formatSampleWithNarration(careSample, narration);
                 upsertDailyMemory(
                     charObj,
-                    `${state.currentAction}で忙しい最中だったが、温かい気遣いに少し表情を和らげた。`,
+                    `${busyNoun}で忙しい最中だったが、温かい気遣いに少し表情を和らげた。`,
+                    true
+                );
+            } else if (wasBusyRefusedBefore) {
+                const busySample = pickContextualSample(profile, state, 'talk_busy', true);
+                const narration = `（${name}は手を止めずに少し困ったように眉を寄せ、今は本当に「${state.currentAction}」で手が離せないと短く念押しした）`;
+                busySpeech = formatSampleWithNarration(busySample, narration);
+                upsertDailyMemory(
+                    charObj,
+                    `${busyNoun}の最中に二度ほど声をかけられたが、今は手が離せないと伝えて作業に戻った。`,
                     true
                 );
             } else {
                 const busySample = pickContextualSample(profile, state, 'talk_busy');
                 if (busySample) {
-                    state.currentSpeech = `「${busySample}」\n（${name}は現在「${state.currentAction}」で手が離せないようだ）`;
+                    busySpeech = formatSampleWithNarration(busySample, `（${name}は現在「${state.currentAction}」で手が離せないようだ）`);
                 } else {
-                    state.currentSpeech = `（${name}は現在「${state.currentAction}」で手が離せないようだ。落ち着いたらまた後で声をかけよう）`;
+                    busySpeech = `（${name}は現在「${state.currentAction}」で手が離せないようだ。落ち着いたらまた後で声をかけよう）`;
                 }
                 upsertDailyMemory(
                     charObj,
                     isUsingLlm
-                        ? `${state.currentAction}の最中に声をかけられ、忙しい合間に短い言葉を交わした。`
-                        : `${state.currentAction}に声をかけられたが、手が離せず後にしてもらった。`,
+                        ? `${busyNoun}の最中に声をかけられ、忙しい合間に短い言葉を交わした。`
+                        : `${busyNoun}の最中に声をかけられたが、手が離せず後にしてもらった。`,
                     true
                 );
             }
+
+            state.currentSpeech = busySpeech;
+            state.conversationLog.push({ role: 'char', text: extractSpokenOrSummaryText(busySpeech) });
+            const charLogIdx = state.conversationLog.length - 1;
+            const historySnapshot = state.conversationLog.slice(0, Math.max(0, charLogIdx - 1));
 
             saveStorage();
             renderAll();
 
-            const res = await updateSpeechWithLLM(charObj, 'talk', trimmed || '今ちょっといい？', { talkIntent });
-            if (res.ok) {
+            const res = await updateSpeechWithLLM(charObj, 'talk', userTurnText, {
+                talkIntent,
+                mentionedFriend,
+                isContinuation,
+                wasBusyRefusedBefore,
+                conversationHistory: historySnapshot
+            });
+            if (res.ok && res.text && state.conversationLog[charLogIdx]) {
+                state.conversationLog[charLogIdx].text = res.text;
                 saveStorage();
                 renderAll();
             }
-        } else {
-            const actLabel = state.actionType === 'meal' ? '食事・休憩' : (state.currentHobby || '休息');
-            const timeScene = isLateNight ? '静まり返った夜更けの部屋で、' : '';
+            return;
+        }
 
-            if (talkIntent === 'request_pat') {
-                const patSample = pickContextualSample(profile, state, 'talk_request_pat', true);
-                const narration = `（少し驚いたように目を丸くしたあと、${name}は少し照れくさそうに手を伸ばし、そっと頭を撫でてくれた）`;
-                state.currentSpeech = patSample ? `「${patSample}」\n${narration}` : narration;
+        // 4. 自由時間・食事・休憩・帰宅などの通常時間帯
+        const actLabel = state.actionType === 'meal' ? '食事・休憩' : (state.currentHobby || '休息');
+        const timeScene = isLateNight ? '静まり返った夜更けの部屋で、' : '';
+        let replySpeech = '';
+
+        if (talkIntent === 'request_pat') {
+            const patSample = pickContextualSample(profile, state, 'talk_request_pat', true);
+            const narration = `（少し驚いたように目を丸くしたあと、${name}は少し照れくさそうに手を伸ばし、そっと頭を撫でてくれた）`;
+            replySpeech = formatSampleWithNarration(patSample, narration);
+            upsertDailyMemory(
+                charObj,
+                `${actLabel}の合間に頼まれ、少し照れくさそうにそっと頭を撫でてあげた。`,
+                true
+            );
+        } else if (talkIntent === 'give_pat') {
+            const patSample = pickContextualSample(profile, state, 'talk_give_pat', true);
+            const narration = `（少し驚いた様子を見せたあと、${name}は照れくさそうに目を細めて、穏やかに応じている）`;
+            replySpeech = formatSampleWithNarration(patSample, narration);
+            upsertDailyMemory(
+                charObj,
+                `頭を撫でられて少し照れつつも、穏やかな表情を見せていた。`,
+                true
+            );
+        } else if (talkIntent === 'meal_share') {
+            const shareSample = pickContextualSample(profile, state, 'talk_meal_share', true);
+            if (state.actionType === 'meal') {
+                const narration = `（${name}は少し驚いたようにこちらを見たあと、小さく笑って「一口だけ」と言わんばかりに食事を少し分けてくれた）`;
+                replySpeech = formatSampleWithNarration(shareSample, narration);
                 upsertDailyMemory(
                     charObj,
-                    `${actLabel}の合間に頼まれ、少し照れくさそうにそっと頭を撫でてあげた。`,
-                    true
-                );
-            } else if (talkIntent === 'give_pat') {
-                const patSample = pickContextualSample(profile, state, 'talk_give_pat', true);
-                const narration = `（そっと伸ばした手のひらに、${name}は一瞬驚いた様子を見せたものの、嫌がる素振りはなく静かに受け入れている）`;
-                state.currentSpeech = patSample ? `「${patSample}」\n${narration}` : narration;
-                upsertDailyMemory(
-                    charObj,
-                    `静かに頭を撫でられ、少し驚いた様子を見せつつも穏やかに受け入れていた。`,
-                    true
-                );
-            } else if (talkIntent === 'meal_share') {
-                const shareSample = pickContextualSample(profile, state, 'talk_meal_share', true);
-                if (state.actionType === 'meal') {
-                    const narration = `（${name}は少し驚いたようにこちらを見たあと、小さく笑って「一口だけ」と言わんばかりに食事を少し分けてくれた）`;
-                    state.currentSpeech = shareSample ? `「${shareSample}」\n${narration}` : narration;
-                    upsertDailyMemory(
-                        charObj,
-                        `食事の途中、「一口ちょうだい」とねだられて少しだけおすそ分けした。`,
-                        true
-                    );
-                } else {
-                    const narration = `（今は食事の時間ではないが、${name}は手元の${fav}を気にかけて少し分けてくれようとしているようだ）`;
-                    state.currentSpeech = shareSample ? `「${shareSample}」\n${narration}` : narration;
-                    upsertDailyMemory(
-                        charObj,
-                        `${actLabel}の合間に、ちょっとしたおすそ分けのやり取りをして和やかに過ごした。`,
-                        true
-                    );
-                }
-            } else if (talkIntent === 'meal_taste') {
-                const tasteSample = pickContextualSample(profile, state, 'talk_meal_taste', true);
-                if (state.actionType === 'meal') {
-                    const narration = `（食事の感想を尋ねると、${name}は満足そうに頷き、ゆっくりと味わうようにひと口運んだ）`;
-                    state.currentSpeech = tasteSample ? `「${tasteSample}」\n${narration}` : narration;
-                    upsertDailyMemory(
-                        charObj,
-                        `食事のひとときに味の感想を聞かれ、満足そうに頷きながら美味しくいただいた。`,
-                        true
-                    );
-                } else {
-                    const freeSample = tasteSample || pickContextualSample(profile, state, 'talk_free');
-                    state.currentSpeech = freeSample
-                        ? `「${freeSample}」\n（${timeScene}${name}は${fav}や食べ物の話に少し表情を緩めて応じている）`
-                        : `（${timeScene}${name}は${fav}の話題に少し表情を緩めて、穏やかに応じてくれた）`;
-                    upsertDailyMemory(
-                        charObj,
-                        `${actLabel}の合間に、食べ物や${fav}の話をして穏やかに過ごした。`,
-                        true
-                    );
-                }
-            } else if (talkIntent === 'care_gift') {
-                const careSample = pickContextualSample(profile, state, 'talk_care_gift', true);
-                const narration = `（${timeScene}温かい気遣いに、${name}は少し表情を和らげてほっと息をついたようだ）`;
-                state.currentSpeech = careSample ? `「${careSample}」\n${narration}` : narration;
-                upsertDailyMemory(
-                    charObj,
-                    `${actLabel}の合間に温かい気遣いを受け、穏やかな気持ちで過ごした。`,
+                    `食事の途中、「一口ちょうだい」とねだられて少しだけおすそ分けした。`,
                     true
                 );
             } else {
-                const freeSample = pickContextualSample(profile, state, 'talk_free');
-                if (freeSample) {
-                    state.currentSpeech = `「${freeSample}」\n（${timeScene}${actLabel}の手を少し休めて、こちらの声かけに穏やかに応じている）`;
-                } else {
-                    state.currentSpeech = `（${timeScene}${name}は${actLabel}の手を少し止め、${favWith}穏やかに応じてくれた）`;
-                }
+                const narration = `（今は食事の時間ではないが、${name}は手元の${fav}を気にかけて少し分けてくれようとしているようだ）`;
+                replySpeech = formatSampleWithNarration(shareSample, narration);
                 upsertDailyMemory(
                     charObj,
-                    `${actLabel}の合間に、${fav}や日常のことを少し言葉にして交わした。`,
+                    `${actLabel}の合間に、ちょっとしたおすそ分けのやり取りをして和やかに過ごした。`,
                     true
                 );
             }
+        } else if (talkIntent === 'meal_taste') {
+            const tasteSample = pickContextualSample(profile, state, 'talk_meal_taste', true);
+            if (state.actionType === 'meal') {
+                const narration = `（食事の感想を尋ねると、${name}は満足そうに頷き、ゆっくりと味わうようにひと口運んだ）`;
+                replySpeech = formatSampleWithNarration(tasteSample, narration);
+                upsertDailyMemory(
+                    charObj,
+                    `食事のひとときに味の感想を聞かれ、満足そうに頷きながら美味しくいただいた。`,
+                    true
+                );
+            } else {
+                const freeSample = tasteSample || pickContextualSample(profile, state, isContinuation ? 'talk_continue' : 'talk_free');
+                replySpeech = freeSample
+                    ? formatSampleWithNarration(freeSample, `（${timeScene}${name}は${fav}や食べ物の話に少し表情を緩めて応じている）`)
+                    : `（${timeScene}${name}は${fav}の話題に少し表情を緩めて、穏やかに応じてくれた）`;
+                upsertDailyMemory(
+                    charObj,
+                    `${actLabel}の合間に、食べ物や${fav}の話をして穏やかに過ごした。`,
+                    true
+                );
+            }
+        } else if (talkIntent === 'care_gift') {
+            const careSample = pickContextualSample(profile, state, 'talk_care_gift', true);
+            const narration = `（${timeScene}温かい気遣いに、${name}は少し表情を和らげてほっと息をついたようだ）`;
+            replySpeech = formatSampleWithNarration(careSample, narration);
+            upsertDailyMemory(
+                charObj,
+                `${actLabel}の合間に温かい気遣いを受け、穏やかな気持ちで過ごした。`,
+                true
+            );
+        } else if (mentionedFriend) {
+            const friendTalkSample = pickContextualSample(profile, state, 'talk_friend', false, mentionedFriend.aliases || [mentionedFriend.name]);
+            const friendTalkNarrations = [
+                `（${timeScene}${mentionedFriend.name}の話題を振られ、${name}は少し懐かしそうに表情を和らげて言葉を返した）`,
+                `（${timeScene}${mentionedFriend.name}の名前を聞くと、${name}は嬉しそうに目を細めて思い出や近況を語ってくれた）`,
+                `（${timeScene}${mentionedFriend.name}のことを尋ねられ、${name}は${actLabel}の手を少し止めて穏やかに応じてくれた）`
+            ];
+            const friendNarration = friendTalkNarrations[Math.floor(Math.random() * friendTalkNarrations.length)];
+            replySpeech = formatSampleWithNarration(friendTalkSample, friendNarration);
+            upsertDailyMemory(
+                charObj,
+                `${actLabel}の合間に、${mentionedFriend.name}のことについて言葉を重ねて穏やかに過ごした。`,
+                true,
+                { isFriendEvent: true }
+            );
+        } else if (isContinuation) {
+            const contSample = pickContextualSample(profile, state, 'talk_continue');
+            const contNarrations = [
+                `（${timeScene}さきほどの話の続きを少し楽しそうに語ったあと、${name}は穏やかに微笑んだ）`,
+                `（${timeScene}こちらの相槌に頷き、${name}は${favWith}言葉を継いだ）`,
+                `（${timeScene}${name}は少し考える素振りを見せてから、会話の続きを穏やかに返してくれた）`
+            ];
+            const contNarration = contNarrations[Math.floor(Math.random() * contNarrations.length)];
+            replySpeech = formatSampleWithNarration(contSample, contNarration);
+            upsertDailyMemory(
+                charObj,
+                `${actLabel}の合間に、${fav}や日々の出来事について言葉を重ねて楽しいひとときを過ごした。`,
+                true
+            );
+        } else {
+            const freeSample = pickContextualSample(profile, state, 'talk_free');
+            if (freeSample) {
+                replySpeech = formatSampleWithNarration(freeSample, `（${timeScene}${actLabel}の手を少し休めて、こちらの声かけに穏やかに応じている）`);
+            } else {
+                replySpeech = `（${timeScene}${name}は${actLabel}の手を少し止め、${favWith}穏やかに応じてくれた）`;
+            }
+            upsertDailyMemory(
+                charObj,
+                `${actLabel}の合間に、${fav}や日常のことを少し言葉にして交わした。`,
+                true
+            );
+        }
 
+        state.currentSpeech = replySpeech;
+        state.conversationLog.push({ role: 'char', text: extractSpokenOrSummaryText(replySpeech) });
+        const charLogIdx = state.conversationLog.length - 1;
+        const historySnapshot = state.conversationLog.slice(0, Math.max(0, charLogIdx - 1));
+
+        saveStorage();
+        renderAll();
+
+        const res = await updateSpeechWithLLM(charObj, 'talk', userTurnText, {
+            talkIntent,
+            mentionedFriend,
+            isContinuation,
+            conversationHistory: historySnapshot
+        });
+        if (res.ok && res.text && state.conversationLog[charLogIdx]) {
+            state.conversationLog[charLogIdx].text = res.text;
             saveStorage();
             renderAll();
-
-            const res = await updateSpeechWithLLM(charObj, 'talk', trimmed || '調子はどう？', { talkIntent });
-            if (res.ok) {
-                saveStorage();
-                renderAll();
-            }
         }
     }
 
     function openTalkModal() {
         const charObj = getActiveChar();
-        if (charObj.state.lastTalkedTimeKey === getTimeKey(charObj.state)) {
-            showToast('声をかけられるのは1時間に1回までです');
+        if (isGeneratingLLM) {
+            showToast('今は言葉を紡いでいる最中です。少しだけお待ちください');
             return;
         }
+        const talkStatus = getTalkStateForCurrentHour(charObj.state);
+        if (talkStatus.isExhausted) {
+            showToast('この時間帯は十分に会話を交わしました。時間を進めるとまた話しかけられます');
+            return;
+        }
+
+        const isContinuing = (talkStatus.count > 0);
+        const titleEl = document.getElementById('uiTalkModalTitle');
+        const quoteBox = document.getElementById('uiTalkContextQuoteBox');
+        const quoteLabel = document.getElementById('uiTalkQuoteLabel');
+        const quoteText = document.getElementById('uiTalkQuoteText');
+        const quickInitialEl = document.getElementById('uiTalkQuickInitial');
+        const quickContinueEl = document.getElementById('uiTalkQuickContinue');
+        const quickSecTitle = document.getElementById('uiTalkQuickSectionTitle');
+        const freeSecTitle = document.getElementById('uiTalkFreeSectionTitle');
         const inp = document.getElementById('inpTalkMessage');
+
+        if (isContinuing) {
+            titleEl.textContent = `💬 ${charObj.profile.name || '住人'}と話を続ける（あと${talkStatus.remaining}回）`;
+            quoteBox.classList.add('active');
+            quoteLabel.textContent = `${charObj.profile.name || '住人'}の直前の発言・様子`;
+            quoteText.textContent = extractSpokenOrSummaryText(charObj.state.currentSpeech);
+            quickInitialEl.style.display = 'none';
+            quickContinueEl.style.display = 'flex';
+            quickSecTitle.textContent = '相槌を打つ・話を広げる（定型アクション）';
+            freeSecTitle.textContent = '話の続きを入力する';
+            inp.placeholder = '直前の発言への返事や続きの言葉を入力（Enterでも送信）...';
+        } else {
+            titleEl.textContent = `💬 ${charObj.profile.name || '住人'}に声をかける`;
+            quoteBox.classList.remove('active');
+            quoteText.textContent = '';
+            quickInitialEl.style.display = 'flex';
+            quickContinueEl.style.display = 'none';
+            quickSecTitle.textContent = 'さりげなく声をかける（定型アクション）';
+            freeSecTitle.textContent = '自由な言葉で話しかける';
+            inp.placeholder = 'かける言葉を入力（Enterでも送信可能・空欄でもOK）...';
+        }
+
         inp.value = '';
         document.getElementById('modalTalk').classList.add('active');
         setTimeout(() => inp.focus(), 50);
@@ -4691,8 +5502,28 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
 
     document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
 
-    document.getElementById('selWake').addEventListener('change', updateScheduleHintFromSelects);
-    document.getElementById('selSleep').addEventListener('change', updateScheduleHintFromSelects);
+    function syncLifestyleOnManualTimeChange() {
+        const styleEl = document.getElementById('selLifestyle');
+        const currentStyle = styleEl.value;
+        const wakeRaw = document.getElementById('selWake').value;
+        const startRaw = document.getElementById('selStart').value;
+        const endRaw = document.getElementById('selEnd').value;
+        const sleepRaw = document.getElementById('selSleep').value;
+
+        if (currentStyle === '冬眠・終日睡眠' && wakeRaw !== 'null') {
+            styleEl.value = '独自';
+        } else if (currentStyle === '不眠・24時間稼働' && sleepRaw !== 'null') {
+            styleEl.value = '独自';
+        } else if (currentStyle === '無職' && (startRaw !== 'null' || endRaw !== 'null')) {
+            styleEl.value = '独自';
+        }
+        updateScheduleHintFromSelects();
+    }
+
+    document.getElementById('selWake').addEventListener('change', syncLifestyleOnManualTimeChange);
+    document.getElementById('selStart').addEventListener('change', syncLifestyleOnManualTimeChange);
+    document.getElementById('selEnd').addEventListener('change', syncLifestyleOnManualTimeChange);
+    document.getElementById('selSleep').addEventListener('change', syncLifestyleOnManualTimeChange);
 
     document.getElementById('btnToggleMealBox').addEventListener('click', () => {
         const mealAdvBox = document.getElementById('uiMealAdvancedBox');
@@ -5072,19 +5903,38 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         profile.likes = document.getElementById('inpLikes').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
         profile.dislikes = document.getElementById('inpDislikes').value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
 
-        profile.faceImageData = isSafeImageDataUrl(tempFaceData) ? tempFaceData : '';
-        profile.roomImageData = isSafeImageDataUrl(tempRoomData) ? tempRoomData : '';
+        profile.faceImageData = sanitizeImageDataUrl(tempFaceData);
+        profile.roomImageData = sanitizeImageDataUrl(tempRoomData);
         profile.roomImages = {
-            morning: isSafeImageDataUrl(tempRoomMorning) ? tempRoomMorning : '',
-            evening: isSafeImageDataUrl(tempRoomEvening) ? tempRoomEvening : '',
-            night: isSafeImageDataUrl(tempRoomNight) ? tempRoomNight : ''
+            morning: sanitizeImageDataUrl(tempRoomMorning),
+            evening: sanitizeImageDataUrl(tempRoomEvening),
+            night: sanitizeImageDataUrl(tempRoomNight)
         };
         profile.enableDayNightEffect = Boolean(document.getElementById('chkDayNightEffect').checked);
 
         charObj.habits = createEmptyHabits(profile.hobbies, charObj.habits);
 
+        cancelInFlightLlm();
+
+        const prevTimeKey = getTimeKey(state);
+        const prevActionType = state.actionType;
+        const preserveTalkState = (state.lastTalkedTimeKey === prevTimeKey && (state.talkCountInHour || 0) > 0);
+        const savedTalkCount = state.talkCountInHour;
+        const savedMaxTalks = state.maxTalksInHour;
+
+        state.pendingThought = null;
+        clearThoughtChoicesUI();
+
         applyScheduleForCurrentHour(charObj, false);
+        resetHourlyConversationState(state, '');
         state.currentSpeech = generateContextualMonologue(profile, state);
+        resetHourlyConversationState(state, state.currentSpeech, { keepUsedSamples: true });
+
+        if (preserveTalkState && state.actionType === prevActionType) {
+            state.lastTalkedTimeKey = prevTimeKey;
+            state.talkCountInHour = savedTalkCount;
+            state.maxTalksInHour = savedMaxTalks;
+        }
 
         if (!saveStorage()) {
             charactersMap[activeCharId] = JSON.parse(backupStr);
@@ -5122,15 +5972,18 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         } else {
             memEl.innerHTML = memories.map(item => `
                 <div class="log-item">
-                    <div class="log-item-date">${escapeHtml(item.dayKey || item.dateStr)}</div>
-                    <div>${escapeHtml(item.text)}</div>
+                    <div class="log-item-header">
+                        <div class="log-item-date">${escapeHtml(item.dayKey || item.dateStr)}</div>
+                    </div>
+                    <div class="log-item-body">${escapeHtml(item.text)}</div>
                 </div>
             `).join('');
         }
     }
 
     function renderDiaryModalContent() {
-        const { profile, diary } = getActiveChar();
+        const charObj = getActiveChar();
+        const { profile, diary } = charObj;
         const charName = profile.name || '住人';
         const diaryTitleEl = document.getElementById('uiDiaryModalTitle');
         if (diaryTitleEl) diaryTitleEl.textContent = `📝 ${charName}の観察日記`;
@@ -5142,16 +5995,141 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         if (diaryInpEl) diaryInpEl.placeholder = `${charName}の今日見かけた様子や気づきを記録（Enterでも記帳）...`;
 
         const diaryEl = document.getElementById('uiDiaryList');
+        diaryEl.innerHTML = '';
+
         if (!diary || diary.length === 0) {
-            diaryEl.innerHTML = `<div class="log-item" style="color:var(--sub-text);">まだ${escapeHtml(charName)}の観察日記の記帳はありません。</div>`;
-        } else {
-            diaryEl.innerHTML = diary.map(item => `
-                <div class="log-item">
-                    <div class="log-item-date">${escapeHtml(item.dateStr)}</div>
-                    <div>${escapeHtml(item.text)}</div>
-                </div>
-            `).join('');
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'log-item';
+            emptyDiv.style.color = 'var(--sub-text)';
+            emptyDiv.textContent = `まだ${charName}の観察日記の記帳はありません。`;
+            diaryEl.appendChild(emptyDiv);
+            return;
         }
+
+        diary.forEach((item, idx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'log-item';
+
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'log-item-header';
+
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'log-item-date';
+            dateDiv.textContent = item.dateStr || '';
+            headerDiv.appendChild(dateDiv);
+
+            if (editingDiaryIndex === idx) {
+                itemDiv.appendChild(headerDiv);
+
+                const textarea = document.createElement('textarea');
+                textarea.className = 'diary-edit-area';
+                textarea.value = item.text || '';
+                textarea.rows = 3;
+                textarea.setAttribute('aria-label', '観察日記の修正内容');
+
+                const footerDiv = document.createElement('div');
+                footerDiv.className = 'diary-edit-footer';
+
+                const btnCancel = document.createElement('button');
+                btnCancel.type = 'button';
+                btnCancel.className = 'diary-mini-btn cancel-btn';
+                btnCancel.textContent = 'キャンセル';
+                btnCancel.addEventListener('click', () => {
+                    editingDiaryIndex = null;
+                    deletingDiaryConfirmIndex = null;
+                    renderDiaryModalContent();
+                });
+
+                const btnSave = document.createElement('button');
+                btnSave.type = 'button';
+                btnSave.className = 'diary-mini-btn save-btn';
+                btnSave.textContent = '保存する';
+                const commitEdit = () => {
+                    const updatedText = textarea.value.trim();
+                    if (!updatedText) {
+                        showToast('空欄のままでは保存できません（削除したい場合は「削除」を押してください）');
+                        return;
+                    }
+                    const prevText = charObj.diary[idx].text;
+                    charObj.diary[idx].text = updatedText;
+                    if (!saveStorage()) {
+                        charObj.diary[idx].text = prevText;
+                        return;
+                    }
+                    editingDiaryIndex = null;
+                    deletingDiaryConfirmIndex = null;
+                    renderDiaryModalContent();
+                    showToast('観察日記を修正しました');
+                };
+                btnSave.addEventListener('click', commitEdit);
+
+                textarea.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+                        e.preventDefault();
+                        commitEdit();
+                    }
+                });
+
+                footerDiv.appendChild(btnCancel);
+                footerDiv.appendChild(btnSave);
+                itemDiv.appendChild(textarea);
+                itemDiv.appendChild(footerDiv);
+                diaryEl.appendChild(itemDiv);
+
+                setTimeout(() => {
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+                }, 20);
+            } else {
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'diary-item-actions';
+
+                const btnEdit = document.createElement('button');
+                btnEdit.type = 'button';
+                btnEdit.className = 'diary-mini-btn';
+                btnEdit.textContent = '編集';
+                btnEdit.addEventListener('click', () => {
+                    editingDiaryIndex = idx;
+                    deletingDiaryConfirmIndex = null;
+                    renderDiaryModalContent();
+                });
+
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button';
+                const isConfirming = (deletingDiaryConfirmIndex === idx);
+                btnDel.className = isConfirming ? 'diary-mini-btn danger-confirm' : 'diary-mini-btn';
+                btnDel.textContent = isConfirming ? '本当に削除？' : '削除';
+                btnDel.addEventListener('click', () => {
+                    if (deletingDiaryConfirmIndex !== idx) {
+                        deletingDiaryConfirmIndex = idx;
+                        editingDiaryIndex = null;
+                        renderDiaryModalContent();
+                        return;
+                    }
+                    const removed = charObj.diary.splice(idx, 1);
+                    if (!saveStorage()) {
+                        charObj.diary.splice(idx, 0, ...removed);
+                        return;
+                    }
+                    deletingDiaryConfirmIndex = null;
+                    editingDiaryIndex = null;
+                    renderDiaryModalContent();
+                    showToast('観察日記を削除しました');
+                });
+
+                actionsDiv.appendChild(btnEdit);
+                actionsDiv.appendChild(btnDel);
+                headerDiv.appendChild(actionsDiv);
+                itemDiv.appendChild(headerDiv);
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'log-item-body';
+                bodyDiv.textContent = item.text || '';
+                itemDiv.appendChild(bodyDiv);
+
+                diaryEl.appendChild(itemDiv);
+            }
+        });
     }
 
     document.getElementById('btnOpenMemories').addEventListener('click', () => {
@@ -5160,6 +6138,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
     });
 
     document.getElementById('btnOpenDiary').addEventListener('click', () => {
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
         renderDiaryModalContent();
         document.getElementById('modalDiary').classList.add('active');
     });
@@ -5175,13 +6155,20 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
             dateStr: formatStateDateTime(charObj.state),
             text: text
         });
+        let trimmedOldDiary = null;
+        if (charObj.diary.length > MAX_DIARY_ENTRIES) {
+            trimmedOldDiary = charObj.diary.pop();
+        }
         if (!saveStorage()) {
             charObj.diary.shift();
+            if (trimmedOldDiary) charObj.diary.push(trimmedOldDiary);
             return;
         }
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
         inp.value = '';
         renderDiaryModalContent();
-        showToast('観察日記に記帳しました');
+        showToast(trimmedOldDiary ? `観察日記に記帳しました（上限${MAX_DIARY_ENTRIES}件のため最も古い記録を整理しました）` : '観察日記に記帳しました');
     }
 
     document.getElementById('btnAddDiary').addEventListener('click', addDiaryEntryFromInput);
@@ -5205,6 +6192,21 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         if (!badge) return;
         const currentProvider = providerOverride || llmConfig.provider || 'offline';
         const apiKeyVal = (document.getElementById('inpGeminiApiKey')?.value ?? llmConfig.geminiApiKey ?? '').trim();
+        const endpointVal = (document.getElementById('inpLlmEndpoint')?.value ?? llmConfig.localEndpoint ?? '').trim();
+        const localModelVal = (document.getElementById('inpLlmModel')?.value ?? llmConfig.localModel ?? '').trim();
+        const geminiModelVal = (document.getElementById('inpGeminiModel')?.value ?? llmConfig.geminiModel ?? '').trim();
+
+        const hasUnsavedChanges = (
+            currentProvider !== (llmConfig.provider || 'offline') ||
+            (currentProvider === 'gemini' && (apiKeyVal !== (llmConfig.geminiApiKey || '').trim() || geminiModelVal !== (llmConfig.geminiModel || 'gemini-3-flash-preview').trim())) ||
+            (currentProvider === 'local_openai' && (endpointVal !== (llmConfig.localEndpoint || '').trim() || localModelVal !== (llmConfig.localModel || 'local-model').trim()))
+        );
+
+        if (hasUnsavedChanges) {
+            badge.textContent = '🟡 未保存の変更あり（保存してください）';
+            badge.className = 'llm-status-badge offline';
+            return;
+        }
 
         if (currentProvider === 'offline') {
             badge.textContent = '📴 オフラインモード';
@@ -5223,8 +6225,13 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         }
     }
 
-    document.getElementById('inpGeminiApiKey').addEventListener('input', () => {
-        updateLlmConnectionBadge(document.getElementById('selLlmProvider').value);
+    ['inpGeminiApiKey', 'inpGeminiModel', 'inpLlmEndpoint', 'inpLlmModel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => {
+                updateLlmConnectionBadge(document.getElementById('selLlmProvider').value);
+            });
+        }
     });
 
     function applyLlmConfigFromInputs() {
@@ -5296,7 +6303,9 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         const charObj = getActiveChar();
 
         if (llmConfig.provider === 'offline') {
+            resetHourlyConversationState(charObj.state, '');
             charObj.state.currentSpeech = generateContextualMonologue(charObj.profile, charObj.state);
+            resetHourlyConversationState(charObj.state, charObj.state.currentSpeech, { keepUsedSamples: true });
             saveStorage();
             renderAll();
             statusEl.textContent = `オフラインモード（時間帯・状況連動）：${charObj.state.currentSpeech.split('\n')[0]}`;
@@ -5310,12 +6319,15 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
 
         const res = await updateSpeechWithLLM(charObj, 'monologue', '', { isTest: true });
         if (res.ok) {
+            if (!isSleepingNow) {
+                resetHourlyConversationState(charObj.state, charObj.state.currentSpeech);
+            }
             saveStorage();
             renderAll();
             statusEl.textContent = isSleepingNow
                 ? `✅ 接続・生成成功（現在就寝中のためテスト結果のみ表示）: ${res.text}`
                 : `✅ 生成成功: ${res.text}`;
-        } else {
+        } else if (res.reason !== 'stale') {
             statusEl.textContent = res.errorMessage || '⚠️ 生成に失敗したためフォールバック表示を維持しました（APIキー・URL・モデル名・CORS設定をご確認ください）';
         }
     });
@@ -5329,6 +6341,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         resetDeleteButtonState();
         cancelInFlightLlm();
         clearThoughtChoicesUI();
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
 
         if (charactersMap[e.target.value]) {
             activeCharId = e.target.value;
@@ -5353,6 +6367,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         resetDeleteButtonState();
         cancelInFlightLlm();
         clearThoughtChoicesUI();
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
 
         const newId = 'char_' + Date.now();
         const defaultName = '新しい住人';
@@ -5385,6 +6401,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         }
         cancelInFlightLlm();
         clearThoughtChoicesUI();
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
         delete charactersMap[activeCharId];
         activeCharId = Object.keys(charactersMap)[0];
         saveStorage();
@@ -5419,6 +6437,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
 
         cancelInFlightLlm();
         clearThoughtChoicesUI();
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
         const prevActive = activeCharId;
         const prevExisting = charactersMap[targetId] ? JSON.stringify(charactersMap[targetId]) : null;
 
@@ -5506,6 +6526,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 if (lastImportedChar) {
                     cancelInFlightLlm();
                     clearThoughtChoicesUI();
+                    editingDiaryIndex = null;
+                    deletingDiaryConfirmIndex = null;
                     if (!saveStorage()) {
                         charactersMap = JSON.parse(backupAllStr);
                         activeCharId = prevActive;
@@ -5552,6 +6574,8 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
         }
         cancelInFlightLlm();
         clearThoughtChoicesUI();
+        editingDiaryIndex = null;
+        deletingDiaryConfirmIndex = null;
         const alma = createDefaultCharacterAlma();
         charactersMap = { [alma.profile.id]: alma };
         activeCharId = alma.profile.id;
@@ -5565,6 +6589,10 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
     document.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-close');
+            if (targetId === 'modalDiary') {
+                editingDiaryIndex = null;
+                deletingDiaryConfirmIndex = null;
+            }
             document.getElementById(targetId).classList.remove('active');
         });
     });
@@ -5580,6 +6608,10 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
                 return;
             }
             if (e.target === overlay && mousedownTarget === overlay) {
+                if (overlay.id === 'modalDiary') {
+                    editingDiaryIndex = null;
+                    deletingDiaryConfirmIndex = null;
+                }
                 overlay.classList.remove('active');
             }
             mousedownTarget = null;
@@ -5592,6 +6624,10 @@ ${profile.tone || '一人称は「私」。自然で落ち着いた口調で話�
             if (activeModals.length > 0) {
                 const topModal = activeModals[activeModals.length - 1];
                 if (topModal.id === 'modalSettings') return;
+                if (topModal.id === 'modalDiary') {
+                    editingDiaryIndex = null;
+                    deletingDiaryConfirmIndex = null;
+                }
                 topModal.classList.remove('active');
             }
         }
