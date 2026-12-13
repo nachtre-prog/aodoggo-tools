@@ -545,18 +545,20 @@
         }
 
         .editor-box {
+            position: relative;
             width: 100%;
             height: 460px;
-            padding: 16px 18px;
+            padding: 24px 18px 16px 18px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
             font-size: 1rem;
             font-family: inherit;
             background-color: var(--box-bg);
             color: var(--text-color);
-            line-height: 1.85;
+            line-height: 2.2;
             white-space: pre-wrap;
             word-wrap: break-word;
+            overflow-x: hidden;
             overflow-y: auto;
             outline: none;
         }
@@ -618,20 +620,14 @@
             border-bottom: 2px dashed var(--exempt-border) !important;
         }
 
-        /* フィルタ非該当（一時的に装飾オフ） */
-        .hl-hidden {
-            background-color: transparent !important;
-            color: inherit !important;
-            border: none !important;
-            padding: 0;
-        }
-
-        /* 「この部分に問題点多いねえ！？枠」（密集エリア） */
+        /* 「この部分に問題点多いねえ！？枠」（密集エリア：横幅0px設計で修正時の文字・カーソルズレを完全防止） */
         .dense-zone {
-            background-color: rgba(211, 47, 47, 0.05);
-            border: 1.5px dashed #d32f2f;
-            border-radius: 4px;
-            padding: 2px 4px;
+            background-color: rgba(211, 47, 47, 0.055);
+            border-top: 1.5px dashed #d32f2f;
+            border-bottom: 1.5px dashed #d32f2f;
+            box-shadow: -1.5px 0 0 0 rgba(211, 47, 47, 0.7), 1.5px 0 0 0 rgba(211, 47, 47, 0.7);
+            border-radius: 3px;
+            padding: 1px 0;
             box-decoration-break: clone;
             -webkit-box-decoration-break: clone;
             transition: background-color 0.3s ease, box-shadow 0.3s ease;
@@ -639,18 +635,24 @@
 
         .dense-zone::before {
             content: "⚠ 問題点多いねえ！？";
-            display: inline-block;
-            font-size: 0.7rem;
+            position: absolute;
+            transform: translateY(calc(-100% - 1px));
+            font-size: 0.65rem;
             font-weight: bold;
             color: #ffffff;
             background-color: #d32f2f;
             padding: 0 5px;
             border-radius: 3px;
-            margin-right: 5px;
-            line-height: 1.4;
-            vertical-align: 1px;
+            line-height: 1.35;
+            white-space: nowrap;
             user-select: none;
             pointer-events: none;
+            z-index: 2;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+        }
+
+        .dense-zone.dense-zone-cont::before {
+            content: none;
         }
 
         .dense-zone.dense-zone-flash {
@@ -659,12 +661,12 @@
 
         @keyframes denseFlash {
             0% {
-                background-color: rgba(211, 47, 47, 0.32);
+                background-color: rgba(211, 47, 47, 0.30);
                 box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.35);
             }
             100% {
-                background-color: rgba(211, 47, 47, 0.05);
-                box-shadow: 0 0 0 0 rgba(211, 47, 47, 0);
+                background-color: rgba(211, 47, 47, 0.055);
+                box-shadow: -1.5px 0 0 0 rgba(211, 47, 47, 0.7), 1.5px 0 0 0 rgba(211, 47, 47, 0.7);
             }
         }
 
@@ -752,6 +754,39 @@
 
         .button-dl:hover {
             color: var(--accent-color);
+        }
+
+        /* =========================================================
+           更新履歴ボックス（フッターの上）
+           ========================================================= */
+        .update-log {
+            margin-top: 12px;
+            background-color: var(--box-bg);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-size: 0.84rem;
+            color: var(--sub-color);
+        }
+
+        .update-log-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+            font-size: 0.86rem;
+        }
+
+        .update-log-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .update-log-list li {
+            margin-bottom: 2px;
+        }
+
+        .update-log-list li:last-child {
+            margin-bottom: 0;
         }
 
         /* =========================================================
@@ -853,7 +888,7 @@
         <div class="info-box">
             <ul class="info-list">
                 <li>地の文の末尾（「。」や「！」「？」終わり）を自動解析し、偏りを4色（赤：危険35%〜または3連続、黄：注意20〜34%、緑：通常10〜19%、白：10%未満 ※「〜た」系は50%〜危険／35〜49%注意）で可視化します。</li>
-                <li>「」『』（）内の会話文・セリフはカウントから除外されます。</li>
+                <li>「」『』（）内の会話文・セリフはカウントから除外されます（2行以上続くセリフ・空行・シーン区切りをまたぐと連続カウントはリセット。1行セリフのみ連続判定を維持）。</li>
                 <li><strong>「これわざとなので通してくださーい！」機能</strong>：エディタ上の語尾を<strong>ダブルクリック</strong>すると「免除（グレー点線下線）」になり、カウントから外れてゲージが減ります（再ダブルクリックで解除。シングルクリックは通常通りカーソル移動できます）。</li>
                 <li>左パネルのゲージをクリックすると、その語尾だけを本文中で絞り込み表示できます。</li>
             </ul>
@@ -947,6 +982,14 @@
         <!-- ダウンロードエリア（誤爆防止のため離して配置） -->
         <div class="dl-container">
             <button type="button" id="downloadBtn" class="button-dl">編集後のテキストデータをダウンロード (.txt)</button>
+        </div>
+
+        <!-- 更新履歴（フッターの上） -->
+        <div class="update-log">
+            <div class="update-log-title">更新履歴</div>
+            <ul class="update-log-list">
+                <li><strong>2026/12/14</strong>：品詞・語境界判定の強化、ダブルクリック免除・自動保存・Undo対応、「〜た」系しきい値緩和、セリフ行数・シーン区切り連動＆上方フロート密集枠（カーソルズレ防止）を追加しました。</li>
+            </ul>
         </div>
     </div>
 
@@ -1392,6 +1435,12 @@
              * 体言止め・その他に対して「語の途中で切れない自然なハイライト文字数」を計算する
              */
             function computeTaigenHighlightLen(trimmed) {
+                // 0. 末尾が括弧付き語句（例：『聖女の涙』、「贋作」）
+                const bracketTail = trimmed.match(/(『[^』]{1,12}』|「[^」]{1,12}」|（[^）]{1,12}）)$/);
+                if (bracketTail) {
+                    return bracketTail[1].length;
+                }
+
                 // 句読点・空白・括弧・ダッシュ等の直後から末尾までを最後の文節として切り出す
                 const chunkMatch = trimmed.match(/[^、，・―─…\s\u3000「」『』（）()【】［］\[\]]+$/);
                 const chunk = chunkMatch ? chunkMatch[0] : trimmed;
@@ -1748,6 +1797,48 @@
                 const endPunctRegex = /[。！？!?]/;
                 const meaningfulCharRegex = /[一-龥々ぁ-んァ-ヶーa-zA-Z0-9ａ-ｚＡ-Ｚ０-９]/;
 
+                // 2つの地の文の間に「連続カウントをリセットすべき区切り」があるか判定
+                // ・空行 / 記号のみのシーン区切り（◆, ***, ――― 等） → リセット
+                // ・セリフ行が2行以上続く → リセット
+                // ・セリフ行が1行だけ挟まる → 連続維持（セリフ行自体は赤枠対象外）
+                function hasContextBreakBetween(prevEnd, currStart) {
+                    if (currStart <= prevEnd) return false;
+                    const between = text.slice(prevEnd, currStart);
+                    if (!between.includes('\n')) return false;
+
+                    const lines = between.split('\n');
+                    let dialogueLineCount = 0;
+
+                    const tail0 = lines[0].trim();
+                    if (tail0) {
+                        if (/^[「『（(]/.test(tail0)) {
+                            dialogueLineCount++;
+                        } else if (meaningfulCharRegex.test(tail0)) {
+                            return true;
+                        }
+                    }
+
+                    for (let idx = 1; idx < lines.length - 1; idx++) {
+                        const trimmed = lines[idx].trim();
+                        if (trimmed === '') {
+                            return true; // 空行
+                        }
+                        if (!meaningfulCharRegex.test(trimmed)) {
+                            return true; // シーン区切り（◆ / *** / ――― 等）
+                        }
+                        if (/^[「『（(]/.test(trimmed) || /[」』）)]$/.test(trimmed)) {
+                            dialogueLineCount++;
+                            if (dialogueLineCount >= 2) {
+                                return true; // 2行以上連続するセリフ行
+                            }
+                            continue;
+                        }
+                        return true; // 見出し・句点なしの独立行など
+                    }
+
+                    return false;
+                }
+
                 const allSentences = []; // 体言止め除外前の全地の文（免除キー管理用）
                 let bracketDepth = 0;
                 let segStart = 0;
@@ -1786,8 +1877,17 @@
                         const bodyPart = text.slice(segStart, punctStart);
 
                         const bodyWithoutQuotes = bodyPart.replace(/「[^」]*」|『[^』]*』|（[^）]*）|\([^)]*\)/g, '');
-                        if (meaningfulCharRegex.test(bodyWithoutQuotes)) {
-                            const classification = classifyEnding(bodyPart, mergeDattaTa);
+                        const trimmedBody = bodyPart.trim();
+                        // 「『聖女の涙』。」「（静寂）。」のような括弧語句＋句点のみの体言止めも救済
+                        const isBracketedTaigen = !meaningfulCharRegex.test(bodyWithoutQuotes) &&
+                            /^(?:『[^』]+』|（[^）]+）|\([^)]+\)|「[^」]{1,20}」)$/.test(trimmedBody) &&
+                            meaningfulCharRegex.test(trimmedBody);
+
+                        if (meaningfulCharRegex.test(bodyWithoutQuotes) || isBracketedTaigen) {
+                            const classification = isBracketedTaigen
+                                ? { cat: 'taigen', matchLen: trimmedBody.length }
+                                : classifyEnding(bodyPart, mergeDattaTa);
+
                             if (classification) {
                                 const trailingSpacesMatch = bodyPart.match(/[\s\u3000]+$/);
                                 const trailingSpacesLen = trailingSpacesMatch ? trailingSpacesMatch[0].length : 0;
@@ -1800,7 +1900,8 @@
                                     rawText: rawSentence.trim(),
                                     cat: classification.cat,
                                     isExempt: false,
-                                    isStreakDanger: false
+                                    isStreakDanger: false,
+                                    breakBefore: false
                                 });
                             }
                         }
@@ -1829,10 +1930,23 @@
                     exemptKey: s.exemptKey
                 }));
 
-                // 体言止め除外オプション適用
-                const sentences = excludeTaigen
-                    ? allSentences.filter(s => s.cat !== 'taigen')
-                    : allSentences;
+                // 体言止め除外オプション適用＆文間リセット（breakBefore）の算出
+                // ※除外中の体言止めが挟まった場合も前後の連続は切る
+                const sentences = [];
+                let pendingBreak = false;
+                for (let k = 0; k < allSentences.length; k++) {
+                    const s = allSentences[k];
+                    if (k > 0 && hasContextBreakBetween(allSentences[k - 1].highlightEnd, s.segStart)) {
+                        pendingBreak = true;
+                    }
+                    if (excludeTaigen && s.cat === 'taigen') {
+                        pendingBreak = true;
+                        continue;
+                    }
+                    s.breakBefore = (sentences.length > 0) && pendingBreak;
+                    sentences.push(s);
+                    pendingBreak = false;
+                }
 
                 // 免除フラグ適用
                 let activeExemptCount = 0;
@@ -1843,7 +1957,7 @@
                     }
                 });
 
-                // 3連続以上の同一カテゴリ判定（免除文で連続は途切れる）
+                // 3連続以上の同一カテゴリ判定（免除文・2行以上セリフ・空行・シーン区切り・除外体言止めで連続リセット）
                 let streakAlertGroups = 0;
                 if (useStreakPenalty) {
                     let runStart = 0;
@@ -1857,6 +1971,7 @@
                         while (
                             runEnd < sentences.length &&
                             !sentences[runEnd].isExempt &&
+                            !sentences[runEnd].breakBefore &&
                             sentences[runEnd].cat === cat
                         ) {
                             runEnd++;
@@ -1916,9 +2031,10 @@
                 });
 
                 // =========================================================
-                // 「この部分に問題点多いねえ！？枠」（密集エリア）の検出（1パスO(N)）
-                // 条件a) 危険(赤：割合危険または3連続アラート)の非免除文が2文以上連続する塊
-                // 条件b) 同一段落に地の文3文以上あり、危険(赤)を含みつつ赤+黄が50%以上
+                // 「この部分に問題点多いねえ！？枠」（ピンポイント密集エリア検出）
+                // ・無実の白/緑/免除文を巻き込まず、問題文（赤・黄）の連続塊だけを囲む
+                // ・赤(危険/3連続)を1文以上含む2文以上の連続塊、または赤+黄が3文以上の連続塊
+                // ・1行セリフをまたぐ場合は地の文の行だけを囲み、間のセリフ行は綺麗なまま維持
                 // =========================================================
                 const getSentenceSeverity = (s) => {
                     if (s.isExempt) return 0;
@@ -1937,7 +2053,7 @@
                 for (let li = 0; li < splitLines.length; li++) {
                     const start = linePos;
                     const end = start + splitLines[li].length;
-                    lineRanges.push({ start, end, sentences: [] });
+                    lineRanges.push({ start, end });
                     linePos = end + 1;
                 }
 
@@ -1950,73 +2066,66 @@
                         linePtr++;
                     }
                     s._lineIdx = linePtr;
-                    lineRanges[linePtr].sentences.push(s);
                 });
 
-                const denseRawRanges = [];
+                const denseZones = [];
+                let denseGroupCount = 0;
 
-                // 条件a) 危険(赤)の非免除文が2文以上連続する塊
-                let dRunStart = 0;
-                while (dRunStart < sentences.length) {
-                    if (sentences[dRunStart]._sev < 2) {
-                        dRunStart++;
+                let pRunStart = 0;
+                while (pRunStart < sentences.length) {
+                    if (sentences[pRunStart]._sev < 1) {
+                        pRunStart++;
                         continue;
                     }
-                    let dRunEnd = dRunStart + 1;
-                    while (dRunEnd < sentences.length && sentences[dRunEnd]._sev >= 2) {
-                        dRunEnd++;
+                    let pRunEnd = pRunStart + 1;
+                    while (
+                        pRunEnd < sentences.length &&
+                        sentences[pRunEnd]._sev >= 1 &&
+                        !sentences[pRunEnd].breakBefore
+                    ) {
+                        pRunEnd++;
                     }
-                    if (dRunEnd - dRunStart >= 2) {
+
+                    const runLen = pRunEnd - pRunStart;
+                    let redCount = 0;
+                    for (let k = pRunStart; k < pRunEnd; k++) {
+                        if (sentences[k]._sev >= 2) redCount++;
+                    }
+
+                    // 赤を含む2文以上の連続塊、または注意/危険が3文以上連続する塊のみ枠対象
+                    if ((runLen >= 2 && redCount >= 1) || runLen >= 3) {
+                        const groupIdx = denseGroupCount++;
                         const byLine = new Map();
-                        for (let k = dRunStart; k < dRunEnd; k++) {
+                        for (let k = pRunStart; k < pRunEnd; k++) {
                             const s = sentences[k];
                             const li = s._lineIdx;
                             if (!byLine.has(li)) {
-                                byLine.set(li, { start: s.segStart, end: s.highlightEnd, lineIdx: li });
+                                byLine.set(li, { start: s.segStart, end: s.highlightEnd, lineIdx: li, groupIdx });
                             } else {
                                 byLine.get(li).end = s.highlightEnd;
                             }
                         }
-                        byLine.forEach((r) => denseRawRanges.push(r));
-                    }
-                    dRunStart = dRunEnd;
-                }
 
-                // 条件b) 同一段落に地の文3文以上、赤を1文以上含み、かつ赤+黄が50%以上
-                lineRanges.forEach((lr, li) => {
-                    if (lr.sentences.length >= 3) {
-                        let redCount = 0;
-                        let redOrWarnCount = 0;
-                        for (let k = 0; k < lr.sentences.length; k++) {
-                            if (lr.sentences[k]._sev >= 2) redCount++;
-                            if (lr.sentences[k]._sev >= 1) redOrWarnCount++;
-                        }
-                        if (redCount >= 1 && redOrWarnCount / lr.sentences.length >= 0.5) {
-                            const firstS = lr.sentences[0];
-                            const lastS = lr.sentences[lr.sentences.length - 1];
-                            denseRawRanges.push({
-                                start: firstS.segStart,
-                                end: lastS.highlightEnd,
-                                lineIdx: li
-                            });
-                        }
+                        const groupZones = Array.from(byLine.values()).sort((a, b) => a.start - b.start);
+                        let prevLineIdx = -999;
+                        groupZones.forEach((z, idxInGroup) => {
+                            // 行頭の字下げ空白は枠から外し、最初の実文字位置にラベルと枠を綺麗に揃える
+                            let trimmedStart = z.start;
+                            while (trimmedStart < z.end && /[\s\u3000]/.test(text[trimmedStart])) {
+                                trimmedStart++;
+                            }
+                            if (trimmedStart < z.end) {
+                                z.start = trimmedStart;
+                            }
+                            z.isGroupHead = (idxInGroup === 0);
+                            // 同一グループで直前行と連続している場合のみ重複ラベルを抑制
+                            z.isCont = (idxInGroup > 0 && z.lineIdx === prevLineIdx + 1);
+                            prevLineIdx = z.lineIdx;
+                            denseZones.push(z);
+                        });
                     }
-                });
 
-                // 重複・隣接する区間をマージ
-                denseRawRanges.sort((a, b) => a.start - b.start || a.end - b.end);
-                const denseZones = [];
-                for (const r of denseRawRanges) {
-                    if (denseZones.length === 0) {
-                        denseZones.push({ start: r.start, end: r.end, lineIdx: r.lineIdx });
-                    } else {
-                        const last = denseZones[denseZones.length - 1];
-                        if (r.lineIdx === last.lineIdx && r.start <= last.end) {
-                            last.end = Math.max(last.end, r.end);
-                        } else {
-                            denseZones.push({ start: r.start, end: r.end, lineIdx: r.lineIdx });
-                        }
-                    }
+                    pRunStart = pRunEnd;
                 }
 
                 return {
@@ -2026,7 +2135,8 @@
                     streakAlertGroups,
                     categoryStats,
                     catRankMap,
-                    denseZones
+                    denseZones,
+                    denseGroupCount
                 };
             }
 
@@ -2110,12 +2220,14 @@
                 const htmlParts = [];
                 let cursor = 0;
 
-                denseZones.forEach((zone, zIdx) => {
+                denseZones.forEach((zone) => {
                     if (zone.start > cursor) {
                         htmlParts.push(renderSegmentWithMarks(cursor, zone.start));
                     }
                     const innerHTML = renderSegmentWithMarks(zone.start, zone.end);
-                    htmlParts.push(`<span class="dense-zone" data-zone-idx="${zIdx}">${innerHTML}</span>`);
+                    const zoneClass = zone.isCont ? 'dense-zone dense-zone-cont' : 'dense-zone';
+                    const headAttr = zone.isGroupHead ? ' data-group-head="true"' : '';
+                    htmlParts.push(`<span class="${zoneClass}" data-group-idx="${zone.groupIdx}"${headAttr}>${innerHTML}</span>`);
                     cursor = zone.end;
                 });
 
@@ -2153,7 +2265,7 @@
             // 左パネル（診断・ゲージ）およびカウンターの描画
             // =========================================================
             function renderDiagnosis(text, analysis) {
-                const { totalSentences, activeExemptCount, streakAlertGroups, categoryStats, denseZones } = analysis;
+                const { totalSentences, activeExemptCount, streakAlertGroups, categoryStats, denseGroupCount } = analysis;
 
                 // 文字数カウンター＆サンプルボタン状態更新
                 updateCharCounterOnly(text);
@@ -2166,10 +2278,9 @@
                 resetExemptBtn.disabled = (activeExemptCount === 0);
 
                 // 密集エリアジャンプボタン更新
-                const denseCount = denseZones.length;
-                jumpDenseText.textContent = `⚠ 問題点多いねえ！？エリア：${denseCount}箇所`;
-                jumpDenseBtn.disabled = (denseCount === 0);
-                if (denseCount === 0) {
+                jumpDenseText.textContent = `⚠ 問題点多いねえ！？エリア：${denseGroupCount}箇所`;
+                jumpDenseBtn.disabled = (denseGroupCount === 0);
+                if (denseGroupCount === 0) {
                     lastDenseJumpIndex = -1;
                 }
 
@@ -2378,16 +2489,20 @@
 
             // 密集エリアへ順番にジャンプ＆フラッシュ
             jumpDenseBtn.addEventListener('click', () => {
-                const zones = editor.querySelectorAll('.dense-zone');
-                if (zones.length === 0) return;
+                const headZones = editor.querySelectorAll('.dense-zone[data-group-head="true"]');
+                if (headZones.length === 0) return;
 
-                lastDenseJumpIndex = (lastDenseJumpIndex + 1) % zones.length;
-                const target = zones[lastDenseJumpIndex];
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                lastDenseJumpIndex = (lastDenseJumpIndex + 1) % headZones.length;
+                const headTarget = headZones[lastDenseJumpIndex];
+                const groupIdx = headTarget.getAttribute('data-group-idx');
+                headTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-                target.classList.remove('dense-zone-flash');
-                void target.offsetWidth;
-                target.classList.add('dense-zone-flash');
+                const groupTargets = editor.querySelectorAll(`.dense-zone[data-group-idx="${groupIdx}"]`);
+                groupTargets.forEach((el) => {
+                    el.classList.remove('dense-zone-flash');
+                    void el.offsetWidth;
+                    el.classList.add('dense-zone-flash');
+                });
             });
 
             // 小さめ「↩ 1つ戻す（Undo）」ボタン
